@@ -122,7 +122,9 @@ module.exports = async function handler(req, res) {
   const rawDiscounts = body.discounts && typeof body.discounts === 'object' ? body.discounts : {};
   const discounts = {
     earlyBird: rawDiscounts.earlyBird === true,
-    trial: rawDiscounts.trial === true
+    trial: rawDiscounts.trial === true,
+    sibling: rawDiscounts.sibling === true,
+    friend: rawDiscounts.friend === true
   };
   const quotedTotal = Number.isFinite(Number(body.total)) && Number(body.total) > 0
     ? Math.round(Number(body.total))

@@ -480,6 +480,12 @@
   @media (max-width:560px){
     .session-list{grid-template-columns:1fr}
   }
+  .rc-extra{
+    margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#f4f8ee;
+    font-size:12px;line-height:1.5;color:#3f7d12;font-weight:700;
+    text-align:left;letter-spacing:0;text-transform:none;
+  }
+  .rc-extra[hidden]{display:none}
   .receipt .rc-sub{
     display:block;font-size:10.5px;font-weight:700;color:#7c8794;
     letter-spacing:.02em;margin-top:1px;
@@ -728,7 +734,7 @@
   .fee-year span{color:#16a34a;font-weight:800}
   .fee-note{font-size:11px;color:#9ca3af;margin-top:11px;text-align:center}
 
-  .perk-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .perk-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;align-items:stretch}
   .perk{
     background:#faf9f6;border:1px solid var(--line);border-radius:12px;padding:12px 13px;
   }
@@ -1115,7 +1121,17 @@
             <div class="perk-row">
               <div class="perk">
                 <span class="perk-tag">Trial</span>
-                <p><strong>&#8369;1,000</strong> one-day trial pass, non-refundable. Try before you commit.</p>
+                <p><strong>&#8369;400 online / &#8369;500 onsite</strong> for one session.
+                   Deducted from your term fee if you continue.</p>
+              </div>
+              <div class="perk">
+                <span class="perk-tag">Sibling</span>
+                <p><strong>10% off</strong> the 2nd child&rsquo;s single-term enrollment.</p>
+              </div>
+              <div class="perk">
+                <span class="perk-tag">Friend</span>
+                <p><strong>&#8369;500</strong> homeschooler + <strong>&#8369;650</strong>
+                   non-homeschooler friend, attending the same day.</p>
               </div>
               <div class="perk">
                 <span class="perk-tag bonus">Bonus</span>
@@ -1233,10 +1249,24 @@
       deadline: '2026-12-28T23:59:59+08:00',
       note: '10% off the regular rate'
     },
+    // One session to try the class. The fee is credited against the term fee
+    // if the family continues.
     trial: {
       label: 'Trial Day',
-      price: 1000,
-      note: 'One-day pass, non-refundable'
+      price: { Online: 400, 'Face to Face': 500 },
+      note: 'One session, deducted from term fees if you continue'
+    },
+    // 10% off the 2nd child's single-term enrollment.
+    sibling: {
+      label: 'Sibling Bundle',
+      pct: 10,
+      note: '10% off the 2nd child\u2019s single-term fee'
+    },
+    // One shared walk-in day for a homeschooler and a friend.
+    friend: {
+      label: 'Bring-a-Friend',
+      price: { homeschooler: 500, friend: 650 },
+      note: '\u20B1500 homeschooler + \u20B1650 friend, same day'
     }
   };
 
@@ -1257,14 +1287,60 @@
     };
   }
 
-  /** Total for a mode + chosen discount. Returns { total, regular, saving }. */
-  function computeTotal(mode, { earlyBird = false, trial = false } = {}) {
+  /**
+   * Total for a mode + the chosen options.
+   *
+   * Trial and Bring-a-Friend are single sessions, so they replace the term fee
+   * rather than discounting it. Early bird and the sibling bundle both take a
+   * percentage off the term fee and can be combined. Returns a breakdown so the
+   * receipt can show the working.
+   */
+  function computeTotal(mode, opts = {}) {
+    const { earlyBird = false, trial = false, sibling = false, friend = false } = opts;
+    const chosen = mode || 'Online';
+
     if (trial) {
-      return { total: PRICING.trial.price, regular: PRICING.trial.price, saving: 0, trial: true };
+      const fee = PRICING.trial.price[chosen] || PRICING.trial.price.Online;
+      return {
+        kind: 'trial', total: fee, regular: fee, saving: 0,
+        credit: fee, creditAgainst: PRICING.base[chosen]
+      };
     }
-    const regular = PRICING.base[mode] || PRICING.base.Online;
-    const saving = earlyBird ? Math.round(regular * (PRICING.earlyBird.pct / 100)) : 0;
-    return { total: regular - saving, regular, saving, trial: false };
+
+    if (friend) {
+      const { homeschooler, friend: guest } = PRICING.friend.price;
+      return {
+        kind: 'friend', total: homeschooler + guest,
+        regular: homeschooler + guest, saving: 0,
+        parts: [
+          { label: 'Homeschooler', amount: homeschooler },
+          { label: 'Friend (non-homeschooler)', amount: guest }
+        ]
+      };
+    }
+
+    const regular = PRICING.base[chosen] || PRICING.base.Online;
+    let total = regular;
+    const applied = [];
+    const breakdown = [];
+
+    if (earlyBird) {
+      const cut = Math.round(regular * (PRICING.earlyBird.pct / 100));
+      total -= cut;
+      applied.push('Early bird \u221210%');
+      breakdown.push({ label: 'Early bird (10%)', amount: -cut });
+    }
+    if (sibling) {
+      const cut = Math.round(regular * (PRICING.sibling.pct / 100));
+      total -= cut;
+      applied.push('Sibling \u221210%');
+      breakdown.push({ label: 'Sibling bundle (10%)', amount: -cut });
+    }
+
+    return {
+      kind: 'term', total, regular, saving: regular - total,
+      applied, breakdown, earlyBird, sibling, mode: chosen
+    };
   }
 
   const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH');
@@ -1478,78 +1554,7 @@
      Rendered each time the popup opens so availability always reflects
      today's date. Early bird is hidden (not just disabled) once the
      deadline passes; the trial pass is a mutually-exclusive alternative. */
-  let discountState = { earlyBird: false, trial: false };
-
-  function renderDiscounts() {
-    const box = document.getElementById('discount-options');
-    const totalRow = document.getElementById('total-row');
-    if (!box) return;
-
-    const eb = earlyBirdState();
-    const modeSelect = document.getElementById('f-mode');
-    const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
-
-    if (!eb.active) {
-      discountState.earlyBird = false;
-    }
-
-    const items = [];
-
-    if (eb.active) {
-      const chip = eb.endingSoon
-        ? `<span class="disc-chip urgent">${eb.daysLeft} day${eb.daysLeft === 1 ? '' : 's'} left</span>`
-        : `<span class="disc-chip">Until ${eb.deadlineLabel}</span>`;
-      const saving = Math.round((PRICING.base[mode] || 0) * (PRICING.earlyBird.pct / 100));
-      items.push(`
-        <label class="disc-opt" for="disc-earlybird">
-          <input type="checkbox" id="disc-earlybird" ${discountState.earlyBird ? 'checked' : ''} ${discountState.trial ? 'disabled' : ''} />
-          <span class="disc-body">
-            <span class="disc-name">Early Bird ${chip}</span>
-            <span class="disc-note">${PRICING.earlyBird.note} · save ${peso(saving)} on ${mode}</span>
-          </span>
-          <span class="disc-value">&minus;${peso(saving)}</span>
-        </label>`);
-    }
-
-    items.push(`
-      <label class="disc-opt" for="disc-trial">
-        <input type="checkbox" id="disc-trial" ${discountState.trial ? 'checked' : ''} />
-        <span class="disc-body">
-          <span class="disc-name">Trial Day <span class="disc-chip muted">Replace term</span></span>
-          <span class="disc-note">${PRICING.trial.note}. Attend one session before committing to the term.</span>
-        </span>
-        <span class="disc-value free">${peso(PRICING.trial.price)}</span>
-      </label>`);
-
-    box.innerHTML = items.join('');
-
-    const ebInput = document.getElementById('disc-earlybird');
-    const trialInput = document.getElementById('disc-trial');
-
-    if (ebInput) {
-      ebInput.addEventListener('change', () => {
-        discountState.earlyBird = ebInput.checked;
-        updateTotal();
-      });
-    }
-    trialInput.addEventListener('change', () => {
-      discountState.trial = trialInput.checked;
-      if (discountState.trial) discountState.earlyBird = false;
-      renderDiscounts();
-    });
-
-    if (modeSelect) {
-      modeSelect.addEventListener('change', () => { renderDiscounts(); });
-    }
-
-    // keep the total honest when the mode is not chosen yet
-    if (!modeSelect || !modeSelect.value) {
-      totalRow.style.display = 'none';
-    } else {
-      totalRow.style.display = 'flex';
-    }
-    updateTotal();
-  }
+  let discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
 
   function updateTotal() {
     const valueEl = document.getElementById('total-value');
@@ -1565,24 +1570,148 @@
     }
 
     const calc = computeTotal(mode, discountState);
-    valueEl.innerHTML = peso(calc.total) + ' <small>total</small>';
 
-    if (calc.trial) {
-      noteEl.innerHTML = `<span class="warn">Trial pass is a one-day pass, not a term seat</span>`;
+    if (calc.kind === 'trial') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>trial</small>';
+      noteEl.innerHTML = '<span class="warn">One session, not a term seat. '
+        + peso(calc.credit) + ' is deducted from the ' + peso(calc.creditAgainst)
+        + ' term fee if you continue.</span>';
       return;
     }
+
+    if (calc.kind === 'friend') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>two people</small>';
+      noteEl.innerHTML = calc.parts.map(p => p.label + ' ' + peso(p.amount)).join(' + ')
+        + ' <span class="warn">\u00b7 one shared session</span>';
+      return;
+    }
+
+    valueEl.innerHTML = peso(calc.total) + ' <small>total</small>';
 
     const parts = [];
     if (calc.saving > 0) {
       parts.push(`<span class="strike">${peso(calc.regular)}</span> <span class="save">save ${peso(calc.saving)}</span>`);
+      parts.push(calc.applied.join(' + '));
     } else {
       parts.push('Regular rate');
     }
     const eb = earlyBirdState();
-    if (!eb.active) {
-      parts.push('Early bird closed');
+    if (!eb.active) parts.push('Early bird closed');
+    noteEl.innerHTML = parts.join(' \u00b7 ');
+  }
+
+  function renderDiscounts() {
+    const box = document.getElementById('discount-options');
+    const totalRow = document.getElementById('total-row');
+    if (!box) return;
+
+    const eb = earlyBirdState();
+    const modeSelect = document.getElementById('f-mode');
+    const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
+    const base = PRICING.base[mode] || PRICING.base.Online;
+
+    if (!eb.active) discountState.earlyBird = false;
+    // single-session options cannot coexist with a term
+    const single = discountState.trial || discountState.friend;
+
+    const items = [];
+    const push = (html) => items.push(html);
+
+    if (eb.active) {
+      const chip = eb.endingSoon
+        ? `<span class="disc-chip urgent">${eb.daysLeft} day${eb.daysLeft === 1 ? '' : 's'} left</span>`
+        : `<span class="disc-chip">Until ${eb.deadlineLabel}</span>`;
+      const saving = Math.round(base * (PRICING.earlyBird.pct / 100));
+      push(`
+        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-earlybird">
+          <input type="checkbox" id="disc-earlybird" ${discountState.earlyBird ? 'checked' : ''} ${single ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Early Bird ${chip}</span>
+            <span class="disc-note">${PRICING.earlyBird.note} · save ${peso(saving)} on ${mode}</span>
+          </span>
+          <span class="disc-value">&minus;${peso(saving)}</span>
+        </label>`);
     }
-    noteEl.innerHTML = parts.join(' · ');
+
+    // sibling bundle — a term discount, combines with early bird
+    {
+      const saving = Math.round(base * (PRICING.sibling.pct / 100));
+      push(`
+        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-sibling">
+          <input type="checkbox" id="disc-sibling" ${discountState.sibling ? 'checked' : ''} ${single ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Sibling Bundle <span class="disc-chip muted">2nd child</span></span>
+            <span class="disc-note">${PRICING.sibling.note} · save ${peso(saving)} on ${mode}</span>
+          </span>
+          <span class="disc-value">&minus;${peso(saving)}</span>
+        </label>`);
+    }
+
+    // trial day — single session, credited back on continuing
+    {
+      const fee = PRICING.trial.price[mode] || PRICING.trial.price.Online;
+      push(`
+        <label class="disc-opt" for="disc-trial">
+          <input type="checkbox" id="disc-trial" ${discountState.trial ? 'checked' : ''} ${discountState.friend ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Trial Day <span class="disc-chip muted">One session</span></span>
+            <span class="disc-note">${PRICING.trial.note}. ${mode} \u2014 normally ${peso(base)} for the term.</span>
+          </span>
+          <span class="disc-value free">${peso(fee)}</span>
+        </label>`);
+    }
+
+    // bring-a-friend walk-in — shared single day for two people
+    {
+      const { homeschooler, friend: guest } = PRICING.friend.price;
+      push(`
+        <label class="disc-opt" for="disc-friend">
+          <input type="checkbox" id="disc-friend" ${discountState.friend ? 'checked' : ''} ${discountState.trial ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Bring-a-Friend <span class="disc-chip muted">Walk-in</span></span>
+            <span class="disc-note">One shared session: ${peso(homeschooler)} homeschooler + ${peso(guest)} non-homeschooler friend, same day.</span>
+          </span>
+          <span class="disc-value free">${peso(homeschooler + guest)}</span>
+        </label>`);
+    }
+
+    box.innerHTML = items.join('');
+
+    const ebInput = document.getElementById('disc-earlybird');
+    const sibInput = document.getElementById('disc-sibling');
+    const trialInput = document.getElementById('disc-trial');
+    const friendInput = document.getElementById('disc-friend');
+
+    if (ebInput) ebInput.addEventListener('change', () => {
+      discountState.earlyBird = ebInput.checked;
+      updateTotal();
+    });
+    if (sibInput) sibInput.addEventListener('change', () => {
+      discountState.sibling = sibInput.checked;
+      updateTotal();
+    });
+    if (trialInput) trialInput.addEventListener('change', () => {
+      discountState.trial = trialInput.checked;
+      if (discountState.trial) discountState.friend = false;
+      renderDiscounts();
+    });
+    if (friendInput) friendInput.addEventListener('change', () => {
+      discountState.friend = friendInput.checked;
+      if (discountState.friend) discountState.trial = false;
+      renderDiscounts();
+    });
+
+    if (modeSelect) {
+      modeSelect.addEventListener('change', () => { renderDiscounts(); });
+    }
+
+    if (!modeSelect || !modeSelect.value) {
+      totalRow.style.display = 'none';
+      if (!modeSelect) return;
+    } else {
+      totalRow.style.display = 'flex';
+    }
+    updateTotal();
   }
 
   function showEnroll(){
@@ -1596,7 +1725,7 @@
        <p class="modal-fee">
          <span class="modal-fee-tag">Early bird until Dec 28, 2026</span>
          <strong>&#8369;3,600</strong> online &middot; <strong>&#8369;4,680</strong> onsite
-         <span class="modal-fee-note">per term &middot; 10% off regular &#8369;4,000 / &#8369;5,200</span>
+         <span class="modal-fee-note">per term &middot; 10% off regular &#8369;4,000 / &#8369;5,200 &middot; trial &#8369;400 online / &#8369;500 onsite, credited to fees</span>
        </p>
        <form class="form" id="enroll-form" novalidate>
          <div class="row">
@@ -1652,6 +1781,7 @@
            <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
            <div class="rc-price rc-total"><dt>Total</dt><dd id="rc-total"></dd></div>
          </dl>
+         <p class="rc-extra" id="rc-extra" hidden></p>
          <p class="success-note" id="enroll-note"></p>
          <p class="ref" id="enroll-ref"></p>
          <a class="fallback-link" id="enroll-mailto" href="#" hidden>
@@ -1663,7 +1793,7 @@
     const errorBox = document.getElementById('enroll-error');
 
     // availability depends on today's date, so rebuild every time
-    discountState = { earlyBird: false, trial: false };
+    discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
     renderDiscounts();
 
     enrollForm.addEventListener('submit', async (e) => {
@@ -1681,7 +1811,9 @@
         term: 'Term 1: Graphic Design',
         discounts: {
           earlyBird: discountState.earlyBird,
-          trial: discountState.trial
+          trial: discountState.trial,
+          sibling: discountState.sibling,
+          friend: discountState.friend
         },
         total: computeTotal(
           document.getElementById('f-mode').value || 'Online',
@@ -1746,21 +1878,44 @@
       const totalEl = document.getElementById('rc-total');
       const basePrice = PRICING.base[payload.mode] || PRICING.base.Online;
       const perSession = (amount) => peso(Math.round(amount / SESSIONS.length));
-      if (payload.discounts.trial) {
-        discEl.textContent = 'Trial day pass — one session';
+      const calc = computeTotal(payload.mode, payload.discounts);
+
+      if (calc.kind === 'trial') {
+        discEl.innerHTML = 'Trial day — one session'
+          + '<span class="rc-sub">credits back to the term fee</span>';
         totalEl.textContent = peso(payload.total);
-      } else if (payload.discounts.earlyBird) {
-        discEl.innerHTML = 'Early bird — 10% off ' + peso(basePrice)
-          + ' <span class="rc-sub">' + perSession(payload.total)
-          + '/session</span>';
+      } else if (calc.kind === 'friend') {
+        discEl.innerHTML = 'Bring-a-Friend — one shared session'
+          + '<span class="rc-sub">' + peso(calc.parts[0].amount) + ' homeschooler + '
+          + peso(calc.parts[1].amount) + ' friend</span>';
+        totalEl.textContent = peso(payload.total);
+      } else if (calc.saving > 0) {
+        discEl.innerHTML = calc.applied.join(' + ')
+          + '<span class="rc-sub">' + perSession(payload.total) + '/session</span>';
         totalEl.innerHTML = peso(payload.total)
           + ' <span style="font-weight:800;font-size:12px;color:#4d7c0f">save '
-          + peso(basePrice - payload.total) + '</span>';
+          + peso(calc.saving) + '</span>';
       } else {
         discEl.innerHTML = 'None — regular rate'
-          + ' <span class="rc-sub">' + perSession(payload.total) + '/session</span>';
+          + '<span class="rc-sub">' + perSession(payload.total) + '/session</span>';
         totalEl.textContent = peso(payload.total);
       }
+
+      // An extra line for the promises that matter after the money changes hands.
+      const extras = [];
+      if (calc.kind === 'trial') {
+        extras.push(peso(payload.total) + ' is deducted from the '
+          + peso(calc.creditAgainst) + ' term fee if you continue.');
+      }
+      if (payload.discounts.sibling) {
+        extras.push('Sibling rate applies to the 2nd child only.');
+      }
+      if (payload.discounts.friend) {
+        extras.push('Both attendees come on the same day.');
+      }
+      const extraEl = document.getElementById('rc-extra');
+      extraEl.textContent = extras.join(' ');
+      extraEl.hidden = extras.length === 0;
 
       document.getElementById('enroll-note').textContent = result.emailSent
         ? 'A confirmation is on its way to ' + payload.parentEmail

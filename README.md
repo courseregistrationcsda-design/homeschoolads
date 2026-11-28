@@ -177,7 +177,25 @@ Each term is **8 sessions**, so the per-session rate divides cleanly:
 
 Annual (all three terms) is ₱14,400 online / ₱18,720 onsite — a ₱1,600 / ₱2,080
 saving versus paying term by term. **All figures on the page are per term, not
-annual.** The trial pass is ₱1,000 for one session and is not a term purchase.
+annual.**
+
+### Promos
+
+| Promo | Effect | Combines? |
+|---|---|---|
+| Early bird | 10% off the term fee, until 28 Dec 2026 | Yes — stacks with sibling |
+| Sibling bundle | 10% off the **2nd child's** single-term fee | Yes — stacks with early bird |
+| Trial day | ₱400 online / ₱500 onsite for **one session**; the fee is **credited against the term fee** if the family continues | No — it replaces the term |
+| Bring-a-Friend | ₱500 homeschooler + ₱650 non-homeschooler friend, one shared session, same day | No — it replaces the term |
+
+Trial and Bring-a-Friend are **single sessions**, not term purchases, so they
+replace the term fee rather than discounting it. Selecting either disables the
+term-based promos. Early bird and Sibling are both percentage cuts on the term
+fee and stack (10% + 10% = ₱3,200 online).
+
+All of this is one function, `computeTotal(mode, opts)` — change a rate in
+`PRICING` and the popup, the live total, the confirmation receipt and both
+emails follow.
 
 The confirmation receipt shows the per-session rate next to the discount, so a
 family can verify the arithmetic themselves: 450 × 8 = 3,600.
