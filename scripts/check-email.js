@@ -234,19 +234,39 @@ async function main() {
   const explicit = String(process.env.EMAIL_PROVIDER || '').toLowerCase();
   const provider = explicit === 'smtp' || explicit === 'resend' ? explicit : key ? 'resend' : 'smtp';
   const dryRun = String(process.env.EMAIL_DRY_RUN || '').toLowerCase() === 'true';
+  const smtpReady = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  const split = provider === 'resend' && Boolean(key) && smtpReady;
 
   console.log('\n  CSDA email check');
   line('EMAIL_PROVIDER', process.env.EMAIL_PROVIDER || `(auto → ${provider})`);
   line('EMAIL_DRY_RUN', String(dryRun));
 
+  if (split) {
+    console.log('\n  Mode: SPLIT — you have no verified domain, so:');
+    console.log('    • school alerts  → Resend  (lands in the inbox)');
+    console.log('    • parent email   → Gmail SMTP (Resend cannot reach them)');
+    console.log('  This is the recommended setup for a Gmail-only account.\n');
+  } else if (provider === 'resend' && !smtpReady) {
+    console.log('\n  Mode: RESEND ONLY');
+    console.log('  ⚠ Without a verified domain, Resend delivers only to the account');
+    console.log('    owner. Parents will NOT receive confirmations.');
+    console.log('    Fix: add SMTP_USER + SMTP_PASS to switch on split mode, or');
+    console.log('         verify a domain at resend.com/domains.\n');
+  }
+
   if (dryRun) {
-    console.log('\n  EMAIL_DRY_RUN is on — nothing will actually be sent.\n');
+    console.log('  EMAIL_DRY_RUN is on — nothing will actually be sent.\n');
   }
 
   if (provider === 'resend') {
     await checkResend(send);
   } else {
     await checkSmtp(send);
+  }
+
+  if (split && !send) {
+    console.log('  Also check the Gmail side, which delivers to parents:\n');
+    console.log('    EMAIL_PROVIDER=smtp npm run check-email\n');
   }
 }
 

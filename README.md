@@ -90,8 +90,16 @@ address instead of a fake success — no registration is ever silently lost.
 
 ## Email configuration
 
-**Default: Resend** (HTTPS API — one `fetch` call, no SMTP ports, no dependency).
+**Recommended: split mode** for a Gmail-only account with no domain.
 Walkthrough: **[START-HERE-EMAIL.md](START-HERE-EMAIL.md)**.
+
+| Message | Channel | Requires |
+|---|---|---|
+| School alert | Resend | `RESEND_API_KEY` |
+| Parent confirmation | Gmail SMTP | `SMTP_USER` + `SMTP_PASS` |
+
+Set both and the code routes automatically — Resend for reliability, Gmail
+because Resend needs a verified domain to email anyone but the account owner.
 
 ```bash
 SCHOOL_EMAIL=courseregistration.csda@gmail.com
@@ -113,9 +121,10 @@ SMTP_PASS=<16-character Google App Password>
 ```
 
 > **Resend's domain rule:** without a verified domain at `resend.com/domains`,
-> Resend only delivers to the account owner. Set `RESEND_FROM` to an address on a
-> verified domain to reach parents. Until then enrollments still complete — the
-> parent gets a reference number and a manual "send by email" link.
+> Resend only delivers to the account owner. That is why split mode exists: the
+> school alert goes through Resend, the parent confirmation through Gmail. With
+> only `RESEND_API_KEY` set, parents receive nothing automatically — enrollments
+> still complete, but the parent gets a manual "send by email" link instead.
 
 ## Handy details
 

@@ -175,10 +175,16 @@ module.exports = async function handler(req, res) {
   const schoolTo =
     schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
 
+  /* When both Resend and Gmail are configured but no domain is verified,
+     Resend can only reach the school's own address. In that case alert the
+     school through Resend (most reliable) and reach the parent through Gmail
+     (Resend cannot deliver to them without a domain). */
+  const studentChannel = config.split ? 'smtp' : undefined;
+
   // Run in parallel; one failing must not silently swallow the other.
   const [schoolResult, studentResult] = await Promise.all([
     sendMail({ ...schoolMessage, to: schoolTo, reason: 'school-notification' }),
-    sendMail({ ...studentMessage, reason: 'student-confirmation' })
+    sendMail({ ...studentMessage, reason: 'student-confirmation', channel: studentChannel })
   ]);
 
   const schoolOk = schoolResult.ok;
@@ -188,6 +194,8 @@ module.exports = async function handler(req, res) {
     reference: registration.reference,
     schoolOk,
     studentOk,
+    schoolChannel: config.provider,
+    studentChannel: studentChannel || config.provider,
     dryRun: config.dryRun
   });
 
