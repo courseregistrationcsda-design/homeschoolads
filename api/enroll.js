@@ -1,0 +1,215 @@
+'use strict';
+
+/**
+ * POST /api/enroll
+ *
+ * Receives a Term 1 enrollment from the ad, then:
+ *   1. emails the school inbox (SCHOOL_EMAIL, defaults to courseregistration.csda@gmail.com)
+ *   2. emails the student / parent a confirmation
+ *
+ * Returns { ok, reference, emailSent } so the page can tell the visitor
+ * the truth about whether the confirmation went out.
+ */
+
+const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
+const { schoolNotification, studentConfirmation } = require('../lib/templates');
+
+const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
+const VALID_MODES = ['Online', 'Face to Face'];
+
+/** Cheap in-memory throttle. Per warm instance only — a speed bump, not a wall. */
+const hits = new Map();
+const WINDOW_MS = 60 * 1000;
+const MAX_PER_WINDOW = 5;
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const entry = hits.get(ip);
+  if (!entry || now - entry.start > WINDOW_MS) {
+    hits.set(ip, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > MAX_PER_WINDOW;
+}
+
+/** CSDA-<base36 time>-<4 random> — short, readable over the phone. */
+function makeReference() {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
+  return `CSDA-${stamp}-${rand}`;
+}
+
+function applyCors(req, res, config) {
+  const origin = req.headers.origin || '';
+  const allowAll = !config.allowedOrigin;
+  const permitted = allowAll || origin === config.allowedOrigin;
+
+  if (permitted) {
+    res.setHeader('Access-Control-Allow-Origin', allowAll ? '*' : origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  return permitted;
+}
+
+function readBody(req) {
+  // Vercel parses JSON bodies automatically.
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string' && req.body.length) {
+    try {
+      return JSON.parse(req.body);
+    } catch (error) {
+      return {};
+    }
+  }
+  return {};
+}
+
+function nowManila() {
+  return new Date().toLocaleString('en-PH', {
+    timeZone: 'Asia/Manila',
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  });
+}
+
+module.exports = async function handler(req, res) {
+  const config = getConfig();
+
+  if (!applyCors(req, res, config)) {
+    res.status(403).json({ ok: false, error: 'Origin not allowed' });
+    return;
+  }
+
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.status(405).json({ ok: false, error: 'Method not allowed' });
+    return;
+  }
+
+  const ip =
+    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+    (req.socket && req.socket.remoteAddress) ||
+    'unknown';
+
+  if (rateLimited(ip)) {
+    res.status(429).json({
+      ok: false,
+      error: 'Too many requests. Please wait a minute and try again.'
+    });
+    return;
+  }
+
+  const body = readBody(req);
+
+  // ── Validate ──────────────────────────────────────────────────────────
+  const studentName = clean(body.studentName, 100);
+  const grade = clean(body.grade, 20);
+  const mode = clean(body.mode, 20);
+  const parentEmail = clean(body.parentEmail, 254);
+  const studentEmail = clean(body.studentEmail, 254);
+  const notes = clean(body.notes, 500);
+
+  const errors = {};
+
+  if (studentName.length < 2) {
+    errors.studentName = 'Please enter the student’s full name.';
+  }
+  if (!VALID_GRADES.includes(grade)) {
+    errors.grade = 'Please choose a grade from 4 to 10.';
+  }
+  if (!VALID_MODES.includes(mode)) {
+    errors.mode = 'Please choose Online or Face to Face.';
+  }
+  if (!isValidEmail(parentEmail)) {
+    errors.parentEmail = 'Please enter a valid parent email address.';
+  }
+  // The student email is optional, but must be valid when supplied.
+  if (studentEmail && !isValidEmail(studentEmail)) {
+    errors.studentEmail = 'Please enter a valid student email address, or leave it blank.';
+  }
+
+  if (Object.keys(errors).length) {
+    res.status(400).json({
+      ok: false,
+      error: 'Please check the highlighted fields.',
+      fields: errors
+    });
+    return;
+  }
+
+  // Honeypot: a hidden field humans never fill in.
+  if (clean(body.website, 100)) {
+    res.status(200).json({ ok: true, reference: makeReference(), emailSent: false });
+    return;
+  }
+
+  const registration = {
+    reference: makeReference(),
+    studentName,
+    grade,
+    mode,
+    parentEmail,
+    studentEmail,
+    notes,
+    submittedAt: nowManila()
+  };
+
+  console.log('[enroll] received', {
+    reference: registration.reference,
+    grade,
+    mode
+  });
+
+  // ── Send both emails ──────────────────────────────────────────────────
+  const schoolMessage = schoolNotification(registration);
+  const studentMessage = studentConfirmation(registration);
+
+  const schoolTo =
+    schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
+
+  // Run in parallel; one failing must not silently swallow the other.
+  const [schoolResult, studentResult] = await Promise.all([
+    sendMail({ ...schoolMessage, to: schoolTo, reason: 'school-notification' }),
+    sendMail({ ...studentMessage, reason: 'student-confirmation' })
+  ]);
+
+  const schoolOk = schoolResult.ok;
+  const studentOk = studentResult.ok;
+
+  console.log('[enroll] done', {
+    reference: registration.reference,
+    schoolOk,
+    studentOk,
+    dryRun: config.dryRun
+  });
+
+  // If the school never got the record, that is the one failure we must
+  // surface — a lost registration is worse than a missing courtesy email.
+  if (!schoolOk && !config.dryRun) {
+    res.status(502).json({
+      ok: false,
+      reference: registration.reference,
+      error:
+        'We could not record your enrollment automatically. Please email courseregistration.csda@gmail.com and we will enroll you right away.',
+      contact: config.schoolEmail
+    });
+    return;
+  }
+
+  res.status(200).json({
+    ok: true,
+    reference: registration.reference,
+    emailSent: studentOk,
+    message: studentOk
+      ? `Confirmation sent to ${parentEmail}.`
+      : `Enrollment recorded. The confirmation to ${parentEmail} could not be sent — our team will follow up.`
+  });
+};
