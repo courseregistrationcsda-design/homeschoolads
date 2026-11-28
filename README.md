@@ -184,9 +184,22 @@ annual.**
 | Promo | Effect | Combines? |
 |---|---|---|
 | Early bird | 10% off the term fee, until 28 Dec 2026 | Yes — stacks with sibling |
-| Sibling bundle | 10% off the **2nd child's** single-term fee. Ticking it **reveals a required name + grade field for the 2nd child** — submitting without them is blocked, so the promo cannot be claimed for a single student | Yes — stacks with early bird |
+| Sibling bundle | 10% off the **2nd child's** single-term fee. Because two students are enrolled, the quoted total is **both fees**, not one discounted fee. Ticking it **reveals a required name + grade field for the 2nd child** — submitting without them is blocked, so the promo cannot be claimed for a single student | Yes — stacks with early bird |
 | Trial day | ₱400 online / ₱500 onsite for **one session**; the fee is **credited against the term fee** if the family continues | No — it replaces the term |
 | Bring-a-Friend | ₱500 homeschooler + ₱650 non-homeschooler friend, one shared session, same day | No — it replaces the term |
+
+### Household totals
+
+A sibling enrollment quotes the **household** total, because two students are
+being enrolled:
+
+| Scenario (Online) | 1st child | 2nd child | Total |
+|---|---|---|---|
+| Sibling only | ₱4,000 | ₱3,600 | **₱7,600** |
+| Sibling + early bird | ₱3,600 | ₱3,600 | **₱7,200** |
+
+Face to Face: ₱9,880 and ₱9,360. Early bird applies to the 1st child (it is a
+time-based promo open to everyone); the sibling rate applies to the 2nd.
 
 Trial and Bring-a-Friend are **single sessions**, not term purchases, so they
 replace the term fee rather than discounting it. Selecting either disables the

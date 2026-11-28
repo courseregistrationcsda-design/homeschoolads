@@ -1334,6 +1334,32 @@
     }
 
     const regular = PRICING.base[chosen] || PRICING.base.Online;
+
+    // A sibling discount means TWO students are enrolled, so the household
+    // total is both fees, not one discounted fee.
+    if (sibling) {
+      const cut = Math.round(regular * (PRICING.sibling.pct / 100));
+      const second = regular - cut;
+      const first = earlyBird
+        ? regular - Math.round(regular * (PRICING.earlyBird.pct / 100))
+        : regular;
+      const parts = [];
+      if (earlyBird) parts.push({ label: '1st child · early bird \u221210%', amount: first });
+      else parts.push({ label: '1st child · regular', amount: regular });
+      parts.push({ label: '2nd child · sibling \u221210%', amount: second });
+
+      return {
+        kind: 'sibling',
+        total: first + second,
+        regular: regular * 2,
+        saving: regular * 2 - (first + second),
+        firstStudent: first,
+        secondStudent: second,
+        earlyBird,
+        parts
+      };
+    }
+
     let total = regular;
     const applied = [];
     const breakdown = [];
@@ -1344,16 +1370,10 @@
       applied.push('Early bird \u221210%');
       breakdown.push({ label: 'Early bird (10%)', amount: -cut });
     }
-    if (sibling) {
-      const cut = Math.round(regular * (PRICING.sibling.pct / 100));
-      total -= cut;
-      applied.push('Sibling \u221210%');
-      breakdown.push({ label: 'Sibling bundle (10%)', amount: -cut });
-    }
 
     return {
       kind: 'term', total, regular, saving: regular - total,
-      applied, breakdown, earlyBird, sibling, mode: chosen
+      applied, breakdown, earlyBird, sibling: false, mode: chosen
     };
   }
 
@@ -1606,6 +1626,17 @@
 
     const calc = computeTotal(mode, discountState);
 
+    if (calc.kind === 'sibling') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>2 students</small>';
+      const lines = calc.parts.map(p => p.label + ' ' + peso(p.amount));
+      lines.push('<span class="strike">household</span> <span class="save">save '
+        + peso(calc.saving) + '</span>');
+      const eb = earlyBirdState();
+      const tail = eb.active ? '' : ' \u00b7 Early bird closed';
+      noteEl.innerHTML = lines.join(' + ') + tail;
+      return;
+    }
+
     if (calc.kind === 'trial') {
       valueEl.innerHTML = peso(calc.total) + ' <small>trial</small>';
       noteEl.innerHTML = '<span class="warn">One session, not a term seat. '
@@ -1840,7 +1871,7 @@
              <dd><ol id="rc-session-list" class="session-list"></ol></dd>
            </div>
            <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
-           <div class="rc-price rc-total"><dt>Total</dt><dd id="rc-total"></dd></div>
+           <div class="rc-price rc-total"><dt id="rc-total-label">Total</dt><dd id="rc-total"></dd></div>
          </dl>
          <p class="rc-extra" id="rc-extra" hidden></p>
          <p class="success-note" id="enroll-note"></p>
@@ -1945,6 +1976,9 @@
       document.getElementById('rc-grade').textContent = payload.grade;
       document.getElementById('rc-mode').textContent = payload.mode;
 
+      document.getElementById('rc-total-label').textContent =
+        payload.discounts.sibling ? 'Total · 2 students' : 'Total';
+
       const sibRow = document.getElementById('rc-sib-row');
       if (payload.discounts.sibling) {
         sibRow.hidden = false;
@@ -1973,6 +2007,13 @@
           + '<span class="rc-sub">' + peso(calc.parts[0].amount) + ' homeschooler + '
           + peso(calc.parts[1].amount) + ' friend</span>';
         totalEl.textContent = peso(payload.total);
+      } else if (calc.kind === 'sibling') {
+        discEl.innerHTML = 'Sibling bundle — 10% off the 2nd child'
+          + '<span class="rc-sub">' + calc.parts.map(p => p.label + ' ' + peso(p.amount)).join(' + ')
+          + '</span>';
+        totalEl.innerHTML = peso(payload.total)
+          + ' <span style="font-weight:800;font-size:12px;color:#4d7c0f">save '
+          + peso(calc.saving) + '</span>';
       } else if (calc.saving > 0) {
         discEl.innerHTML = calc.applied.join(' + ')
           + '<span class="rc-sub">' + perSession(payload.total) + '/session</span>';
@@ -1991,10 +2032,11 @@
         extras.push(peso(payload.total) + ' is deducted from the '
           + peso(calc.creditAgainst) + ' term fee if you continue.');
       }
-      if (payload.discounts.sibling) {
-        extras.push('Two students enrolled. The 10% sibling rate applies to '
-          + payload.siblingName + '\u2019s single-term fee; '
-          + payload.studentName.split(' ')[0] + ' pays the regular rate.');
+      if (calc.kind === 'sibling') {
+        extras.push('Two students enrolled: ' + peso(calc.firstStudent) + ' for '
+          + payload.studentName.split(' ')[0] + ' and ' + peso(calc.secondStudent)
+          + ' for ' + payload.siblingName.split(' ')[0]
+          + '. Both seats are held under one reference.');
       }
       if (payload.discounts.friend) {
         extras.push('Both attendees come on the same day.');
