@@ -25,15 +25,20 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 
 ## Behavior
 
-- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**. Clicking it
-  expands an in-page 3-step journey (no modal, so fees stay on screen):
+- **On launch** the landing page shows the four term cards, the tagline, the four
+  term description cards, the schedule bar and the countdown.
+- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**. Clicking
+  the card (or any "See term details" / "Enroll in Term 1" button) opens a
+  **full-screen Term 1 view** that hides the landing page entirely, with a
+  "Back to program" control and an Esc shortcut. It has a 3-step journey:
   1. **The program** — Term 1 poster, what students learn, core competencies,
      TLE-ICT aligned badge, quick facts.
   2. **Fees & dates** — early-bird pricing emphasised: ₱3,600 online / ₱4,680 onsite
      (regular ₱4,000 / ₱5,200), 10% off until Dec 28 2026, full-year totals,
      ₱1,000 trial pass, completion bonus.
   3. **Enroll** — a single "Enroll in Term 1" button that opens the enrollment popup.
-  A progress rail tracks the steps and each page has Back/Continue controls.
+  A progress rail tracks the steps, each page has Back/Continue, and the Term 1
+  poster stays pinned beside the copy on wide screens.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
 - **Live countdown** to Term 1 start: **January 8, 2027, 3:00 PM (PHT)**.

@@ -356,17 +356,58 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
 
-  /* ══════════ TERM 1 JOURNEY ══════════ */
-  .journey{
-    margin:26px 0 4px;
-    animation:journeyIn .5s cubic-bezier(.22,1,.36,1) both;
+  /* ══════════ TERM 1 FULL-SCREEN VIEW ══════════
+     Clicking Term 1 hides the whole landing page and shows this
+     instead, so the poster gets the full canvas. */
+  .journey-view{
+    position:fixed;inset:0;z-index:90;
+    background:var(--cream);
+    display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;
+    transition:opacity .32s ease, visibility .32s ease;
   }
-  @keyframes journeyIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  .journey-view.open{opacity:1;visibility:visible}
+  body.journey-active{overflow:hidden}
+
+  .journey-topbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:14px;
+    padding:12px clamp(14px,4vw,40px);
+    background:#fff;border-bottom:1px solid var(--line);
+    box-shadow:0 2px 14px rgba(34,26,58,.05);z-index:2;
+  }
+  .journey-back{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#f4f3ee;border:1px solid var(--line);border-radius:999px;
+    padding:9px 16px;cursor:pointer;
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:12px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+    transition:background .2s,transform .2s;
+  }
+  .journey-back:hover{background:#eceae2;transform:translateX(-2px)}
+  .journey-brand{
+    flex:1;text-align:center;
+    font-family:'Archivo',sans-serif;font-weight:700;font-size:12.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:#a8a5b5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .journey-close{
+    width:38px;height:38px;flex:0 0 auto;border-radius:50%;
+    border:1px solid var(--line);background:#fff;cursor:pointer;
+    font-size:20px;line-height:1;color:#6b7280;
+    transition:background .2s,color .2s,transform .2s;
+  }
+  .journey-close:hover{background:#f3f4f6;color:var(--ink);transform:rotate(90deg)}
+
+  .journey-scroll{
+    flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:clamp(18px,3vw,36px) clamp(14px,4vw,40px) clamp(28px,4vw,48px);
+  }
+
   .journey-shell{
     position:relative;background:#fff;border:1px solid var(--line);
-    border-radius:22px;padding:22px 24px 26px;
-    box-shadow:0 22px 60px rgba(34,26,58,.13);
-    overflow:hidden;
+    border-radius:22px;padding:clamp(20px,2.6vw,32px);
+    box-shadow:0 18px 50px rgba(34,26,58,.10);
+    overflow:hidden;max-width:1180px;margin:0 auto;
   }
   .journey-shell::before{
     content:"";position:absolute;inset:0 0 auto 0;height:5px;
@@ -381,7 +422,7 @@
   .journey-close:hover{background:#f3f4f6;color:var(--ink)}
 
   /* progress rail */
-  .journey-rail{margin:2px 0 22px;padding-right:44px}
+  .journey-rail{margin:0 0 24px}
   .rail-line{display:block;height:3px;border-radius:999px;background:#ecebe4;overflow:hidden}
   .rail-fill{display:block;height:100%;width:33.33%;border-radius:999px;
     background:linear-gradient(90deg,#619d1a,#8ac926);
@@ -403,9 +444,11 @@
   .journey-page{display:none}
   .journey-page.on{display:block;animation:pageIn .45s cubic-bezier(.22,1,.36,1) both}
   @keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-  .page-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:26px;align-items:start}
+  .page-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,3vw,40px);align-items:start}
   .page-art{margin:0;border-radius:14px;overflow:hidden;background:#f4f3ee;
-    box-shadow:0 12px 30px rgba(34,26,58,.12)}
+    box-shadow:0 12px 30px rgba(34,26,58,.12);
+    position:sticky;top:0}
+  @media (max-width:900px){ .page-art{position:static} }
   .page-art img{display:block;width:100%;height:auto}
 
   .page-copy{min-width:0}
@@ -541,6 +584,9 @@
     .journey-shell{padding:20px 18px 22px}
   }
   @media (max-width:620px){
+    .journey-brand{display:none}
+    .journey-back{padding:8px 12px;font-size:10.5px}
+    .journey-topbar{padding:10px 12px}
     .learn-cols{grid-template-columns:1fr;gap:14px}
     .fee-grid{grid-template-columns:1fr}
     .perk-row{grid-template-columns:1fr}
@@ -667,10 +713,109 @@
   <!-- Tagline -->
   <p class="panel-hint reveal" style="--d:.72s">&#9432; Tap a term to see what&rsquo;s inside &mdash; Term 1 is open now</p>
 
+  <p class="tagline reveal" style="--d:.75s">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
+
+  <!-- Detail cards -->
+  <section class="details" aria-label="Term details">
+    <article class="card c1 active-card reveal" style="--d:.85s">
+      <h4>Term 1:<span>Graphic Design</span></h4>
+      <p class="sub">(Communicate)</p>
+      <ul>
+        <li>Logo &amp; Brand Identity</li>
+        <li>Typography &amp; Layout</li>
+        <li>Poster &amp; Media Graphics</li>
+      </ul>
+      <span class="pill"><span class="star">★</span> Output: Brand Kit</span>
+      <button class="cta" data-journey>See term details →</button>
+    </article>
+
+    <article class="card c2 locked-card reveal" style="--d:.95s">
+      <h4>Term 2:<span>Digital Illustration</span></h4>
+      <p class="sub">(Create It!)</p>
+      <ul>
+        <li>Character Design</li>
+        <li>Digital Painting</li>
+        <li>Immersive Environments</li>
+      </ul>
+      <span class="pill"><span class="star">★</span> Output: Illustration Set</span>
+      <button class="cta" data-term="2">🔒 Coming Soon</button>
+    </article>
+
+    <article class="card c3 locked-card reveal" style="--d:1.05s">
+      <h4>Term 3:<span>Motion Graphics</span></h4>
+      <p class="sub">(Bring It To Life!)</p>
+      <ul>
+        <li>After Effects</li>
+        <li>Keyframe Animation</li>
+        <li>Logo Animation</li>
+      </ul>
+      <span class="pill"><span class="star">★</span> Output: Title Sequence</span>
+      <button class="cta" data-term="3">🔒 Coming Soon</button>
+    </article>
+
+    <article class="card c4 locked-card reveal" style="--d:1.15s">
+      <h4>Term 4:<span>Video Editing</span></h4>
+      <p class="sub">(Tell The Story)</p>
+      <ul>
+        <li>Storyboarding</li>
+        <li>Cut, Pace &amp; Sequence</li>
+        <li>Audio Mix &amp; Sound Design</li>
+        <li>Title Effects &amp; Exporting</li>
+      </ul>
+      <span class="pill"><span class="star">★</span> Output: Finished Video</span>
+      <button class="cta" data-term="4">🔒 Coming Soon</button>
+    </article>
+  </section>
+
+  <!-- Info bar -->
+  <section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
+    <div>
+      <p class="big">8 Sessions</p>
+      <p class="small"><strong>Term 1 Starts January 8, 2027</strong></p>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+    <div style="text-align:center">
+      <p class="count-label">Term 1 starts in</p>
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="cell"><div class="num" id="cd-d">—</div><div class="lbl">Days</div></div>
+        <div class="cell"><div class="num" id="cd-h">—</div><div class="lbl">Hrs</div></div>
+        <div class="cell"><div class="num" id="cd-m">—</div><div class="lbl">Min</div></div>
+        <div class="cell"><div class="num" id="cd-s">—</div><div class="lbl">Sec</div></div>
+      </div>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+    <div style="text-align:center">
+      <p class="big" style="font-size:17px">Fridays 3:30 – 5:00pm</p>
+      <p class="small"><strong>Online / Face to Face</strong></p>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div class="actions reveal" style="--d:1.35s">
+    <button class="btn btn-primary" data-journey>✦ Enroll in Term 1 — Graphic Design</button>
+    <a class="btn btn-ghost" href="assets/poster.jpg" download>⬇ Download Poster</a>
+  </div>
+
+  <footer class="reveal" style="--d:1.45s">
+    <p class="school">Cordillera School of Digital Arts</p>
+    <p class="addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+    <p class="hint">Tip: click or tap any term panel to open it &mdash; <kbd>Esc</kbd> closes popups</p>
+  </footer>
+</div>
+
   <!-- ══ TERM 1 JOURNEY ══ -->
-  <section class="journey" id="term1-journey" aria-label="Term 1 Graphic Design details" hidden>
+<!-- ══ TERM 1 — FULL SCREEN VIEW ══ -->
+<section class="journey-view" id="term1-journey" aria-label="Term 1 Graphic Design" aria-hidden="true">
+  <div class="journey-topbar">
+    <button class="journey-back" id="journey-back">
+      <span aria-hidden="true">&larr;</span> Back to program
+    </button>
+    <span class="journey-brand">Cordillera School of Digital Arts</span>
+    <button class="journey-close" id="journey-close" aria-label="Close and return">&times;</button>
+  </div>
+
+  <div class="journey-scroll" id="journey-scroll">
     <div class="journey-shell">
-      <button class="journey-close" id="journey-close" aria-label="Close Term 1 details">&times;</button>
 
       <!-- progress rail -->
       <div class="journey-rail" aria-hidden="true">
@@ -808,98 +953,10 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <p class="tagline reveal" style="--d:.75s">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
-
-  <!-- Detail cards -->
-  <section class="details" aria-label="Term details">
-    <article class="card c1 active-card reveal" style="--d:.85s">
-      <h4>Term 1:<span>Graphic Design</span></h4>
-      <p class="sub">(Communicate)</p>
-      <ul>
-        <li>Logo &amp; Brand Identity</li>
-        <li>Typography &amp; Layout</li>
-        <li>Poster &amp; Media Graphics</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Brand Kit</span>
-      <button class="cta" data-journey>See Term 1 details →</button>
-    </article>
-
-    <article class="card c2 locked-card reveal" style="--d:.95s">
-      <h4>Term 2:<span>Digital Illustration</span></h4>
-      <p class="sub">(Create It!)</p>
-      <ul>
-        <li>Character Design</li>
-        <li>Digital Painting</li>
-        <li>Immersive Environments</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Illustration Set</span>
-      <button class="cta" data-term="2">🔒 Coming Soon</button>
-    </article>
-
-    <article class="card c3 locked-card reveal" style="--d:1.05s">
-      <h4>Term 3:<span>Motion Graphics</span></h4>
-      <p class="sub">(Bring It To Life!)</p>
-      <ul>
-        <li>After Effects</li>
-        <li>Keyframe Animation</li>
-        <li>Logo Animation</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Title Sequence</span>
-      <button class="cta" data-term="3">🔒 Coming Soon</button>
-    </article>
-
-    <article class="card c4 locked-card reveal" style="--d:1.15s">
-      <h4>Term 4:<span>Video Editing</span></h4>
-      <p class="sub">(Tell The Story)</p>
-      <ul>
-        <li>Storyboarding</li>
-        <li>Cut, Pace &amp; Sequence</li>
-        <li>Audio Mix &amp; Sound Design</li>
-        <li>Title Effects &amp; Exporting</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Finished Video</span>
-      <button class="cta" data-term="4">🔒 Coming Soon</button>
-    </article>
-  </section>
-
-  <!-- Info bar -->
-  <section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
-    <div>
-      <p class="big">8 Sessions</p>
-      <p class="small"><strong>Term 1 Starts January 8, 2027</strong></p>
-    </div>
-    <div class="divider" aria-hidden="true"></div>
-    <div style="text-align:center">
-      <p class="count-label">Term 1 starts in</p>
-      <div class="countdown" id="countdown" aria-live="polite">
-        <div class="cell"><div class="num" id="cd-d">—</div><div class="lbl">Days</div></div>
-        <div class="cell"><div class="num" id="cd-h">—</div><div class="lbl">Hrs</div></div>
-        <div class="cell"><div class="num" id="cd-m">—</div><div class="lbl">Min</div></div>
-        <div class="cell"><div class="num" id="cd-s">—</div><div class="lbl">Sec</div></div>
       </div>
     </div>
-    <div class="divider" aria-hidden="true"></div>
-    <div style="text-align:center">
-      <p class="big" style="font-size:17px">Fridays 3:30 – 5:00pm</p>
-      <p class="small"><strong>Online / Face to Face</strong></p>
-    </div>
-  </section>
+</section>
 
-  <!-- Actions -->
-  <div class="actions reveal" style="--d:1.35s">
-    <button class="btn btn-primary" data-journey>✦ Enroll in Term 1 — Graphic Design</button>
-    <a class="btn btn-ghost" href="assets/poster.jpg" download>⬇ Download Poster</a>
-  </div>
-
-  <footer class="reveal" style="--d:1.45s">
-    <p class="school">Cordillera School of Digital Arts</p>
-    <p class="addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
-    <p class="hint">Tip: click or tap any term panel to open it &mdash; <kbd>Esc</kbd> closes popups</p>
-  </footer>
-</div>
 
 <!-- Modal -->
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -994,7 +1051,11 @@
   }
   closeBtn.addEventListener('click', closeModal);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (overlay.classList.contains('open')) { closeModal(); return; }
+    if (journeyWasOpen) closeJourney();
+  });
 
   function showTerm(n){
     const t = TERMS[n];
@@ -1080,26 +1141,32 @@
       li.classList.toggle('done', step < n);
     });
     journey.dataset.page = n;
+    if (journeyScroll) journeyScroll.scrollTop = 0;
     return n;
   }
 
+  const journeyScroll = document.getElementById('journey-scroll');
+  let journeyWasOpen = false;
+
   function openJourney(page){
-    journey.hidden = false;
+    journeyWasOpen = true;
+    journey.classList.add('open');
+    journey.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('journey-active');
     journeyPage(page || 1);
-    // Bring it into view without shoving the header off-screen.
-    const target = journey.getBoundingClientRect().top + window.scrollY - 16;
-    window.scrollTo({ top: target, behavior: 'smooth' });
+    if (journeyScroll) journeyScroll.scrollTop = 0;
     const focusTarget =
       page === 3
         ? document.getElementById('journey-enroll')
         : journey.querySelector('.journey-page.on .btn-journey');
-    if (focusTarget) {
-      focusTarget.focus({ preventScroll: true });
-    }
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
   function closeJourney(){
-    journey.hidden = true;
+    journeyWasOpen = false;
+    journey.classList.remove('open');
+    journey.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('journey-active');
     const panel = document.querySelector('.term-panel[data-term="1"]');
     if (panel) panel.focus({ preventScroll: true });
   }
@@ -1109,10 +1176,6 @@
     btn.addEventListener('click', () => {
       const next = journeyPage(btn.dataset.goto);
       if (next === 3) {
-        window.scrollTo({
-          top: journey.getBoundingClientRect().top + window.scrollY - 16,
-          behavior: 'smooth'
-        });
         const big = document.getElementById('journey-enroll');
         if (big) big.focus({ preventScroll: true });
       }
@@ -1120,6 +1183,7 @@
   });
 
   document.getElementById('journey-close').addEventListener('click', closeJourney);
+  document.getElementById('journey-back').addEventListener('click', closeJourney);
 
   // Step 3 button → the enrollment popup
   document.getElementById('journey-enroll').addEventListener('click', showEnroll);
@@ -1272,7 +1336,11 @@
   // "Enroll in Term 1" CTAs open the walkthrough, not the raw form —
   // visitors see the fees and promo before committing.
   document.querySelectorAll('[data-journey]').forEach(el => {
-    el.addEventListener('click', (e) => { e.stopPropagation(); openJourney(1); });
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      journeyPage(1);
+      openJourney(1);
+    });
   });
   document.querySelectorAll('[data-enroll]').forEach(el => {
     el.addEventListener('click', (e) => { e.stopPropagation(); showEnroll(); });
