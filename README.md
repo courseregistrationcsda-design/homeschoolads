@@ -11,19 +11,19 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 | `index.html` | The entire interactive ad — markup, styles, and logic in one file. |
 | `api/enroll.js` | Serverless function: emails the school + the student on enrollment. |
 | `api/notify.js` | Serverless function: emails the school on Coming Soon waitlist signups. |
-| `lib/email.js` | SMTP transport, validation, and escaping helpers. |
+| `lib/email.js` | Resend + SMTP transports, validation, and escaping helpers. |
 | `lib/templates.js` | Branded HTML + plain-text email templates. |
 | `server.js` | Local dev server that mirrors Vercel (static + `/api/*`). |
 | `assets/` | Poster artwork and the four banner strips. |
 | `vercel.json` | Static + function config (clean URLs, caching, headers). |
-| `EMAIL-SETUP.md` | App-password setup and testing checklist. |
+| `EMAIL-SETUP.md` | Gmail SMTP fallback setup (kept, still supported). |
 | `GITHUB-GUIDE.md` | Plain-language guide to branches, commits and deploying. |
-| `START-HERE-EMAIL.md` | Click-by-click setup for enrollment emails (start here). |
+| `START-HERE-EMAIL.md` | Click-by-click Resend setup for enrollment emails (start here). |
 | `scripts/check-email.js` | `npm run check-email` — verifies credentials before you deploy. |
 
 ## Behavior
 
-- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**: pulsing green badge, enrollment form popup (student name, grade, mode, parent email), output: Brand Kit.
+- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**: pulsing green badge, enrollment form popup (student name, grade, mode, student + parent email), output: Brand Kit.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
 - **Live countdown** to Term 1 start: **January 8, 2027, 3:00 PM (PHT)**.
@@ -70,7 +70,7 @@ Clicking **Reserve My Slot** collects the student's name, grade, mode, student e
 parent email, and optional notes, then `POST`s to `/api/enroll`. That function:
 
 1. Emails **`courseregistration.csda@gmail.com`** with the full record, a reference
-   number (`CSDA-XXXXX-XXXX`), and reply-to set to the parent.
+   number (`CSDA-XXXXX-XXXX`), and `reply_to` set to the parent.
 2. Emails the **parent** (student cc'd when provided) a confirmation with the
    schedule, start date, and "what happens next".
 
@@ -90,20 +90,32 @@ address instead of a fake success — no registration is ever silently lost.
 
 ## Email configuration
 
-The site sends through Gmail SMTP. You need one environment variable set to a
-Google **App Password** — full walkthrough in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
+**Default: Resend** (HTTPS API — one `fetch` call, no SMTP ports, no dependency).
+Walkthrough: **[START-HERE-EMAIL.md](START-HERE-EMAIL.md)**.
 
 ```bash
 SCHOOL_EMAIL=courseregistration.csda@gmail.com
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=courseregistration.csda@gmail.com
-SMTP_PASS=<16-character app password>
+RESEND_API_KEY=re_...
+EMAIL_PROVIDER=resend
 EMAIL_DRY_RUN=false
 ```
 
-Works with any SMTP provider (SendGrid, Mailgun, Resend) — no code changes.
+The provider is chosen automatically: if `RESEND_API_KEY` is set, Resend is used;
+otherwise Gmail SMTP. Force either with `EMAIL_PROVIDER=resend|smtp`.
+
+**Fallback: Gmail SMTP** — free and needs no domain, but parents may see occasional
+spam placement. Setup in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
+
+```bash
+EMAIL_PROVIDER=smtp
+SMTP_USER=courseregistration.csda@gmail.com
+SMTP_PASS=<16-character Google App Password>
+```
+
+> **Resend's domain rule:** without a verified domain at `resend.com/domains`,
+> Resend only delivers to the account owner. Set `RESEND_FROM` to an address on a
+> verified domain to reach parents. Until then enrollments still complete — the
+> parent gets a reference number and a manual "send by email" link.
 
 ## Handy details
 

@@ -1,173 +1,191 @@
-# Turn on enrollment emails — click by click
+# Turn on enrollment emails with Resend — click by click
 
-**Time:** about 5 minutes. **Do this once.**
+**Time:** 5 minutes to get it working, plus ~10 minutes of DNS waiting *if* you want
+emails to reach parents (see the important note below).
 
-You need the password for the `courseregistration.csda@gmail.com` account.
-Have it ready, along with your phone (Google will text a code).
+**What you need:** access to `courseregistration.csda@gmail.com` and your Vercel project.
 
 ---
 
-> ## Read this first — the thing that's blocking you
+> ## ⚠ Read this before you start — the one real limitation
 >
-> Google **only shows "App passwords" after 2-Step Verification is turned on.**
-> If you haven't done Step 1 below, that page returns a 404 or says
-> *"The setting you are looking for is not available for your account."*
+> Resend is **not** like Gmail. Gmail lets you send to anyone immediately.
+> **Resend only lets you email the account owner until you verify a domain you own.**
 >
-> That is almost certainly why you couldn't find it. Do Step 1 first, even though
-> it feels unrelated. It takes 2 minutes.
+> | Situation | Who receives email |
+> |---|---|
+> | No domain verified | **Only** the Resend account owner's address |
+> | Domain verified | Anyone (parents, students, etc.) |
+>
+> So Resend out of the box gets enrollment alerts **to you** — reliable and
+> spam-safe — but **confirmations to parents will fail** until a domain is verified.
+>
+> **When they fail, nothing breaks.** The parent still sees a reference number and a
+> pre-filled "Also send this by email" button. Your inbox still gets the alert.
+>
+> If that's not good enough for launch, there are two paths:
+> - **Verify a domain** (Step 6) — best long-term, needs a domain you own
+> - **Use Gmail SMTP instead** — free, instant, no domain. We kept that code:
+>   set `EMAIL_PROVIDER=smtp` and follow the old guide. Downside: parents may see
+>   the odd message land in Spam.
+>
+> Tell me which you'd prefer and I'll adjust anything needed.
 
 ---
 
-## Step 1 — Turn on 2-Step Verification
+## Step 1 — Create a Resend account
 
-1. Open a new browser tab and go to: **`myaccount.google.com`**
-2. **Make sure you are signed in as `courseregistration.csda@gmail.com`**
-   — check the circle/photo in the top-right corner. If it's a different account,
-   click it and switch. *This is the #1 mistake.*
-3. In the left sidebar, click **Security**
-4. Scroll down to the box titled **"How you sign in to Google"**
-5. Click **2-Step Verification**
-6. Click **Get started**
-7. Enter your Google password
-8. Enter a phone number → **Next** → you'll receive a 6-digit code by text → type it → **Next**
-9. Click **Turn on**
-
-You should now see **"2-Step Verification … On"** on the Security page.
-
-> If your organization shows *"Your admin has turned off 2-Step Verification"*,
-> this is a Google Workspace account and an administrator must allow it.
-> Tell me and I'll switch the setup to a different email service instead.
+1. Go to **`resend.com`**
+2. Click **Sign up** (top-right)
+3. Sign up **with Google**, using **`courseregistration.csda@gmail.com`**
+   — using this address matters, because it becomes the address Resend is allowed
+   to email before a domain is verified
+4. Verify your email if prompted
 
 ---
 
-## Step 2 — Create the App Password
+## Step 2 — Create an API key
 
-1. Go to: **`myaccount.google.com/apppasswords`**
-   *(bookmark this exact URL — it's not linked from any menu, which is why it's hard to find)*
-2. You'll see a box asking for an **App name**
-3. Type: **`CSDA website`**
-4. Click **Create**
-5. A yellow box appears with a **16-character password** in 4 groups, like:
-
-   ```
-   abcd efgh ijkl mnop
-   ```
-
-6. **Copy it now** — Google never shows it again.
-   Click the copy icon, or select it manually.
-   **Remove the 3 spaces** so you're left with 16 characters with no gaps:
-
-   ```
-   abcdefghijklmnop
-   ```
-
-7. Click **Done**
-
-> **If you instead see "App passwords aren't available for your account":**
-> either Step 1 didn't finish, or you're signed in to the wrong Google account.
-> Go back and check both.
+1. In the Resend dashboard, click **API Keys** in the left sidebar
+2. Click **+ Create API Key**
+3. **Name:** `CSDA website`
+4. **Permission:** choose **Sending access**
+5. **Domain:** leave as *All domains* (or pick yours later)
+6. Click **Add**
+7. **Copy the key now** — it starts with `re_` and is only shown once
 
 ---
 
 ## Step 3 — Put it into Vercel
 
-1. Open a new tab: **`vercel.com`**
-2. Log in (use the same account you used to import the project)
-3. Click your project: **`homeschoolads`**
-4. At the top of the project page, click the **Settings** tab
-   *(not the settings gear elsewhere — the tab in the row: Project · Deployments · Analytics · Speed Insights · **Settings**)*
-5. In the left menu, click **Environment Variables**
-6. You'll see a form with two boxes: **Key** and **Value**. For each row below,
-   type the Key, paste the Value, then click **Save**:
+1. Go to **`vercel.com`** → your project → **Settings** tab
+2. Left menu → **Environment Variables**
+3. Add exactly two variables (Key → Value → **Save** each):
 
 | Key | Value |
 |---|---|
-| `SMTP_USER` | `courseregistration.csda@gmail.com` |
-| `SMTP_PASS` | the 16 characters from Step 2 (no spaces) |
+| `RESEND_API_KEY` | the `re_…` key from Step 2 |
+| `EMAIL_PROVIDER` | `resend` |
+
+4. Check `SCHOOL_EMAIL` exists and equals `courseregistration.csda@gmail.com`.
+   If it's not listed, add it:
+
+| Key | Value |
+|---|---|
 | `SCHOOL_EMAIL` | `courseregistration.csda@gmail.com` |
 
-**Important:** for each one, make sure the **Environments** selector includes
-**Production** (it's checked by default — leave all three checked).
+5. Leave the **Environments** checkboxes at their defaults (all three checked)
 
-Optional, but recommended — add these three too so it works with any provider later:
-
-| Key | Value |
-|---|---|
-| `SMTP_HOST` | `smtp.gmail.com` |
-| `SMTP_PORT` | `465` |
-| `SMTP_SECURE` | `true` |
-
-You should end up with a list of 3–6 variables.
-
-> **Gotcha:** if you paste the password with spaces (`abcd efgh ijkl mnop`),
-> sending will fail with *"Username and Password not accepted."*
-> It must be the 16 characters with no spaces.
+> The old `SMTP_*` variables can stay — they're simply ignored while
+> `EMAIL_PROVIDER=resend`. Nothing breaks by leaving them.
 
 ---
 
 ## Step 4 — Redeploy (required)
 
-Environment variables are **only read when a new deployment is built**.
-Nothing changes until you do this.
+Environment variables are only read when a deployment is built.
 
-1. Still in the project, click the **Deployments** tab
-2. Find the newest deployment (top of the list) — it says `main`
-3. Click the **⋯** (three dots) on the far right of that row
-4. Click **Redeploy**
-5. In the dialog, click **Redeploy** again to confirm
-6. Wait ~60 seconds until the status says **Ready**
+1. Project → **Deployments** tab
+2. Newest deployment (top, says `main`) → click the **⋯** on the right
+3. Click **Redeploy** → confirm
+4. Wait for **Ready** (~60 seconds)
 
 ---
 
-## Step 5 — Test it for real
+## Step 5 — Test it
 
-1. Open your live site
-2. Click the green **Term 1** panel
-3. Fill in the form with **your own email** as the parent email
-4. Click **Reserve My Slot ✦**
+On your own computer, in the project folder:
 
-**You should see:** a green check, a reference number like `CSDA-ABC12-XY34`,
-and the message *"A confirmation is on its way to…"* — **not** the
-"Also send this by email" button.
+```bash
+npm run check-email
+```
 
-**Then check:**
-- [ ] `courseregistration.csda@gmail.com` inbox — an email titled
-      *"New Enrollment — …"* (check **Spam** too)
-- [ ] The parent email you typed — an email titled *"You're enrolled!…"*
-- [ ] Both show the same reference number
+That confirms the key is present and well-formed. Then send a real test:
 
-If the confirmation says *"Also send this by email"* instead, the credentials
-aren't being read. Go to Step 6.
+```bash
+npm run check-email -- --send
+```
+
+You should see `✓ Sent` and an email arrive at `courseregistration.csda@gmail.com`.
+
+**If you get "domain is not verified" or "only send testing emails":** that's the
+limitation from the top of this page. It is expected. Continue to Step 6.
+
+Then test the live site:
+1. Open your deployed site → **Term 1** → fill the form (use your own email)
+2. Click **Reserve My Slot ✦**
+3. You should see a green check and a reference number
 
 ---
 
-## Step 6 — If it still doesn't send
+## Step 6 — Optional but recommended: verify a domain
 
-1. Vercel → your project → **Logs** tab
-2. Send one more test enrollment
-3. Look for a line starting `[email:failed]` and read the message:
+Without this, parents never receive confirmations automatically.
 
-| Message in logs | What it means | Fix |
+**You need a domain you control.** If CSDA has a website domain (e.g. `csda.edu.ph`),
+use it. If not, you can buy one (~₱500/year) or skip this and use Gmail SMTP instead.
+
+1. Resend → **Domains** → **+ Add Domain**
+2. Type your domain, e.g. `csda.edu.ph` → **Add**
+3. Resend shows **DNS records** (usually 3): an `MX`, a `TXT` (SPF), and another `TXT` (DKIM)
+4. Log in to wherever the domain's DNS is managed (your web host, Cloudflare, Namecheap…)
+5. Add each record exactly as Resend shows it — **copy-paste, don't retype**
+6. Back in Resend, click **Verify DNS Records**
+7. Wait — usually 10 minutes, sometimes a few hours
+
+Once verified:
+1. Vercel → Settings → Environment Variables
+2. Add:
+
+| Key | Value |
+|---|---|
+| `RESEND_FROM` | `CSDA Registrations <registrations@csda.edu.ph>` |
+
+   *(replace with an address on the domain you verified — it doesn't need to be a
+   real mailbox)*
+
+3. **Redeploy** again
+4. Send another test with `npm run check-email -- --send`
+
+Now parents get confirmations too, and they'll land in the inbox — not spam,
+because the domain is authenticated.
+
+---
+
+## Step 7 — If something is wrong
+
+Vercel → your project → **Logs** tab. Send a test enrollment, then look for
+`[email:failed:resend]`:
+
+| Message | Meaning | Fix |
 |---|---|---|
-| `SMTP_USER / SMTP_PASS are not configured` | Variables missing or named differently | Redo Step 3, check spelling exactly |
-| `535-5.7.8 Username and Password not accepted` | Wrong password, or spaces left in | Redo Step 2, paste the 16 chars with no spaces |
-| `Invalid login` | You used the real Gmail password, not an app password | Must use the 16-character app password |
-| `ENOTFOUND` / `ETIMEDOUT` | Network blocked | Set `SMTP_PORT` to `587` and `SMTP_SECURE` to `false`, redeploy |
-| No `[email:...]` line at all | You didn't redeploy | Redo Step 4 |
+| `API key is invalid` | Wrong or revoked key | Redo Step 2 → update `RESEND_API_KEY` → redeploy |
+| `domain is not verified` | No verified domain | Expected before Step 6 — verify a domain |
+| `You can only send testing emails to your own address` | No domain verified | Step 6 |
+| `fetch failed` | Network issue from Vercel | Rare — retry; the enrollment is still recorded |
+| No `[email:...]` line at all | Didn't redeploy | Redo Step 4 |
+| `[email:dry-run:resend]` | `EMAIL_DRY_RUN=true` | Set it to `false`, redeploy |
 
 ---
 
-## Good to know
+## What your parents experience
 
-**Your app password is a secret.** Don't paste it into this chat, into a file in the
-repo, or into an email. It belongs only in Vercel's Environment Variables.
+| Scenario | What they see |
+|---|---|
+| Everything works | Green check + reference number + "confirmation on its way" |
+| Email can't be sent | Green check + reference number + **"Also send this by email"** button that opens their mail app with all details pre-filled to your inbox |
 
-**If you ever revoke it:** `myaccount.google.com/apppasswords` → delete it → create a
-new one → update `SMTP_PASS` in Vercel → redeploy.
+**Nobody ever sees an error.** That was fixed deliberately.
 
-**Daily limit:** a Gmail account can send about 500 emails per day. Each enrollment
-uses 2, so that's roughly 250 enrollments a day. Not a concern here.
+---
 
-**What works right now, before any of this:** enrollment still completes for the
-parent — they get a reference number and a pre-filled "send by email" button.
-Turning this on just makes it automatic.
+## Quick reference
+
+```
+Resend signup:   resend.com  (use courseregistration.csda@gmail.com)
+API key:         resend.com/api-keys  →  starts with re_
+Domains:         resend.com/domains
+Vercel vars:     RESEND_API_KEY, EMAIL_PROVIDER=resend, SCHOOL_EMAIL
+Verify locally:  npm run check-email [-- --send]
+Switch to Gmail: EMAIL_PROVIDER=smtp  (keeps working, no code change)
+```

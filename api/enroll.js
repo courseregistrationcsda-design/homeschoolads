@@ -198,7 +198,11 @@ module.exports = async function handler(req, res) {
   if (!schoolOk) {
     console.warn('[enroll] mail service unavailable — accepted without sending', {
       reference: registration.reference,
-      configured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS) && !config.dryRun,
+      provider: config.provider,
+      configured:
+        config.provider === 'resend'
+          ? Boolean(config.resendKey) && !config.dryRun
+          : Boolean(process.env.SMTP_USER && process.env.SMTP_PASS) && !config.dryRun,
       error: schoolResult.error
     });
 

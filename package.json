@@ -6,12 +6,12 @@
   "engines": {
     "node": ">=18"
   },
-  "dependencies": {
-    "nodemailer": "^6.9.16"
-  },
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
     "check-email": "node scripts/check-email.js"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.16"
   }
 }
