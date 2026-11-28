@@ -8,7 +8,10 @@ The site is a single static file (`index.html`) plus `assets/`. No build step, n
 1. Push this repo to GitHub.
 2. vercel.com → **Add New → Project** → import `courseregistrationcsda-design/homeschoolads`.
 3. Framework preset: **Other**. Build command: *(none)*. Output directory: `./`.
-4. **Deploy**. The ad publishes at `/`.
+4. **Add the email environment variables** before your first deploy —
+   see [EMAIL-SETUP.md](EMAIL-SETUP.md). Without them, enrollment returns an
+   error asking the parent to email you directly.
+5. **Deploy**. The ad publishes at `/` and the functions at `/api/enroll` and `/api/notify`.
 
 **Via CLI**
 ```bash
@@ -33,6 +36,9 @@ Update `og:image` in `index.html` to the absolute URL once a domain is live, e.g
 
 ## After going live
 
-- Point the enroll / notify forms at a real endpoint (see `CONFIG` in `index.html`).
-  Formspree is the quickest: create a form, copy the URL, paste it into `CONFIG.endpoints.enroll`.
+- **Verify email delivery in production.** Open the deployed site, submit one real
+  enrollment, and confirm both emails arrive. Vercel → your project → **Logs** shows
+  `[email:sent]` / `[email:failed]` for every request.
+- Resend the Gmail app password if you ever see `535-5.7.8 Username and Password not accepted` —
+  that means the app password was revoked or 2-Step Verification was turned off.
 - When Term 2 opens, flip its panel from `locked` to `active` and set `active: true` in `TERMS`.

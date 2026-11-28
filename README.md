@@ -8,9 +8,15 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 
 | File | Purpose |
 |---|---|
-| `index.html` | The entire interactive ad — markup, styles, and logic in one standalone file. No build step. |
-| `assets/poster.jpg` | Original poster artwork (downloadable from the page). |
-| `vercel.json` | Vercel static-site config (clean URLs + cache/security headers). |
+| `index.html` | The entire interactive ad — markup, styles, and logic in one file. |
+| `api/enroll.js` | Serverless function: emails the school + the student on enrollment. |
+| `api/notify.js` | Serverless function: emails the school on Coming Soon waitlist signups. |
+| `lib/email.js` | SMTP transport, validation, and escaping helpers. |
+| `lib/templates.js` | Branded HTML + plain-text email templates. |
+| `server.js` | Local dev server that mirrors Vercel (static + `/api/*`). |
+| `assets/` | Poster artwork and the four banner strips. |
+| `vercel.json` | Static + function config (clean URLs, caching, headers). |
+| `EMAIL-SETUP.md` | App-password setup and testing checklist. |
 
 ## Behavior
 
@@ -24,10 +30,19 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 ## Run locally
 
 ```bash
-# any static server works, e.g.
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm install
+cp .env.example .env    # add SMTP_USER / SMTP_PASS, or set EMAIL_DRY_RUN=true
+npm run dev             # http://localhost:8000
 ```
+
+`npm run dev` serves the page **and** the `/api/*` email functions, so the enrollment
+flow works exactly as it will on Vercel. With `EMAIL_DRY_RUN=true` nothing is sent —
+the server logs the emails it would have delivered.
+
+> A plain static server (`python3 -m http.server`) still renders the page, but
+> **Reserve My Slot** will fail because there is no backend to send email.
+
+See **[EMAIL-SETUP.md](EMAIL-SETUP.md)** for the Gmail app-password walkthrough.
 
 ## Deploy
 
@@ -46,11 +61,46 @@ vercel --prod
 ### GitHub Pages
 Settings → Pages → Deploy from branch → `main` / root. The same `index.html` works as-is.
 
+## How enrollment works
+
+Clicking **Reserve My Slot** collects the student's name, grade, mode, student email,
+parent email, and optional notes, then `POST`s to `/api/enroll`. That function:
+
+1. Emails **`courseregistration.csda@gmail.com`** with the full record, a reference
+   number (`CSDA-XXXXX-XXXX`), and reply-to set to the parent.
+2. Emails the **parent** (student cc'd when provided) a confirmation with the
+   schedule, start date, and "what happens next".
+
+All transactions are handled over email — the site never takes payment. The
+confirmation tells the family that payment instructions follow by email, and the
+school's copy reminds staff to reply with those instructions.
+
+If the school email fails, the visitor sees an honest error with the direct
+address instead of a fake success — no registration is ever silently lost.
+
 ## Customize
 
 - **Activate a new term**: in `index.html`, set `active: true` for that term in the `TERMS` object and swap the badge/lock classes on its panel.
 - **Change the start date**: update the `target` date in the countdown script (`2027-01-08T15:00:00+08:00`).
-- **Wire the forms** (enroll / notify) to a real endpoint (Formspree, Google Forms, or your API) — the submit handlers are in the `<script>` at the bottom of `index.html`.
+- **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `courseregistration.csda@gmail.com`).
+- **Email copy**: edit `lib/templates.js`. Plain-text versions live beside each HTML template.
+
+## Email configuration
+
+The site sends through Gmail SMTP. You need one environment variable set to a
+Google **App Password** — full walkthrough in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
+
+```bash
+SCHOOL_EMAIL=courseregistration.csda@gmail.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=courseregistration.csda@gmail.com
+SMTP_PASS=<16-character app password>
+EMAIL_DRY_RUN=false
+```
+
+Works with any SMTP provider (SendGrid, Mailgun, Resend) — no code changes.
 
 ## Handy details
 

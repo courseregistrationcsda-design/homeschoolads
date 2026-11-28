@@ -1,0 +1,16 @@
+{
+  "name": "homeschoolads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive ad + email enrollment backend for the CSDA Creative Digital Arts Program",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

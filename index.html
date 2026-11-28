@@ -310,6 +310,18 @@
   }
   .form input:focus,.form select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(34,26,58,.12)}
   .form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form-error{
+    background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+    font-size:13px;line-height:1.5;padding:11px 13px;border-radius:10px;font-weight:600;
+  }
+  .success .ref{
+    display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;
+    background:#f3f4f6;border:1px dashed #d1d5db;
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:12.5px;
+    letter-spacing:.08em;color:#374151;
+  }
+  .success .ref:empty{display:none}
+  .form button[type="submit"]:disabled{opacity:.65;cursor:not-allowed}
   .success{
     display:none;text-align:center;padding:18px 6px 6px;
   }
@@ -544,14 +556,15 @@
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('loaded')));
 
   /* ────────────────────────────────────────────────
-     CONFIG — wire these up when you have the endpoints.
-     Leave ENDPOINTS.* as null to keep the built-in
-     demo (success message only, nothing is sent).
+     CONFIG — the ad posts to the Vercel functions in /api,
+     which email courseregistration.csda@gmail.com and the
+     parent. Relative URLs, so it works on any domain.
      ──────────────────────────────────────────────── */
   const CONFIG = {
+    schoolEmail: 'courseregistration.csda@gmail.com',
     endpoints: {
-      enroll: null, // e.g. 'https://formspree.io/f/xxxxxxx'
-      notify: null  // e.g. 'https://formspree.io/f/yyyyyyy'
+      enroll: '/api/enroll',
+      notify: '/api/notify'
     }
   };
 
@@ -636,6 +649,7 @@
        <form class="form" id="notify-form">
          <label for="notify-email">Get notified when this term opens</label>
          <input id="notify-email" type="email" required placeholder="parent@email.com" autocomplete="email" />
+         <div class="form-error" id="notify-error" role="alert" hidden></div>
          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Notify Me 🔔</button>
        </form>
        <div class="success" id="notify-success">
@@ -647,19 +661,33 @@
          <button type="button" id="cross-enroll" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:#16a34a;cursor:pointer;text-decoration:underline">enroll in Term 1 first</button>
        </p>`
     );
-    document.getElementById('notify-form').addEventListener('submit', async (e) => {
+    const notifyForm = document.getElementById('notify-form');
+    notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const emailInput = document.getElementById('notify-email');
-      const btn = e.target.querySelector('button[type="submit"]');
+      const btn = notifyForm.querySelector('button[type="submit"]');
+      const errorBox = document.getElementById('notify-error');
+
+      if (errorBox) errorBox.hidden = true;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())) {
+        if (errorBox) { errorBox.textContent = 'Please enter a valid email address.'; errorBox.hidden = false; }
+        emailInput.focus();
+        return;
+      }
+
       btn.disabled = true; btn.textContent = 'Sending…';
       const result = await submitForm('notify', {
         email: emailInput.value.trim(),
         interest: `Term ${n}: ${t.title}`,
-        source: 'homeschoolads-ad'
+        website: ''
       });
       btn.disabled = false; btn.textContent = 'Notify Me 🔔';
-      if (!result.ok) { toast('⚠️ Could not send — please try again.'); return; }
-      e.target.style.display = 'none';
+
+      if (!result.ok) {
+        if (errorBox) { errorBox.textContent = result.error; errorBox.hidden = false; }
+        return;
+      }
+      notifyForm.style.display = 'none';
       document.getElementById('notify-success').classList.add('show');
       toast(`🔔 Noted! We'll notify you when ${t.title} opens.`);
     });
@@ -675,9 +703,9 @@
        <p><strong>${t.tag}</strong> — 8 sessions • Fridays 3:00–4:30pm • Starts <strong>January 8, 2027</strong> • Online / Face to Face • Grades 4–10</p>`,
       `<ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
        <span class="pill" style="background:${t.color}"><span class="star">★</span> ${t.output}</span>
-       <form class="form" id="enroll-form">
+       <form class="form" id="enroll-form" novalidate>
          <div class="row">
-           <div><label for="f-name">Student name</label><input id="f-name" required placeholder="e.g. Juan Dela Cruz" /></div>
+           <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
            <div><label for="f-grade">Grade</label>
              <select id="f-grade" required>
                <option value="">Select grade</option>
@@ -689,33 +717,91 @@
            <div><label for="f-mode">Mode</label>
              <select id="f-mode" required><option value="">Choose mode</option><option>Online</option><option>Face to Face</option></select>
            </div>
-           <div><label for="f-email">Parent email</label><input id="f-email" type="email" required placeholder="parent@email.com" /></div>
+           <div><label for="f-email">Student email</label><input id="f-email" type="email" required autocomplete="email" placeholder="student@email.com" /></div>
          </div>
+         <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
+         <div><label for="f-notes">Anything we should know? <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#9ca3af">(optional)</span></label>
+           <input id="f-notes" maxlength="300" placeholder="e.g. beginner, needs a laptop" /></div>
+         <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"
+                style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
+         <div class="form-error" id="enroll-error" role="alert" hidden></div>
          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;background:#16a34a">Reserve My Slot ✦</button>
-         <p style="font-size:12px;color:#6b7280;text-align:center">No payment yet — we'll confirm your slot by email.</p>
+         <p style="font-size:12px;color:#6b7280;text-align:center">
+           We'll email you a confirmation right away, then payment instructions.
+           All transactions are handled by email — nothing is charged here.
+         </p>
        </form>
        <div class="success" id="enroll-success">
          <div class="check">✓</div>
-         <p><strong>Slot reserved!</strong><br>Welcome aboard — check your email for next steps. See you on January 8, 2027!</p>
+         <p><strong>Enrollment received!</strong><br>
+            <span id="enroll-summary"></span></p>
+         <p class="ref" id="enroll-ref"></p>
+         <p style="font-size:13px;color:#6b7280;margin-top:10px">
+           A copy was sent to <strong>${CONFIG.schoolEmail}</strong>. Keep your reference number —
+           quote it when you reply.
+         </p>
        </div>`
     );
-    document.getElementById('enroll-form').addEventListener('submit', async (e) => {
+    const enrollForm = document.getElementById('enroll-form');
+    const errorBox = document.getElementById('enroll-error');
+
+    enrollForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = e.target.querySelector('button[type="submit"]');
-      btn.disabled = true; btn.textContent = 'Reserving…';
-      const result = await submitForm('enroll', {
-        student: document.getElementById('f-name').value.trim(),
+      errorBox.hidden = true;
+
+      const payload = {
+        studentName: document.getElementById('f-name').value.trim(),
         grade: document.getElementById('f-grade').value,
         mode: document.getElementById('f-mode').value,
-        email: document.getElementById('f-email').value.trim(),
-        term: 'Term 1: Graphic Design',
-        source: 'homeschoolads-ad'
-      });
-      btn.disabled = false; btn.textContent = 'Reserve My Slot ✦';
-      if (!result.ok) { toast('⚠️ Could not send — please try again.'); return; }
-      e.target.style.display = 'none';
+        parentEmail: document.getElementById('f-parent').value.trim(),
+        studentEmail: document.getElementById('f-email').value.trim(),
+        notes: document.getElementById('f-notes').value.trim(),
+        website: document.getElementById('f-website').value,
+        term: 'Term 1: Graphic Design'
+      };
+
+      // Friendly inline validation before we bother the network.
+      const problems = [];
+      if (payload.studentName.length < 2) problems.push('the student’s full name');
+      if (!payload.grade) problems.push('a grade level');
+      if (!payload.mode) problems.push('a learning mode');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.parentEmail)) problems.push('a valid parent email');
+      if (payload.studentEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.studentEmail)) problems.push('a valid student email');
+      if (problems.length) {
+        errorBox.textContent = 'Please add ' + problems.join(', ') + '.';
+        errorBox.hidden = false;
+        return;
+      }
+
+      const btn = enrollForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      const result = await submitForm('enroll', payload);
+
+      btn.disabled = false;
+      btn.textContent = 'Reserve My Slot ✦';
+
+      if (!result.ok) {
+        errorBox.innerHTML = result.error
+          ? result.error
+          : 'We could not reach the server. Please check your connection and try again.';
+        errorBox.hidden = false;
+        return;
+      }
+
+      // Success — swap the form for the confirmation panel.
+      enrollForm.style.display = 'none';
+      const firstName = payload.studentName.split(' ')[0];
+      document.getElementById('enroll-summary').textContent =
+        'Thanks, ' + firstName + ' — your Term 1 seat is reserved. '
+        + (result.emailSent
+            ? 'A confirmation email is on its way to ' + payload.parentEmail + '.'
+            : 'Our team will email ' + payload.parentEmail + ' to confirm.');
+      document.getElementById('enroll-ref').textContent =
+        result.reference ? 'Reference: ' + result.reference : '';
       document.getElementById('enroll-success').classList.add('show');
-      toast('🎉 Enrollment reserved for Term 1!');
+      toast('🎉 Enrollment received — check your email!');
     });
   }
 
@@ -736,19 +822,45 @@
     el.addEventListener('click', (e) => { e.stopPropagation(); showEnroll(); });
   });
 
-  // Post form data to CONFIG.endpoints.* (no-op when unset, so the demo still feels complete)
+  // Post to the Vercel functions in /api — { ok, reference, emailSent, error }
   async function submitForm(kind, payload) {
     const url = CONFIG.endpoints[kind];
-    if (!url) return { ok: true, demo: true };
+    if (!url) return { ok: false, error: 'No endpoint configured.' };
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+
     try {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-      return { ok: res.ok, demo: false };
+      let data = {};
+      try { data = await res.json(); } catch (err) { data = {}; }
+
+      if (!res.ok || data.ok === false) {
+        return {
+          ok: false,
+          error: data.error || 'Something went wrong on our end. Please try again.'
+        };
+      }
+      return {
+        ok: true,
+        reference: data.reference,
+        emailSent: data.emailSent,
+        message: data.message
+      };
     } catch (err) {
-      return { ok: false, demo: false };
+      return {
+        ok: false,
+        error: err.name === 'AbortError'
+          ? 'That took too long. Please try again, or email ' + CONFIG.schoolEmail + '.'
+          : 'We could not reach the server. Please check your connection and try again.'
+      };
+    } finally {
+      clearTimeout(timer);
     }
   }
 
