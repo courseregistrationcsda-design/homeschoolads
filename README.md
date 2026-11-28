@@ -186,8 +186,15 @@ const PRICING = {
 - *(superseded)* `assets/touch-art-1..4.jpg` were the four banner strips cropped
   from the general poster, cut inside each panel's zigzag edge so no neighbouring
   panel leaks into the frame.
-- **Term 1 pages**: `assets/v1-term1-poster.jpg` and `assets/v1-term1-details.jpg`
-  are the two pages the journey expands into. They are painted as **CSS
+- **Term 1 pages**: the artwork on the Program and Program Details pages is now
+  two **student-work spreads** — `assets/term1-spread-1.jpg` (SummIT coffee
+  brand, 6 panels) and `assets/term1-spread-2.jpg` (BADUKEN apparel + CSDA
+  identity, 5 panels). Both are very wide (4.2:1 and 3.2:1), so they slide
+  left-to-right inside the existing tall 3:4 frame, pausing on each panel:
+  6 stops over 60s, and 5 stops over 52s. Edit the stop counts in the
+  `spreadPan1` / `spreadPan2` keyframes.
+- *(superseded)* `assets/v1-term1-poster.jpg` and `assets/v1-term1-details.jpg`
+  were the two poster pages. They are painted as **CSS
   backgrounds** (not `<img>`), so a slow or blocked request can never render a
   broken-image icon. The `v1-` prefix versions the filename so a cached URL can
   never pin a stale response — bump it if you replace the artwork.
