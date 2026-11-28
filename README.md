@@ -217,14 +217,30 @@ emails follow.
 The confirmation receipt shows the per-session rate next to the discount, so a
 family can verify the arithmetic themselves: 450 × 8 = 3,600.
 
-## Term 1 schedule
+## Term calendar
 
-Eight consecutive Fridays, no holiday breaks, which is why the last session lands
-exactly on the advertised end date:
+Terms are **chained, not hard-coded**. Each is 8 Fridays; the next term starts one
+break-length after the previous term's final session, so the one-week break holds
+even when holidays push a term later.
 
-Jan 8 · Jan 15 · Jan 22 · Jan 29 · Feb 5 · Feb 12 · Feb 19 · Feb 26, 2027
+| Term | Dates |
+|---|---|
+| 1 · Graphic Design | Jan 8 – Feb 26, 2027 |
+| 2 · Digital Illustration | Mar 12 – May 14, 2027 |
+| 3 · Motion Graphics | May 28 – Jul 16, 2027 |
+| 4 · Video Editing | Jul 30 – Sep 17, 2027 |
 
-These live in the `SESSIONS` array next to `PRICING` in `index.html`.
+**Holidays are handled by cancellation, not by shifting a single class.** A Friday
+that lands on a holiday is skipped and the term runs one week longer, so the
+count stays at 8 and the end date is always a real class day. Term 2 currently
+skips **Apr 2 (Good Friday)** and **Apr 9 (Araw ng Kagitingan)**.
+
+Everything derives from `TERM_PLAN` + `HOLIDAYS` at the top of the script: the
+receipt schedule, payment due dates, and the dates shown in each locked term's
+popup. Add a holiday to the map and the affected term re-flows automatically.
+
+Locked terms show their full dates in the popup — range, all 8 Fridays, which
+holidays were skipped, and when the next term resumes.
 
 ## Payment plans
 
@@ -276,6 +292,13 @@ the browser dispatches click on the nearest common ancestor of mousedown and
 mouseup, so dragging the modal's scrollbar — or selecting text in a field and
 releasing outside — targets the overlay and used to close the form mid-entry,
 losing everything typed. Do not simplify this back to `if (e.target === overlay) closeModal()`.
+
+## Splash screen
+
+The official logo (`assets/csda-logo.png`, embedded) holds for **3 seconds** on a
+black field with a thin progress bar, then lifts to reveal the landing page. The
+body is scroll-locked while it shows. Reduced-motion users get a 300 ms beat
+instead of the full hold.
 
 ## Handy details
 
