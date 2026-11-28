@@ -248,6 +248,14 @@ Example at ₱3,600: Option 3 is ₱1,800 + ₱1,080 + ₱720. Each due date is 
 by the session it precedes, so the family can see how payments line up with
 classes. The plan is recorded on the registration and shown in both emails.
 
+### Where the plan appears
+
+The plan is chosen on the Fees page and then **mirrored on the enrollment page**
+above the Enroll button — title, every installment with its date and amount, the
+term total, and a Change link back to the fees. It follows the mode selected in
+the form, so switching to Face to Face re-quotes it at the onsite rate. It is
+also repeated on the confirmation receipt and in both emails.
+
 ## Enrollment requirements
 
 The form requires the parent/guardian's **name, contact number and email**, with
@@ -259,6 +267,15 @@ form is a **temporary enrollment form**; that all transactions are handled by
 email with a **receipt for every payment**; that **online classes are confirmed
 before they begin**; and that until details are verified and payment receipted a
 seat is **held, not confirmed**.
+
+## Modal closing rule
+
+The popup closes on the backdrop only when the press **starts and ends** on the
+backdrop, within a 12px drag tolerance. A plain `click` handler is not enough:
+the browser dispatches click on the nearest common ancestor of mousedown and
+mouseup, so dragging the modal's scrollbar — or selecting text in a field and
+releasing outside — targets the overlay and used to close the form mid-entry,
+losing everything typed. Do not simplify this back to `if (e.target === overlay) closeModal()`.
 
 ## Handy details
 
