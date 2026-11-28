@@ -25,7 +25,15 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 
 ## Behavior
 
-- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**: pulsing green badge, enrollment form popup (student name, grade, mode, student + parent email), output: Brand Kit.
+- **Term 1 — Graphic Design (Communicate)** is **active / now enrolling**. Clicking it
+  expands an in-page 3-step journey (no modal, so fees stay on screen):
+  1. **The program** — Term 1 poster, what students learn, core competencies,
+     TLE-ICT aligned badge, quick facts.
+  2. **Fees & dates** — early-bird pricing emphasised: ₱3,600 online / ₱4,680 onsite
+     (regular ₱4,000 / ₱5,200), 10% off until Dec 28 2026, full-year totals,
+     ₱1,000 trial pass, completion bonus.
+  3. **Enroll** — a single "Enroll in Term 1" button that opens the enrollment popup.
+  A progress rail tracks the steps and each page has Back/Continue controls.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
 - **Live countdown** to Term 1 start: **January 8, 2027, 3:00 PM (PHT)**.
@@ -133,7 +141,15 @@ SMTP_PASS=<16-character Google App Password>
 - **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
 - **Schedule**: 8 sessions, Fridays 3:00–4:30 PM, Online / Face to Face, Grades 4–10.
 - **Panel artwork**: `assets/touch-art-1..4.jpg` are the four banner strips cropped
-  from the original poster so the ad matches the print piece exactly.
+  from the general poster, cut inside each panel's zigzag edge so no neighbouring
+  panel leaks into the frame.
+- **Term 1 pages**: `assets/term1-poster.jpg` (the Term 1 poster) and
+  `assets/term1-details.jpg` (Program Details / fees) are the two pages the journey
+  expands into.
+- **⚠ Schedule discrepancy in the source art**: the Term 1 poster says
+  *Fridays 3:00–4:30 PM*, but the Program Details page says *3:30–5:00 PM*.
+  The site uses **3:30–5:00 PM** (the details page) everywhere. If 3:00–4:30 is
+  correct, change it in `index.html` (search `3:30`).
 - **Form endpoint**: set `CONFIG.endpoints.enroll` / `.notify` in `index.html`
   (e.g. a Formspree URL). Left as `null`, submitting shows the success state without sending.
 
