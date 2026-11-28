@@ -217,6 +217,21 @@ emails follow.
 The confirmation receipt shows the per-session rate next to the discount, so a
 family can verify the arithmetic themselves: 450 × 8 = 3,600.
 
+## Course outlines
+
+Every term's eight sessions live in one `OUTLINES` map near the top of the
+script — session title plus what the students actually do in the room, and the
+term's schedule and final output. `outlineBlock(n)` renders that data, so the
+same wording appears in two places:
+
+- **the Term 1 card** opens the walkthrough on its syllabus page
+- **the Term 2–4 cards** put their own syllabus in the "coming soon" popup,
+  above the term dates and the notify form
+
+Editing a session description in `OUTLINES` updates both surfaces at once. The
+test suite fails if a session topic is ever duplicated across the year, or if
+the two surfaces drift apart.
+
 ## Term calendar
 
 Terms are **chained, not hard-coded**. Each is 8 Fridays; the next term starts one

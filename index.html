@@ -396,6 +396,49 @@
   .modal .close:active{transform:scale(.96)}
   .modal-head{padding-right:64px}
   .modal .close:hover{background:#f9fafb}
+  /* ---------- course outline (the session-by-session syllabus) ---------- */
+  .outline{margin:14px 0 4px}
+  .outline-head{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;
+  }
+  .outline-head div{
+    background:#faf9f6;border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;min-width:0;
+  }
+  .outline-head span{
+    display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:#8a8699;font-weight:800;margin-bottom:3px;
+  }
+  .outline-head strong{
+    display:block;font-size:12px;line-height:1.35;color:var(--ink);font-weight:800;
+    letter-spacing:0;text-transform:none;
+  }
+  .outline-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .outline-list li{
+    display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;
+    padding:10px 0;border-top:1px solid #f0eee7;
+  }
+  /* Inside the walkthrough the column is narrower than a modal, so the rows
+     tighten up and the topic keeps a hard 2-line cap. */
+  .page-outline .outline{margin:16px 0 14px}
+  .page-outline .outline-list li{padding:9px 0}
+  .outline-list li:first-child{border-top:none;padding-top:2px}
+  .ol-n{
+    width:22px;height:22px;border-radius:50%;background:#eaf4dc;color:#3f7d12;
+    font-size:10px;font-weight:900;display:grid;place-items:center;
+    font-family:'Archivo',sans-serif;line-height:1;margin-top:1px;
+  }
+  .ol-topic{
+    font-size:13px;font-weight:800;color:var(--ink);line-height:1.35;
+    letter-spacing:0;text-transform:none;
+  }
+  .ol-work{
+    font-size:12px;color:#6b7280;line-height:1.5;margin-top:2px;
+    letter-spacing:0;text-transform:none;font-weight:500;
+  }
+  @media (max-width:560px){
+    .outline-head{grid-template-columns:1fr}
+  }
   .term-dates{
     margin:14px 0 4px;padding:13px 14px;border-radius:12px;
     background:#faf9f6;border:1px solid var(--line);
@@ -903,14 +946,16 @@
     clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
   }
 
+  /* Two columns, not four: the syllabus above makes this column tall, and four
+     cramped cells under it read as an afterthought. */
   .quick-facts{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
     border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;
   }
-  .quick-facts div{background:#fff;padding:12px 8px;text-align:center}
+  .quick-facts div{background:#fff;padding:11px 10px;text-align:center}
   .quick-facts strong{display:block;font-family:'Archivo',sans-serif;font-weight:900;
-    font-size:17px;color:var(--ink);line-height:1.1}
-  .quick-facts span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    font-size:16px;color:var(--ink);line-height:1.1}
+  .quick-facts span{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
     color:#8a8699;font-weight:700;margin-top:3px}
 
   .btn-journey{
@@ -1277,25 +1322,7 @@
             <h2 class="page-title">Graphic <span class="accent">Design</span></h2>
             <p class="page-sub">(Communicate)</p>
 
-            <div class="learn-cols">
-              <div>
-                <h4>What students learn</h4>
-                <ul class="dot-list">
-                  <li>Logo &amp; Brand Identity</li>
-                  <li>Typography &amp; Layout</li>
-                  <li>Poster &amp; Media Graphics</li>
-                </ul>
-              </div>
-              <div>
-                <h4>Core competencies built</h4>
-                <ul class="dot-list">
-                  <li>Mastering brand identity essentials</li>
-                  <li>Studio workflows</li>
-                  <li>Designing for scalability</li>
-                  <li>Marketing graphics</li>
-                </ul>
-              </div>
-            </div>
+            <div class="page-outline" id="term1-outline"><!-- filled from OUTLINES[1] --></div>
 
             <div class="aligned">TLE-ICT Aligned</div>
 
@@ -2013,6 +2040,134 @@
    * the 8 class Fridays, the holiday skips that pushed them, and the break
    * before the next term.
    */
+  /* ══════════ COURSE OUTLINES ══════════
+     The session-by-session syllabus for every term. One source of truth: the
+     locked-term popups, the Term 1 walkthrough and the print sheet all read
+     from here, so a wording fix lands everywhere at once. `topic` is the
+     session title; `work` is what the students actually do in the room. */
+  const OUTLINES = {
+    1: {
+      title: 'Graphic Design', tag: '(Communicate)',
+      output: 'Personal or Fictional Brand Kit',
+      sessions: [
+        ['Design Thinking & Visual Communication',
+         'How shapes, colours and images send messages; brainstorming a personal brand or fictional business concept.'],
+        ['Logo Design Basics',
+         'Types of logos (wordmarks, icons, mascots); sketching rough thumbnails and learning simplicity in logo design.'],
+        ['Colour Theory & Brand Moodboards',
+         'Using colour psychology to evoke emotion; building a cohesive 3\u20135 colour palette and visual moodboard.'],
+        ['Typography & Font Pairing',
+         'Serif, sans-serif and display fonts; matching font personalities to the brand and practising visual hierarchy.'],
+        ['Digital Vector & Logo Execution',
+         'Translating hand-drawn logo sketches into clean digital graphics with vector shapes and pen/path tools.'],
+        ['Layout & Composition Principles',
+         'Alignment, contrast, proximity and white space \u2014 the four rules that keep a design organised and readable.'],
+        ['Poster & Social Media Graphics',
+         'Designing a promotional poster or social post using the brand\u2019s logo, colours and fonts.'],
+        ['Brand Kit Assembly & Showcase',
+         'Compiling the primary logo, colour codes, font guide and poster into a final Brand Kit presentation.']
+      ]
+    },
+    2: {
+      title: 'Digital Illustration', tag: '(Create It!)',
+      output: 'Cohesive Illustration Set (Character + Environment)',
+      sessions: [
+        ['Digital Workspace & Brush Control',
+         'Navigating layers, digital brushes and stylus pressure; warm-up exercises for clean line art.'],
+        ['Character Design: Shapes & Silhouettes',
+         'Using basic shapes (circles, squares, triangles) to communicate personality; testing strong silhouettes.'],
+        ['Expressions, Poses & Costumes',
+         'Drawing dynamic action poses, expressive faces and storytelling outfits for an original character.'],
+        ['Digital Painting: Light & Shadow',
+         'Understanding light sources, cel-shading versus soft shading, and using multiply/overlay layers for depth.'],
+        ['Colouring & Texture Techniques',
+         'Applying vibrant palettes and experimenting with textured brushes for hair, fabric and metal.'],
+        ['Immersive Environments: Perspective Basics',
+         'Foreground, midground and background layers; simple one-point and two-point perspective.'],
+        ['World-Building & Atmospheric Colour',
+         'Painting an environment that fits the character\u2019s story, using atmospheric perspective and lighting.'],
+        ['Illustration Set Polish & Gallery Walk',
+         'Combining the character sheet and environment art into a cohesive Illustration Set for class critique.']
+      ]
+    },
+    3: {
+      title: 'Motion Graphics', tag: '(Bring It To Life!)',
+      output: 'Animated Title Sequence',
+      sessions: [
+        ['Intro to Motion & the After Effects Workspace',
+         'Frames per second, compositions, timelines, and importing layered design files.'],
+        ['Keyframe Animation Fundamentals',
+         'Animating the five core transform properties: Position, Scale, Rotation, Opacity and Anchor Point.'],
+        ['Timing, Spacing & Easing',
+         'Moving beyond robotic linear motion; Easy Ease and graph curves that make movement feel natural and snappy.'],
+        ['Principles of Animation in Motion',
+         'Squash-and-stretch, anticipation and follow-through, applied to simple geometric shapes.'],
+        ['Kinetic Typography',
+         'Animating text on screen with track mattes, masks and text animators to match rhythm and energy.'],
+        ['Logo Animation',
+         'Bringing the brand logo from Term 1 \u2014 or a new design \u2014 to life with reveals, trims and transitions.'],
+        ['Title Sequence Assembly & Effects',
+         'Combining animated text, graphics and simple effects (glows, blurs, transitions) into a 10\u201315 second intro.'],
+        ['Rendering & Premiere Screening',
+         'Exporting high-quality MP4 files and screening the class\u2019s Title Sequences.']
+      ]
+    },
+    4: {
+      title: 'Video Editing', tag: '(Tell The Story)',
+      output: 'Finished Video (Short Film, Vlog or Animated Story)',
+      sessions: [
+        ['Visual Storytelling & Storyboarding',
+         'Planning a video from beginning to end; shot types (wide, medium, close-up) and camera angles.'],
+        ['Editing Interface & Media Organisation',
+         'Project bins, importing clips, images and assets, and non-destructive timeline editing.'],
+        ['Cut, Pace & Sequence',
+         'Assembling a rough cut; how pacing changes emotion; J-cuts, L-cuts and B-roll.'],
+        ['Transitions & Visual Continuity',
+         'When to use a clean cut versus a dissolve or wipe, and keeping a smooth flow between scenes.'],
+        ['Audio Mix & Sound Design',
+         'Balancing voiceover, music and sound effects so the audio carries the story clearly.'],
+        ['Title Effects & Lower Thirds',
+         'Integrating the Term 3 Title Sequence, plus readable subtitles, lower thirds and end credits.'],
+        ['Basic Colour Correction & Polish',
+         'Adjusting brightness, contrast and warmth so every clip looks unified and professional.'],
+        ['Final Export & Year-End Showcase',
+         'Exporting the Finished Video for web and screen playback, and celebrating the full four-term journey.']
+      ]
+    }
+  };
+
+  /**
+   * The syllabus, as a numbered list. Rendered in the locked-term popups and in
+   * the Term 1 walkthrough, so a parent can see exactly what happens week to
+   * week before they commit. `context` adds the schedule + output header that
+   * the walkthrough needs and the popup gets elsewhere.
+   */
+  function outlineBlock(n, opts) {
+    const o = OUTLINES[Number(n)];
+    if (!o) return '';
+    const showHead = !opts || opts.head !== false;
+    const head = showHead
+      ? `<div class="outline-head">
+           <div><span>Schedule</span><strong>8 sessions &middot; 1.5 hours each</strong></div>
+           <div><span>Final output</span><strong>${o.output}</strong></div>
+         </div>`
+      : '';
+    return `
+      <div class="outline">
+        ${head}
+        <ol class="outline-list">
+          ${o.sessions.map(([topic, work], i) => `
+            <li>
+              <span class="ol-n">${i + 1}</span>
+              <div class="ol-body">
+                <p class="ol-topic">${topic}</p>
+                <p class="ol-work">${work}</p>
+              </div>
+            </li>`).join('')}
+        </ol>
+      </div>`;
+  }
+
   function termDatesBlock(n) {
     const cal = CALENDARS.find(c => c.term === Number(n));
     if (!cal) return '';
@@ -2053,8 +2208,8 @@
     openModal(
       `<p class="kicker" style="color:${t.color}">${t.kicker}</p>
        <h2 id="modal-title" style="color:${t.color}">${t.title}</h2>
-       <p><strong>${t.tag}</strong> — ${t.desc}</p>`,
-      `<ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
+       <p><strong>${t.tag}</strong></p>`,
+      `${outlineBlock(n)}
        <span class="pill" style="background:${t.color}"><span class="star">★</span> ${t.output}</span>
        ${termDatesBlock(n)}
        <form class="form" id="notify-form">
@@ -2763,6 +2918,13 @@
     // Respect reduced motion: no 3-second hold, just a brief beat.
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(finish, still ? 300 : 3000);
+  })();
+
+  // The walkthrough's first page carries the same syllabus as the locked-term
+  // popups, from the same OUTLINES data — one wording, two places.
+  (function renderTerm1Outline(){
+    const el = document.getElementById('term1-outline');
+    if (el) el.innerHTML = outlineBlock(1);
   })();
 
   // Draw the payment plans, and redraw them when the mode changes rate.
