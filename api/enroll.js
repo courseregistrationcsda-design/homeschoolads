@@ -16,6 +16,8 @@ const { schoolNotification, studentConfirmation } = require('../lib/templates');
 
 const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 const VALID_MODES = ['Online', 'Face to Face'];
+const PLAN_IDS = ['full', 'two', 'three'];
+const PLAN_LABELS = { full: 'Full payment', two: 'Two installments (50/50)', three: 'Three stages (50/30/20)' };
 
 /** Cheap in-memory throttle. Per warm instance only — a speed bump, not a wall. */
 const hits = new Map();
@@ -113,6 +115,8 @@ module.exports = async function handler(req, res) {
   const studentName = clean(body.studentName, 100);
   const grade = clean(body.grade, 20);
   const mode = clean(body.mode, 20);
+  const parentName = clean(body.parentName, 100);
+  const parentPhone = clean(body.parentPhone, 30);
   const parentEmail = clean(body.parentEmail, 254);
   const studentEmail = clean(body.studentEmail, 254);
   const notes = clean(body.notes, 500);
@@ -128,6 +132,8 @@ module.exports = async function handler(req, res) {
   };
   // A sibling enrollment is a second student, so it is validated and recorded
   // as one rather than being a flag attached to the first.
+  const plan = PLAN_IDS.includes(String(body.plan)) ? String(body.plan) : 'full';
+  const planInstalments = Number(body.planInstalments) || 1;
   const siblingName = rawDiscounts.sibling ? clean(body.siblingName, 120) : '';
   const siblingGrade = rawDiscounts.sibling ? clean(body.siblingGrade, 20) : '';
   const quotedTotal = Number.isFinite(Number(body.total)) && Number(body.total) > 0
@@ -177,6 +183,10 @@ module.exports = async function handler(req, res) {
     studentEmail,
     notes,
     discounts,
+    parentName,
+    parentPhone,
+    plan,
+    planInstalments,
     siblingName,
     siblingGrade,
     quotedTotal,

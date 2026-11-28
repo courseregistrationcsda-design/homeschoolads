@@ -410,6 +410,36 @@
     margin-right:6px;
   }
   .modal-fee-note{display:block;font-size:11px;color:#8a8699;margin-top:3px}
+  .call-disclosure{
+    margin:0 0 2px;padding:11px 13px;border-radius:10px;
+    background:#fff8ea;border:1px solid #f2dfb8;
+    font-size:11.8px;line-height:1.55;color:#7a5a15;font-weight:600;
+    letter-spacing:0;text-transform:none;
+  }
+  .call-disclosure strong{color:#8a5a00}
+  .statement{
+    margin:26px auto 0;max-width:620px;text-align:left;
+    background:#faf9f6;border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+  }
+  .statement-title{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:#619d1a;margin:0 0 9px;
+  }
+  .statement p{font-size:12.5px;line-height:1.6;color:#4b5563;margin:0 0 10px}
+  .statement strong{color:var(--ink)}
+  .statement-list{list-style:none;margin:0 0 10px;padding:0}
+  .statement-list li{
+    position:relative;padding-left:18px;margin-bottom:8px;
+    font-size:12.5px;line-height:1.55;color:#4b5563;
+  }
+  .statement-list li::before{
+    content:"";position:absolute;left:2px;top:6px;width:6px;height:6px;border-radius:50%;
+    background:#9cc35a;
+  }
+  .statement-foot{
+    margin:0!important;padding-top:10px;border-top:1px dashed #dedbd0;
+    font-size:12px!important;color:#6b7280!important;
+  }
   .sibling-fields{
     margin-top:14px;padding:14px;border-radius:12px;
     background:#f6faf0;border:1px solid #d9e9c4;
@@ -747,6 +777,58 @@
   }
   .fee-year span{color:#16a34a;font-weight:800}
   .fee-note{font-size:11px;color:#9ca3af;margin-top:11px;text-align:center}
+
+  /* ---------- payment plans ---------- */
+  .plans{margin:18px 0 0}
+  .plans-title{
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:#619d1a;margin:0 0 9px;
+  }
+  .plan-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .plan{
+    background:#fff;border:1.5px solid #e3e0d6;border-radius:12px;padding:11px 12px;
+    cursor:pointer;text-align:left;font-family:inherit;transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  .plan:hover{border-color:#b9d48c}
+  .plan[aria-pressed="true"]{
+    border-color:#619d1a;background:#f6faf0;box-shadow:0 0 0 3px rgba(97,157,26,.14);
+  }
+  .plan-name{
+    display:block;font-family:'Archivo',sans-serif;font-weight:900;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.25;
+  }
+  .plan-meta{display:block;font-size:11px;color:#6b7280;font-weight:700;margin-top:3px}
+  .plan-amt{
+    display:block;font-family:'Archivo',sans-serif;font-weight:900;font-size:15px;
+    color:#3f7d12;margin-top:5px;letter-spacing:-.01em;
+  }
+  .plan-sched{
+    margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fdfdfc;
+  }
+  .plan-sched-head{
+    padding:9px 13px;background:#f4f8ee;border-bottom:1px solid var(--line);
+    font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#3f7d12;font-weight:800;
+  }
+  .plan-steps{list-style:none;margin:0;padding:0}
+  .plan-steps li{
+    display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;
+    padding:10px 13px;border-top:1px solid #eeece6;
+  }
+  .plan-steps li:first-child{border-top:none}
+  .plan-step-n{
+    width:20px;height:20px;border-radius:50%;background:#eaf4dc;color:#3f7d12;
+    font-size:10px;font-weight:900;display:grid;place-items:center;font-family:'Archivo',sans-serif;
+  }
+  .plan-step-when{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.3}
+  .plan-step-when small{display:block;font-size:10.5px;color:#8a8699;font-weight:600;margin-top:1px}
+  .plan-step-amt{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:14px;color:var(--ink);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .plan-note{font-size:11px;color:#9ca3af;margin:8px 0 0;line-height:1.5}
+  @media (max-width:700px){
+    .plan-row{grid-template-columns:1fr}
+  }
 
   .perk-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;align-items:stretch}
   .perk{
@@ -1132,6 +1214,18 @@
               <p class="fee-note">Regular fees after the promo: &#8369;4,000 online &middot; &#8369;5,200 onsite per term.</p>
             </div>
 
+            <div class="plans" id="plans">
+              <p class="plans-title">Payment plans</p>
+              <div class="plan-row" role="group" aria-label="Payment plans" id="plan-row">
+                <!-- filled by renderPlans() -->
+              </div>
+              <div class="plan-sched">
+                <p class="plan-sched-head" id="plan-sched-head">Payment dates</p>
+                <ol class="plan-steps" id="plan-steps"></ol>
+              </div>
+              <p class="plan-note" id="plan-note"></p>
+            </div>
+
             <div class="perk-row">
               <div class="perk">
                 <span class="perk-tag">Trial</span>
@@ -1180,6 +1274,39 @@
             <button class="btn btn-enroll-big" id="journey-enroll">Enroll in Term 1</button>
             <p class="enroll-small">No payment now &mdash; we confirm your slot by email.</p>
             <button class="btn-ghost-sm back-link" data-goto="2">&larr; Back to fees</button>
+          </div>
+
+          <div class="statement">
+            <p class="statement-title">Before you enroll</p>
+            <p>
+              The fees, dates and schedules on this page are accurate as of today.
+              <strong>This is a temporary enrollment form</strong> &mdash; it records your
+              intent to enroll; it is not the official CSDA registration document. The
+              official form will be sent to you by email.
+            </p>
+            <ul class="statement-list">
+              <li>
+                <strong>All transactions are handled by email.</strong> Nothing is charged
+                here and no card details are collected on this page.
+              </li>
+              <li>
+                <strong>Every payment is receipted.</strong> CSDA issues an official receipt
+                for each installment. Do not send money without a receipt to match it.
+              </li>
+              <li>
+                <strong>Online classes are confirmed before they begin.</strong> Your online
+                seat is confirmed by email, and the class link is sent before the first
+                session on January 8, 2027.
+              </li>
+              <li>
+                <strong>A registrar will call you.</strong> CSDA verifies enrollment and
+                the accuracy of your details by phone before the seat is final.
+              </li>
+            </ul>
+            <p class="statement-foot">
+              Until your details are verified and payment is receipted, your seat is
+              <strong>held, not confirmed</strong>.
+            </p>
           </div>
         </div>
       </div>
@@ -1253,6 +1380,109 @@
     'February 26, 2027'
   ];
   const SESSION_TIME = 'Fridays 3:30–5:00pm';
+
+  // Payment plans. Due dates are derived from the term calendar, not typed in,
+  // so moving the term moves the schedule with it.
+  const PLAN_SCHEDULE = [
+    { id: 'full',   name: 'Full payment', meta: 'One payment', pct: [100] },
+    { id: 'two',    name: 'Option 2',     meta: 'Two installments', pct: [50, 50] },
+    { id: 'three',  name: 'Option 3',     meta: 'Three stages', pct: [50, 30, 20] }
+  ];
+
+  const TERM_START = new Date(SESSIONS[0] + ' 00:00:00');
+  const TERM_END   = new Date(SESSIONS[SESSIONS.length - 1] + ' 00:00:00');
+
+  const shortDate = (d) => d.toLocaleDateString('en-PH', {
+    month: 'short', day: 'numeric', year: 'numeric'
+  });
+
+  /**
+   * When each stage falls due:
+   *   1st  — 7 days before the term starts (reserves the seat)
+   *   2nd  — before session 5, the midpoint of the term
+   *   3rd  — before session 8, the final session
+   * Each is described by the session it precedes, so the family can see how the
+   * payments line up with the classes.
+   */
+  function planDates(count) {
+    const before = (n) => new Date(new Date(SESSIONS[n - 1] + ' 00:00:00').getTime() - 86400000);
+    const first = new Date(TERM_START.getTime() - 7 * 86400000);
+    if (count === 1) {
+      return [{ when: first, label: 'Before classes begin',
+                note: '7 days before the first session' }];
+    }
+    if (count === 2) {
+      return [
+        { when: first, label: 'Before classes begin', note: '7 days before the first session' },
+        { when: before(5), label: 'Before session 5', note: 'Midpoint of the term' }
+      ];
+    }
+    return [
+      { when: first,       label: 'Before classes begin', note: '7 days before the first session' },
+      { when: before(6),   label: 'Before session 6',     note: 'Start of the second half' },
+      { when: before(8),   label: 'Before session 8',     note: 'Final session' }
+    ];
+  }
+
+  let activePlan = 'full';
+
+  /** Render the three plan options and the due-date schedule for the chosen one. */
+  function renderPlans() {
+    const row = document.getElementById('plan-row');
+    if (!row) return;
+
+    const modeSelect = document.getElementById('f-mode');
+    const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
+    const base = PRICING.base[mode] || PRICING.base.Online;
+    const eb = earlyBirdState();
+    const rate = eb.active ? base - Math.round(base * (PRICING.earlyBird.pct / 100)) : base;
+
+    row.innerHTML = PLAN_SCHEDULE.map(pl => {
+      const first = Math.round(rate * (pl.pct[0] / 100));
+      const label = pl.pct.length === 1 ? peso(rate)
+        : pl.pct.map(p => p + '%').join(' / ');
+      return `
+        <button type="button" class="plan" data-plan="${pl.id}"
+                aria-pressed="${activePlan === pl.id ? 'true' : 'false'}">
+          <span class="plan-name">${pl.name}</span>
+          <span class="plan-meta">${pl.pct.length === 1 ? 'One payment' : pl.meta}</span>
+          <span class="plan-amt">${pl.pct.length === 1 ? label : peso(first) + ' to start'}</span>
+        </button>`;
+    }).join('');
+
+    row.querySelectorAll('.plan').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePlan = btn.dataset.plan;
+        renderPlans();
+      });
+    });
+
+    const pl = PLAN_SCHEDULE.find(p => p.id === activePlan) || PLAN_SCHEDULE[0];
+    const dates = planDates(pl.pct.length);
+    const steps = document.getElementById('plan-steps');
+    steps.innerHTML = pl.pct.map((pct, i) => {
+      const amount = Math.round(rate * (pct / 100));
+      const when = dates[i];
+      return `
+        <li>
+          <span class="plan-step-n">${i + 1}</span>
+          <span class="plan-step-when">${shortDate(when.when)} — ${when.label}
+            <small>${when.note}</small></span>
+          <span class="plan-step-amt">${peso(amount)}</span>
+        </li>`;
+    }).join('');
+
+    document.getElementById('plan-sched-head').textContent =
+      pl.pct.length === 1 ? 'Payment date' : 'Payment dates';
+
+    const total = pl.pct.reduce((sum, pct) => sum + Math.round(rate * (pct / 100)), 0);
+    document.getElementById('plan-note').textContent =
+      'Based on ' + peso(rate) + ' ' + (eb.active ? '(early-bird rate)' : '(regular rate)')
+      + ' for one student · ' + peso(total) + ' total across ' + pl.pct.length
+      + (pl.pct.length === 1 ? ' payment' : ' payments')
+      + '. Receipt issued for every payment.';
+  }
+
 
   const PRICING = {
     base: { Online: 4000, 'Face to Face': 5200 },
@@ -1777,7 +2007,10 @@
     });
 
     if (modeSelect) {
-      modeSelect.addEventListener('change', () => { renderDiscounts(); });
+      modeSelect.addEventListener('change', () => {
+        renderDiscounts();
+        renderPlans();
+      });
     }
 
     if (!modeSelect || !modeSelect.value) {
@@ -1818,7 +2051,18 @@
            </div>
            <div><label for="f-email">Student email</label><input id="f-email" type="email" required autocomplete="email" placeholder="student@email.com" /></div>
          </div>
+         <div class="row">
+           <div><label for="f-parent-name">Parent / guardian name</label>
+             <input id="f-parent-name" required autocomplete="name" placeholder="e.g. Rosa Dela Cruz" /></div>
+           <div><label for="f-phone">Parent contact number</label>
+             <input id="f-phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567" /></div>
+         </div>
          <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
+         <p class="call-disclosure">
+           <strong>We will call you.</strong> A CSDA registrar will ring this number to
+           confirm the enrollment and check that these details are correct before the
+           seat is final. Please make sure the number is reachable.
+         </p>
          <div><label for="f-notes">Anything we should know? <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#9ca3af">(optional)</span></label>
            <input id="f-notes" maxlength="300" placeholder="e.g. beginner, needs a laptop" /></div>
          <div class="sibling-fields" id="sibling-fields" hidden>
@@ -1871,6 +2115,7 @@
              <dd><ol id="rc-session-list" class="session-list"></ol></dd>
            </div>
            <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
+           <div><dt>Payment plan</dt><dd id="rc-plan"></dd></div>
            <div class="rc-price rc-total"><dt id="rc-total-label">Total</dt><dd id="rc-total"></dd></div>
          </dl>
          <p class="rc-extra" id="rc-extra" hidden></p>
@@ -1896,6 +2141,8 @@
         studentName: document.getElementById('f-name').value.trim(),
         grade: document.getElementById('f-grade').value,
         mode: document.getElementById('f-mode').value,
+        parentName: document.getElementById('f-parent-name').value.trim(),
+        parentPhone: document.getElementById('f-phone').value.trim(),
         parentEmail: document.getElementById('f-parent').value.trim(),
         studentEmail: document.getElementById('f-email').value.trim(),
         notes: document.getElementById('f-notes').value.trim(),
@@ -1913,6 +2160,8 @@
         siblingGrade: discountState.sibling
           ? document.getElementById('f-sibling-grade').value
           : '',
+        plan: activePlan,
+        planInstalments: (PLAN_SCHEDULE.find(p => p.id === activePlan) || PLAN_SCHEDULE[0]).pct.length,
         total: computeTotal(
           document.getElementById('f-mode').value || 'Online',
           discountState
@@ -1924,6 +2173,8 @@
       if (payload.studentName.length < 2) problems.push('the student’s full name');
       if (!payload.grade) problems.push('a grade level');
       if (!payload.mode) problems.push('a learning mode');
+      if (payload.parentName.length < 2) problems.push('the parent or guardian\u2019s name');
+      if (!/^[+()\d][\d\s()\-]{6,}$/.test(payload.parentPhone)) problems.push('a reachable parent contact number');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.parentEmail)) problems.push('a valid parent email');
       if (payload.studentEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.studentEmail)) problems.push('a valid student email');
       // A sibling discount is only valid if the second child is named.
@@ -1978,6 +2229,12 @@
 
       document.getElementById('rc-total-label').textContent =
         payload.discounts.sibling ? 'Total · 2 students' : 'Total';
+
+      const planDef = PLAN_SCHEDULE.find(p => p.id === payload.plan) || PLAN_SCHEDULE[0];
+      const planDateList = planDates(planDef.pct.length);
+      document.getElementById('rc-plan').textContent =
+        planDef.name + ' \u00b7 ' + planDef.pct.length
+        + (planDef.pct.length === 1 ? ' payment' : ' payments');
 
       const sibRow = document.getElementById('rc-sib-row');
       if (payload.discounts.sibling) {
@@ -2041,6 +2298,13 @@
       if (payload.discounts.friend) {
         extras.push('Both attendees come on the same day.');
       }
+      if (payload.planInstalments > 1) {
+        const amounts = planDef.pct.map(p => peso(Math.round(payload.total * (p / 100))));
+        extras.push('Payments: ' + planDateList.map((d, i) =>
+          amounts[i] + ' by ' + shortDate(d.when)).join(', ')
+          + '. A receipt is issued for each.');
+      }
+
       const extraEl = document.getElementById('rc-extra');
       extraEl.textContent = extras.join(' ');
       extraEl.hidden = extras.length === 0;
@@ -2066,6 +2330,11 @@
       toast('🎉 Enrollment received!');
     });
   }
+
+  // Draw the payment plans, and redraw them when the mode changes rate.
+  renderPlans();
+  const planModeHook = document.getElementById('f-mode');
+  if (planModeHook) planModeHook.addEventListener('change', renderPlans);
 
   // Wire up panels + cards + CTAs
   document.querySelectorAll('[data-term]').forEach(el => {

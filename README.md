@@ -226,6 +226,34 @@ Jan 8 · Jan 15 · Jan 22 · Jan 29 · Feb 5 · Feb 12 · Feb 19 · Feb 26, 2027
 
 These live in the `SESSIONS` array next to `PRICING` in `index.html`.
 
+## Payment plans
+
+Three options, chosen on the Fees page. **Due dates are computed from the term
+calendar**, never typed in, so moving the term moves the schedule:
+
+| Plan | Split | Due dates |
+|---|---|---|
+| Full payment | 100% | 7 days before term start — **Jan 1, 2027** |
+| Option 2 | 50 / 50 | Jan 1, then before session 5 — **Feb 4, 2027** |
+| Option 3 | 50 / 30 / 20 | Jan 1, before session 6 — **Feb 11**, before session 8 — **Feb 25** |
+
+Amounts follow the rate in force (early bird or regular) and the chosen mode.
+Example at ₱3,600: Option 3 is ₱1,800 + ₱1,080 + ₱720. Each due date is labelled
+by the session it precedes, so the family can see how payments line up with
+classes. The plan is recorded on the registration and shown in both emails.
+
+## Enrollment requirements
+
+The form requires the parent/guardian's **name, contact number and email**, with
+a disclosure that a CSDA registrar will call to confirm the enrollment and the
+accuracy of the details. Enrollment is blocked without a reachable number.
+
+The last page carries a statement that the page is accurate as of today but the
+form is a **temporary enrollment form**; that all transactions are handled by
+email with a **receipt for every payment**; that **online classes are confirmed
+before they begin**; and that until details are verified and payment receipted a
+seat is **held, not confirmed**.
+
 ## Handy details
 
 - **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
