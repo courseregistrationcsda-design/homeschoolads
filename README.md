@@ -233,9 +233,15 @@ calendar**, never typed in, so moving the term moves the schedule:
 
 | Plan | Split | Due dates |
 |---|---|---|
-| Full payment | 100% | 7 days before term start — **Jan 1, 2027** |
-| Option 2 | 50 / 50 | Jan 1, then before session 5 — **Feb 4, 2027** |
-| Option 3 | 50 / 30 / 20 | Jan 1, before session 6 — **Feb 11**, before session 8 — **Feb 25** |
+| Full payment | 100% | On confirmation (no fixed date) |
+| Option 2 | 50 / 50 | On confirmation, then before session 5 — **Feb 4, 2027** |
+| Option 3 | 50 / 30 / 20 | On confirmation, before session 6 — **Feb 11**, before session 8 — **Feb 25** |
+
+**The first installment is not tied to a calendar date.** A seat cannot be paid
+for before it is verified, so stage 1 falls due once the registrar has called and
+confirmed the enrollment — within `FIRST_PAYMENT_GRACE_DAYS` (3), backstopped by
+the first session, since a seat cannot be held past class start. Later stages
+still fall before named sessions.
 
 Amounts follow the rate in force (early bird or regular) and the chosen mode.
 Example at ₱3,600: Option 3 is ₱1,800 + ₱1,080 + ₱720. Each due date is labelled

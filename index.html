@@ -821,6 +821,8 @@
   }
   .plan-step-when{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.3}
   .plan-step-when small{display:block;font-size:10.5px;color:#8a8699;font-weight:600;margin-top:1px}
+  .plan-step-open{background:#f9fbf4}
+  .plan-step-open .plan-step-n{background:#3f7d12;color:#fff}
   .plan-step-amt{
     font-family:'Archivo',sans-serif;font-weight:900;font-size:14px;color:var(--ink);
     font-variant-numeric:tabular-nums;white-space:nowrap;
@@ -1396,31 +1398,41 @@
     month: 'short', day: 'numeric', year: 'numeric'
   });
 
+  // The first payment is not tied to a calendar date. A seat cannot be paid for
+  // before it is verified, so stage 1 falls due once the registrar has called
+  // and confirmed the enrollment — within a few days of that call, and never
+  // later than the first session, since a seat cannot be held past class start.
+  const FIRST_PAYMENT_GRACE_DAYS = 3;
+
   /**
-   * When each stage falls due:
-   *   1st  — 7 days before the term starts (reserves the seat)
-   *   2nd  — before session 5, the midpoint of the term
-   *   3rd  — before session 8, the final session
-   * Each is described by the session it precedes, so the family can see how the
-   * payments line up with the classes.
+   * When each stage falls due.
+   *   stage 1 — on confirmation (within FIRST_PAYMENT_GRACE_DAYS of the call),
+   *             backstopped by the first session
+   *   later   — before a named session, derived from the term calendar
    */
   function planDates(count) {
     const before = (n) => new Date(new Date(SESSIONS[n - 1] + ' 00:00:00').getTime() - 86400000);
-    const first = new Date(TERM_START.getTime() - 7 * 86400000);
-    if (count === 1) {
-      return [{ when: first, label: 'Before classes begin',
-                note: '7 days before the first session' }];
-    }
+
+    const first = {
+      onConfirmation: true,
+      graceDays: FIRST_PAYMENT_GRACE_DAYS,
+      latest: TERM_START,
+      label: 'On confirmation',
+      note: 'within ' + FIRST_PAYMENT_GRACE_DAYS + ' days of the registrar\u2019s call'
+    };
+
+    if (count === 1) return [first];
+
     if (count === 2) {
       return [
-        { when: first, label: 'Before classes begin', note: '7 days before the first session' },
+        first,
         { when: before(5), label: 'Before session 5', note: 'Midpoint of the term' }
       ];
     }
     return [
-      { when: first,       label: 'Before classes begin', note: '7 days before the first session' },
-      { when: before(6),   label: 'Before session 6',     note: 'Start of the second half' },
-      { when: before(8),   label: 'Before session 8',     note: 'Final session' }
+      first,
+      { when: before(6), label: 'Before session 6', note: 'Start of the second half' },
+      { when: before(8), label: 'Before session 8', note: 'Final session' }
     ];
   }
 
@@ -1463,6 +1475,15 @@
     steps.innerHTML = pl.pct.map((pct, i) => {
       const amount = Math.round(rate * (pct / 100));
       const when = dates[i];
+      if (when.onConfirmation) {
+        return `
+          <li class="plan-step-open">
+            <span class="plan-step-n">${i + 1}</span>
+            <span class="plan-step-when">${when.label}
+              <small>${when.note} &middot; latest ${shortDate(when.latest)}</small></span>
+            <span class="plan-step-amt">${peso(amount)}</span>
+          </li>`;
+      }
       return `
         <li>
           <span class="plan-step-n">${i + 1}</span>
@@ -1480,7 +1501,8 @@
       'Based on ' + peso(rate) + ' ' + (eb.active ? '(early-bird rate)' : '(regular rate)')
       + ' for one student · ' + peso(total) + ' total across ' + pl.pct.length
       + (pl.pct.length === 1 ? ' payment' : ' payments')
-      + '. Receipt issued for every payment.';
+      + '. Nothing is due until a registrar has called and confirmed your seat. '
+      + 'Receipt issued for every payment.';
   }
 
 
@@ -2300,9 +2322,13 @@
       }
       if (payload.planInstalments > 1) {
         const amounts = planDef.pct.map(p => peso(Math.round(payload.total * (p / 100))));
-        extras.push('Payments: ' + planDateList.map((d, i) =>
-          amounts[i] + ' by ' + shortDate(d.when)).join(', ')
-          + '. A receipt is issued for each.');
+        const parts = planDateList.map((d, i) =>
+          d.onConfirmation
+            ? amounts[i] + ' on confirmation of your seat'
+            : amounts[i] + ' by ' + shortDate(d.when));
+        extras.push('Payments: ' + parts.join(', ')
+          + '. Nothing is due until a registrar confirms your seat, and a receipt '
+          + 'is issued for every payment.');
       }
 
       const extraEl = document.getElementById('rc-extra');
