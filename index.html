@@ -460,6 +460,30 @@
     margin:0;font-size:13.5px;color:var(--ink);font-weight:700;text-align:right;
     letter-spacing:0;text-transform:none;
   }
+  .receipt .rc-sessions{align-items:start}
+  .receipt .rc-sessions dd{width:100%}
+  .session-list{
+    list-style:none;counter-reset:sess;margin:0;padding:0;
+    display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;
+  }
+  .session-list li{
+    counter-increment:sess;display:flex;align-items:baseline;gap:7px;
+    font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:0;
+    text-transform:none;text-align:left;white-space:nowrap;
+  }
+  .session-list li::before{
+    content:counter(sess);flex:0 0 auto;
+    width:17px;height:17px;border-radius:50%;background:#eaf4dc;color:#3f7d12;
+    font-size:9.5px;font-weight:900;display:grid;place-items:center;
+    font-family:'Archivo',sans-serif;line-height:1;
+  }
+  @media (max-width:560px){
+    .session-list{grid-template-columns:1fr}
+  }
+  .receipt .rc-sub{
+    display:block;font-size:10.5px;font-weight:700;color:#7c8794;
+    letter-spacing:.02em;margin-top:1px;
+  }
   .receipt .rc-price{background:#f4f8ee}
   .receipt .rc-total{background:#eaf4dc}
   .receipt .rc-total dd{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;color:#3f7d12}
@@ -1186,6 +1210,20 @@
   /* ── Pricing & discounts ────────────────────────────────────────────
      One source of truth. Availability is computed from the clock, so the
      early-bird checkbox disappears on its own once the deadline passes. */
+  // The eight Term 1 sessions. Term runs Jan 8 - Feb 26, 2027, one Friday a
+  // week, no holiday breaks, so session 8 lands on the advertised end date.
+  const SESSIONS = [
+    'January 8, 2027',
+    'January 15, 2027',
+    'January 22, 2027',
+    'January 29, 2027',
+    'February 5, 2027',
+    'February 12, 2027',
+    'February 19, 2027',
+    'February 26, 2027'
+  ];
+  const SESSION_TIME = 'Fridays 3:30–5:00pm';
+
   const PRICING = {
     base: { Online: 4000, 'Face to Face': 5200 },
     earlyBird: {
@@ -1607,7 +1645,10 @@
            <div><dt>Mode</dt><dd id="rc-mode"></dd></div>
            <div><dt>Term</dt><dd>Term 1 &middot; Graphic Design</dd></div>
            <div><dt>Schedule</dt><dd>Fridays 3:30&ndash;5:00pm</dd></div>
-           <div><dt>Starts</dt><dd>January 8, 2027</dd></div>
+           <div class="rc-sessions">
+             <dt>All 8 sessions</dt>
+             <dd><ol id="rc-session-list" class="session-list"></ol></dd>
+           </div>
            <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
            <div class="rc-price rc-total"><dt>Total</dt><dd id="rc-total"></dd></div>
          </dl>
@@ -1697,19 +1738,27 @@
       document.getElementById('rc-grade').textContent = payload.grade;
       document.getElementById('rc-mode').textContent = payload.mode;
 
+      // Full session schedule, so the family knows every date up front.
+      const listEl = document.getElementById('rc-session-list');
+      listEl.innerHTML = SESSIONS.map(dt => '<li>' + dt + '</li>').join('');
+
       const discEl = document.getElementById('rc-discount');
       const totalEl = document.getElementById('rc-total');
       const basePrice = PRICING.base[payload.mode] || PRICING.base.Online;
+      const perSession = (amount) => peso(Math.round(amount / SESSIONS.length));
       if (payload.discounts.trial) {
-        discEl.textContent = 'Trial day pass';
+        discEl.textContent = 'Trial day pass — one session';
         totalEl.textContent = peso(payload.total);
       } else if (payload.discounts.earlyBird) {
-        discEl.textContent = 'Early bird — 10% off ' + peso(basePrice);
+        discEl.innerHTML = 'Early bird — 10% off ' + peso(basePrice)
+          + ' <span class="rc-sub">' + perSession(payload.total)
+          + '/session</span>';
         totalEl.innerHTML = peso(payload.total)
           + ' <span style="font-weight:800;font-size:12px;color:#4d7c0f">save '
           + peso(basePrice - payload.total) + '</span>';
       } else {
-        discEl.textContent = 'None — regular rate';
+        discEl.innerHTML = 'None — regular rate'
+          + ' <span class="rc-sub">' + perSession(payload.total) + '/session</span>';
         totalEl.textContent = peso(payload.total);
       }
 

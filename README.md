@@ -166,6 +166,31 @@ const PRICING = {
 };
 ```
 
+## Pricing maths
+
+Each term is **8 sessions**, so the per-session rate divides cleanly:
+
+| | Term (8 sessions) | Per session | With early bird | Per session |
+|---|---|---|---|---|
+| Online | ₱4,000 | ₱500 | ₱3,600 | ₱450 |
+| Face to Face | ₱5,200 | ₱650 | ₱4,680 | ₱585 |
+
+Annual (all three terms) is ₱14,400 online / ₱18,720 onsite — a ₱1,600 / ₱2,080
+saving versus paying term by term. **All figures on the page are per term, not
+annual.** The trial pass is ₱1,000 for one session and is not a term purchase.
+
+The confirmation receipt shows the per-session rate next to the discount, so a
+family can verify the arithmetic themselves: 450 × 8 = 3,600.
+
+## Term 1 schedule
+
+Eight consecutive Fridays, no holiday breaks, which is why the last session lands
+exactly on the advertised end date:
+
+Jan 8 · Jan 15 · Jan 22 · Jan 29 · Feb 5 · Feb 12 · Feb 19 · Feb 26, 2027
+
+These live in the `SESSIONS` array next to `PRICING` in `index.html`.
+
 ## Handy details
 
 - **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
