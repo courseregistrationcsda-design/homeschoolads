@@ -170,7 +170,13 @@ const PRICING = {
 
 - **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
 - **Schedule**: 8 sessions, Fridays 3:00–4:30 PM, Online / Face to Face, Grades 4–10.
-- **Panel artwork**: `assets/term-art-1..4.jpg` are the four looping card images.
+- **Every picture is embedded in `index.html` as a `data:` URI** (WebP, 6 images,
+  ~240 KB total). The page fetches nothing external, so it cannot show a broken
+  or blank image no matter how it is hosted — Vercel, GitHub Pages, or opened
+  straight from disk. Re-inline with:
+  `python3 - <<'X'` (see the build note below) if you swap the artwork.
+- **Panel artwork**: `assets/term-art-1..4.jpg` are the four looping card images
+  (kept as the editable masters; the page uses the embedded copies).
   Each one sits in a fixed card frame and slowly tours its own four corners, so
   the whole picture passes through the window over one loop and returns to where
   it started. The card never moves, resizes or changes shape — only the picture
