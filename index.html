@@ -261,20 +261,37 @@
   .card.locked-card{opacity:.92}
 
   /* ---------- info bar + countdown ---------- */
+  /* Two columns: facts on the left, countdown on the right. The schedule sits
+     under the facts as two stacked lines, so nothing wraps or lands mid-row. */
   .info-bar{
     margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;align-items:center;
+    padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    gap:26px;align-items:center;
     box-shadow:0 8px 24px rgba(34,26,58,.06);
+  }
+  .info-facts{
+    display:flex;align-items:center;gap:26px;min-width:0;
+  }
+  .info-sched{
+    padding-left:26px;border-left:1px solid var(--line);min-width:0;
   }
   .info-bar .big{font-family:'Archivo',sans-serif;font-weight:900;color:var(--emerald);font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
   .info-bar .small{font-size:13px;color:#374151;margin-top:4px;font-weight:600}
   .info-bar .small strong{color:var(--ink)}
+  /* schedule: two deliberate lines, not a wrapped paragraph */
+  .info-sched .big{font-size:16px;white-space:nowrap;color:var(--ink)}
+  .info-sched .small{text-transform:none;letter-spacing:0;font-weight:600;color:#4b5563}
   .divider{width:1px;align-self:stretch;background:linear-gradient(to bottom, transparent, #d1d5db, transparent)}
-  .countdown{display:flex;gap:8px;justify-content:center}
-  .countdown .cell{background:var(--ink);color:#fff;border-radius:12px;padding:10px 8px;min-width:62px;text-align:center}
-  .countdown .num{font-family:'Archivo',sans-serif;font-weight:900;font-size:22px;line-height:1}
-  .countdown .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-top:4px}
-  .count-label{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+  .count-wrap{text-align:center;min-width:0}
+  .countdown{display:flex;gap:10px;justify-content:center}
+  /* ~2/3 of the right-hand column: 4 cells + 3 gaps + side padding */
+  .countdown .cell{
+    background:var(--ink);color:#fff;border-radius:14px;
+    padding:13px 8px;min-width:clamp(64px,7.2vw,72px);text-align:center;
+  }
+  .countdown .num{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(25px,3.1vw,32px);line-height:1;font-variant-numeric:tabular-nums}
+  .countdown .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.72;margin-top:5px}
+  .count-label{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:9px}
 
   .actions{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .btn{
@@ -419,6 +436,36 @@
   .success .check{
     width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#dcfce7;color:#16a34a;
     display:grid;place-items:center;font-size:28px;
+  }
+  .success-title{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:19px;color:var(--ink);
+    margin:0;letter-spacing:.01em;
+  }
+  .success-msg{font-size:14px;color:#4b5563;line-height:1.55;margin:7px 0 0;text-transform:none;letter-spacing:0}
+  /* receipt of exactly what was chosen */
+  .receipt{
+    margin:16px 0 4px;text-align:left;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;background:#fdfdfc;
+  }
+  .receipt > div{
+    display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;
+    padding:9px 14px;border-top:1px solid #eeece6;
+  }
+  .receipt > div:first-child{border-top:none}
+  .receipt dt{
+    font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:#8a8699;font-weight:800;white-space:nowrap;
+  }
+  .receipt dd{
+    margin:0;font-size:13.5px;color:var(--ink);font-weight:700;text-align:right;
+    letter-spacing:0;text-transform:none;
+  }
+  .receipt .rc-price{background:#f4f8ee}
+  .receipt .rc-total{background:#eaf4dc}
+  .receipt .rc-total dd{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;color:#3f7d12}
+  .success-note{
+    font-size:12.5px;color:#6b7280;line-height:1.55;margin:12px 0 0;
+    text-transform:none;letter-spacing:0;
   }
   .toast{
     position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:210;
@@ -739,8 +786,12 @@
     .lock{width:42px;height:42px;font-size:18px}
     .details{grid-template-columns:1fr}
     .form .row{grid-template-columns:1fr}
-    .countdown .cell{min-width:52px}
-    .info-bar{padding:16px}
+    .info-bar{grid-template-columns:1fr;padding:18px;gap:18px}
+    .info-facts{flex-direction:column;align-items:flex-start;gap:14px}
+    .info-sched{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:12px;width:100%}
+    .info-sched .big{white-space:normal}
+    .countdown .cell{min-width:0;flex:1 1 0;max-width:96px}
+    .countdown{width:100%}
     .actions .btn{width:100%;justify-content:center}
   }
   @media (max-width: 640px) and (orientation: portrait) and (hover: none){
@@ -888,24 +939,24 @@
 
   <!-- Info bar -->
   <section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
-    <div>
-      <p class="big">8 Sessions</p>
-      <p class="small"><strong>Term 1 Starts January 8, 2027</strong></p>
-    </div>
-    <div class="divider" aria-hidden="true"></div>
-    <div style="text-align:center">
-      <p class="count-label">Term 1 starts in</p>
-      <div class="countdown" id="countdown" aria-live="polite">
-        <div class="cell"><div class="num" id="cd-d">—</div><div class="lbl">Days</div></div>
-        <div class="cell"><div class="num" id="cd-h">—</div><div class="lbl">Hrs</div></div>
-        <div class="cell"><div class="num" id="cd-m">—</div><div class="lbl">Min</div></div>
-        <div class="cell"><div class="num" id="cd-s">—</div><div class="lbl">Sec</div></div>
+    <div class="info-facts">
+      <div>
+        <p class="big">8 Sessions</p>
+        <p class="small"><strong>Term 1 Starts January 8, 2027</strong></p>
+      </div>
+      <div class="info-sched">
+        <p class="big">Fridays 3:30&ndash;5:00pm</p>
+        <p class="small">Online / Face to Face</p>
       </div>
     </div>
-    <div class="divider" aria-hidden="true"></div>
-    <div style="text-align:center">
-      <p class="big" style="font-size:17px">Fridays 3:30 – 5:00pm</p>
-      <p class="small"><strong>Online / Face to Face</strong></p>
+    <div class="count-wrap">
+      <p class="count-label">Term 1 starts in</p>
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="cell"><div class="num" id="cd-d">&mdash;</div><div class="lbl">Days</div></div>
+        <div class="cell"><div class="num" id="cd-h">&mdash;</div><div class="lbl">Hrs</div></div>
+        <div class="cell"><div class="num" id="cd-m">&mdash;</div><div class="lbl">Min</div></div>
+        <div class="cell"><div class="num" id="cd-s">&mdash;</div><div class="lbl">Sec</div></div>
+      </div>
     </div>
   </section>
 
@@ -1548,8 +1599,19 @@
        </form>
        <div class="success" id="enroll-success">
          <div class="check">✓</div>
-         <p><strong>Enrollment received!</strong><br>
-            <span id="enroll-summary"></span></p>
+         <p class="success-title">Enrollment received!</p>
+         <p class="success-msg" id="enroll-summary"></p>
+         <dl class="receipt" id="enroll-receipt">
+           <div><dt>Student</dt><dd id="rc-student"></dd></div>
+           <div><dt>Grade</dt><dd id="rc-grade"></dd></div>
+           <div><dt>Mode</dt><dd id="rc-mode"></dd></div>
+           <div><dt>Term</dt><dd>Term 1 &middot; Graphic Design</dd></div>
+           <div><dt>Schedule</dt><dd>Fridays 3:30&ndash;5:00pm</dd></div>
+           <div><dt>Starts</dt><dd>January 8, 2027</dd></div>
+           <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
+           <div class="rc-price rc-total"><dt>Total</dt><dd id="rc-total"></dd></div>
+         </dl>
+         <p class="success-note" id="enroll-note"></p>
          <p class="ref" id="enroll-ref"></p>
          <a class="fallback-link" id="enroll-mailto" href="#" hidden>
            Also send this by email
@@ -1628,10 +1690,34 @@
       const firstName = payload.studentName.split(' ')[0];
 
       document.getElementById('enroll-summary').textContent =
-        result.emailSent
-          ? 'Thanks, ' + firstName + ' — your Term 1 seat is reserved. '
-            + 'A confirmation is on its way to ' + payload.parentEmail + '.'
-          : 'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
+        'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
+
+      // Record the exact choices, so the family can check them at a glance.
+      document.getElementById('rc-student').textContent = payload.studentName;
+      document.getElementById('rc-grade').textContent = payload.grade;
+      document.getElementById('rc-mode').textContent = payload.mode;
+
+      const discEl = document.getElementById('rc-discount');
+      const totalEl = document.getElementById('rc-total');
+      const basePrice = PRICING.base[payload.mode] || PRICING.base.Online;
+      if (payload.discounts.trial) {
+        discEl.textContent = 'Trial day pass';
+        totalEl.textContent = peso(payload.total);
+      } else if (payload.discounts.earlyBird) {
+        discEl.textContent = 'Early bird — 10% off ' + peso(basePrice);
+        totalEl.innerHTML = peso(payload.total)
+          + ' <span style="font-weight:800;font-size:12px;color:#4d7c0f">save '
+          + peso(basePrice - payload.total) + '</span>';
+      } else {
+        discEl.textContent = 'None — regular rate';
+        totalEl.textContent = peso(payload.total);
+      }
+
+      document.getElementById('enroll-note').textContent = result.emailSent
+        ? 'A confirmation is on its way to ' + payload.parentEmail
+          + '. Payment instructions follow by email — nothing is charged here.'
+        : 'Payment instructions and confirmation will follow by email — '
+          + 'nothing is charged here.';
 
       document.getElementById('enroll-ref').textContent = 'Reference: ' + reference;
 
