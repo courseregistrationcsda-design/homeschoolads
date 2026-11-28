@@ -186,13 +186,19 @@ const PRICING = {
 - *(superseded)* `assets/touch-art-1..4.jpg` were the four banner strips cropped
   from the general poster, cut inside each panel's zigzag edge so no neighbouring
   panel leaks into the frame.
-- **Term 1 pages**: the artwork on the Program and Program Details pages is now
-  two **student-work spreads** — `assets/term1-spread-1.jpg` (SummIT coffee
-  brand, 6 panels) and `assets/term1-spread-2.jpg` (BADUKEN apparel + CSDA
-  identity, 5 panels). Both are very wide (4.2:1 and 3.2:1), so they slide
-  left-to-right inside the existing tall 3:4 frame, pausing on each panel:
-  6 stops over 60s, and 5 stops over 52s. Edit the stop counts in the
-  `spreadPan1` / `spreadPan2` keyframes.
+- **Term 1 pages**: the artwork on the Program and Program Details pages is two
+  **student-work spreads** — `assets/term1-spread-1.png` (SummIT coffee brand,
+  6 panels) and `assets/term1-spread-2.png` (BADUKEN apparel + CSDA identity,
+  5 panels). Both are very wide (4.2:1 and 3.2:1), so they travel through the
+  existing tall 3:4 frame as a conveyor.
+- **The loop is seamless**, which takes two steps:
+  1. the artwork is pre-stitched — rotated so the loop starts inside a dark
+     gutter, then its last 90px dissolved into its first 90px;
+  2. the track holds two copies and slides exactly one copy width
+     (`translateX(0)` → `translateX(-50%)`), so the reset frame is
+     pixel-identical to the start. Verified: RMSE 0.0000 at the wrap.
+  The image is declared once per card as `--art`, so the second copy costs no
+  extra file size. Speeds: 64s (page 1), 56s (page 2).
 - *(superseded)* `assets/v1-term1-poster.jpg` and `assets/v1-term1-details.jpg`
   were the two poster pages. They are painted as **CSS
   backgrounds** (not `<img>`), so a slow or blocked request can never render a
