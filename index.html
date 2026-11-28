@@ -502,9 +502,18 @@
     box-shadow:0 12px 30px rgba(34,26,58,.12);
     position:sticky;top:0}
   @media (max-width:900px){ .page-art{position:static} }
-  .page-art img{display:block;width:100%;height:auto}
+  .art-img{
+    display:block;width:100%;
+    background-repeat:no-repeat;background-position:top center;background-size:100% auto;
+  }
+  .art-poster{aspect-ratio:1400/1587;background-image:url(assets/v1-term1-poster.jpg)}
+  .art-details{aspect-ratio:1400/1549;background-image:url(assets/v1-term1-details.jpg)}
   .art-fallback{
     padding:28px 20px;font-size:13px;color:#8a8699;text-align:center;line-height:1.5;
+  }
+  .art-missing{
+    display:block;padding:40px 20px;text-align:center;
+    font-size:12.5px;color:#a8a5b5;line-height:1.5;
   }
 
   .page-copy{min-width:0}
@@ -887,7 +896,8 @@
       <div class="journey-page on" data-page="1">
         <div class="page-grid">
           <figure class="page-art">
-            <img src="assets/term1-poster.jpg" alt="Term 1 Graphic Design poster" width="1400" height="1587" decoding="async" />
+            <div class="art-img art-poster" role="img"
+                 aria-label="Term 1 Graphic Design poster: logo and brand identity, typography and layout, poster and media graphics."></div>
           </figure>
           <div class="page-copy">
             <p class="eyebrow-sm">Term 1 &middot; Now Enrolling</p>
@@ -934,7 +944,8 @@
       <div class="journey-page" data-page="2">
         <div class="page-grid">
           <figure class="page-art">
-            <img src="assets/term1-details.jpg" alt="Term 1 Program Details: fees, early bird promo and trial day option" width="1400" height="1549" decoding="async" />
+            <div class="art-img art-details" role="img"
+                 aria-label="Term 1 Program Details: who it is for, schedule, fees, early bird promo, trial day option and completion bonus."></div>
           </figure>
           <div class="page-copy">
             <p class="eyebrow-sm">The finer print</p>
@@ -1025,19 +1036,27 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-  // If a poster image fails to load, show a readable fallback rather than a
-  // broken-image icon with raw alt text spilling across the layout.
-  document.querySelectorAll('.page-art img').forEach((img) => {
-    const fail = () => {
-      img.style.display = 'none';
-      const note = document.createElement('div');
-      note.className = 'art-fallback';
-      note.textContent = 'Poster image could not load — check the connection and refresh.';
-      img.parentElement.appendChild(note);
-    };
-    img.addEventListener('error', fail);
-    if (img.complete && img.naturalWidth === 0) fail();
-  });
+  // The poster artwork is painted as a CSS background, so there is no
+  // broken-image icon to worry about. This probe only speaks up when the
+  // asset genuinely cannot be fetched.
+  (function checkArt() {
+    const arts = [
+      { cls: 'art-poster', url: 'assets/v1-term1-poster.jpg' },
+      { cls: 'art-details', url: 'assets/v1-term1-details.jpg' }
+    ];
+    arts.forEach(({ cls, url }) => {
+      const probe = new Image();
+      probe.onerror = () => {
+        document.querySelectorAll('.' + cls).forEach((el) => {
+          el.style.backgroundImage = 'none';
+          el.style.aspectRatio = 'auto';
+          el.innerHTML = '<span class="art-missing">Poster image unavailable offline.</span>';
+        });
+        console.warn('[art] could not load', url);
+      };
+      probe.src = url;
+    });
+  })();
 
   // Launch animation trigger
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('loaded')));

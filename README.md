@@ -173,9 +173,13 @@ const PRICING = {
 - **Panel artwork**: `assets/touch-art-1..4.jpg` are the four banner strips cropped
   from the general poster, cut inside each panel's zigzag edge so no neighbouring
   panel leaks into the frame.
-- **Term 1 pages**: `assets/term1-poster.jpg` (the Term 1 poster) and
-  `assets/term1-details.jpg` (Program Details / fees) are the two pages the journey
-  expands into.
+- **Term 1 pages**: `assets/v1-term1-poster.jpg` and `assets/v1-term1-details.jpg`
+  are the two pages the journey expands into. They are painted as **CSS
+  backgrounds** (not `<img>`), so a slow or blocked request can never render a
+  broken-image icon. The `v1-` prefix versions the filename so a cached URL can
+  never pin a stale response — bump it if you replace the artwork.
+- **Asset caching**: `/assets/*` is served `max-age=0, must-revalidate`. Do not
+  re-add `immutable` unless filenames are versioned.
 - **⚠ Schedule discrepancy in the source art**: the Term 1 poster says
   *Fridays 3:00–4:30 PM*, but the Program Details page says *3:30–5:00 PM*.
   The site uses **3:30–5:00 PM** (the details page) everywhere. If 3:00–4:30 is
