@@ -17,6 +17,7 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 | `assets/` | Poster artwork and the four banner strips. |
 | `vercel.json` | Static + function config (clean URLs, caching, headers). |
 | `EMAIL-SETUP.md` | App-password setup and testing checklist. |
+| `GITHUB-GUIDE.md` | Plain-language guide to branches, commits and deploying. |
 
 ## Behavior
 
