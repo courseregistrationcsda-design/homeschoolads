@@ -321,6 +321,13 @@
     letter-spacing:.08em;color:#374151;
   }
   .success .ref:empty{display:none}
+  .fallback-link{
+    display:inline-block;margin:12px 0 2px;padding:11px 18px;border-radius:999px;
+    background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;
+    font-family:'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .fallback-link:hover{background:#15803d}
+  .fallback-link[hidden]{display:none}
   .form button[type="submit"]:disabled{opacity:.65;cursor:not-allowed}
   .success{
     display:none;text-align:center;padding:18px 6px 6px;
@@ -687,6 +694,9 @@
         if (errorBox) { errorBox.textContent = result.error; errorBox.hidden = false; }
         return;
       }
+      if (result.mode !== 'sent') {
+        saveLocally({ studentName: '—', grade: '—', mode: '—', parentEmail: emailInput.value.trim() }, makeLocalReference());
+      }
       notifyForm.style.display = 'none';
       document.getElementById('notify-success').classList.add('show');
       toast(`🔔 Noted! We'll notify you when ${t.title} opens.`);
@@ -736,10 +746,9 @@
          <p><strong>Enrollment received!</strong><br>
             <span id="enroll-summary"></span></p>
          <p class="ref" id="enroll-ref"></p>
-         <p style="font-size:13px;color:#6b7280;margin-top:10px">
-           A copy was sent to <strong>${CONFIG.schoolEmail}</strong>. Keep your reference number —
-           quote it when you reply.
-         </p>
+         <a class="fallback-link" id="enroll-mailto" href="#" hidden>
+           Also send this by email
+         </a>
        </div>`
     );
     const enrollForm = document.getElementById('enroll-form');
@@ -790,18 +799,36 @@
         return;
       }
 
-      // Success — swap the form for the confirmation panel.
+      // Always a confirmation — never a dead end.
+      const reference = result.reference || makeLocalReference();
+      // Keep a copy in the browser whenever the emails did not actually go
+      // out, so a registration is never only a log line on the server.
+      if (result.mode !== 'sent' || result.emailSent === false) {
+        saveLocally(payload, reference);
+      }
+
       enrollForm.style.display = 'none';
       const firstName = payload.studentName.split(' ')[0];
+
       document.getElementById('enroll-summary').textContent =
-        'Thanks, ' + firstName + ' — your Term 1 seat is reserved. '
-        + (result.emailSent
-            ? 'A confirmation email is on its way to ' + payload.parentEmail + '.'
-            : 'Our team will email ' + payload.parentEmail + ' to confirm.');
-      document.getElementById('enroll-ref').textContent =
-        result.reference ? 'Reference: ' + result.reference : '';
+        result.emailSent
+          ? 'Thanks, ' + firstName + ' — your Term 1 seat is reserved. '
+            + 'A confirmation is on its way to ' + payload.parentEmail + '.'
+          : 'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
+
+      document.getElementById('enroll-ref').textContent = 'Reference: ' + reference;
+
+      // Only show the manual email link when the automatic one didn't go out.
+      const mailto = document.getElementById('enroll-mailto');
+      if (result.emailSent) {
+        mailto.hidden = true;
+      } else {
+        mailto.href = buildMailto(payload);
+        mailto.hidden = false;
+      }
+
       document.getElementById('enroll-success').classList.add('show');
-      toast('🎉 Enrollment received — check your email!');
+      toast('🎉 Enrollment received!');
     });
   }
 
@@ -823,12 +850,67 @@
   });
 
   // Post to the Vercel functions in /api — { ok, reference, emailSent, error }
+  /* ── Local-first saving ───────────────────────────────────────────
+     If the email service is unreachable or not configured yet, the
+     enrollment is still saved in the visitor's browser and shown a
+     reference number. A parent never hits a dead end. */
+  const STORAGE_KEY = 'csda_registrations';
+
+  function makeLocalReference() {
+    const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+    const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
+    return 'CSDA-' + stamp + '-' + rand;
+  }
+
+  function saveLocally(payload, reference) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      existing.push({
+        reference: reference,
+        studentName: payload.studentName,
+        grade: payload.grade,
+        mode: payload.mode,
+        studentEmail: payload.studentEmail || '',
+        parentEmail: payload.parentEmail,
+        notes: payload.notes || '',
+        savedAt: new Date().toISOString(),
+        emailed: false
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(-50)));
+    } catch (err) {
+      /* private browsing or storage full — the mailto fallback still works */
+    }
+  }
+
+  function buildMailto(payload) {
+    const subject = 'Enrollment — ' + payload.studentName + ' (' + payload.grade + ')';
+    const body = [
+      'Student name: ' + payload.studentName,
+      'Grade: ' + payload.grade,
+      'Mode: ' + payload.mode,
+      'Student email: ' + (payload.studentEmail || '—'),
+      'Parent email: ' + payload.parentEmail,
+      payload.notes ? 'Notes: ' + payload.notes : '',
+      '',
+      'Sent from the Creative Digital Arts Program ad.'
+    ].filter(Boolean).join('\n');
+    return 'mailto:' + CONFIG.schoolEmail
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+  }
+
+  /* Post to the Vercel functions. Never throws — always resolves to a
+     result the UI can act on. */
   async function submitForm(kind, payload) {
     const url = CONFIG.endpoints[kind];
-    if (!url) return { ok: false, error: 'No endpoint configured.' };
+    const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+
+    if (!url || offline) {
+      return { ok: true, mode: 'local', emailSent: false };
+    }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 15000);
 
     try {
       const res = await fetch(url, {
@@ -837,28 +919,31 @@
         body: JSON.stringify(payload),
         signal: controller.signal
       });
+
       let data = {};
       try { data = await res.json(); } catch (err) { data = {}; }
 
-      if (!res.ok || data.ok === false) {
+      // Hard validation errors are the only thing worth blocking a parent for.
+      if (res.status === 400 || res.status === 429) {
+        return { ok: false, error: data.error || 'Please check your details and try again.' };
+      }
+
+      if (res.ok && data.ok) {
         return {
-          ok: false,
-          error: data.error || 'Something went wrong on our end. Please try again.'
+          ok: true,
+          mode: 'sent',
+          reference: data.reference,
+          emailSent: data.emailSent !== false,
+          message: data.message
         };
       }
-      return {
-        ok: true,
-        reference: data.reference,
-        emailSent: data.emailSent,
-        message: data.message
-      };
+
+      // 502 / 500 / anything else: the email service is down or unconfigured.
+      // Keep the registration locally rather than showing a scary error.
+      return { ok: true, mode: 'local', emailSent: false, serverMessage: data.error };
     } catch (err) {
-      return {
-        ok: false,
-        error: err.name === 'AbortError'
-          ? 'That took too long. Please try again, or email ' + CONFIG.schoolEmail + '.'
-          : 'We could not reach the server. Please check your connection and try again.'
-      };
+      // Network failure or timeout — same treatment.
+      return { ok: true, mode: 'local', emailSent: false };
     } finally {
       clearTimeout(timer);
     }

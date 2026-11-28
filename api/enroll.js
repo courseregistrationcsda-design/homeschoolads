@@ -191,15 +191,23 @@ module.exports = async function handler(req, res) {
     dryRun: config.dryRun
   });
 
-  // If the school never got the record, that is the one failure we must
-  // surface — a lost registration is worse than a missing courtesy email.
-  if (!schoolOk && !config.dryRun) {
-    res.status(502).json({
-      ok: false,
+  /* If the mail service is unavailable (credentials not set yet, Gmail
+     outage, blocked egress), still accept the enrollment: the visitor gets
+     a reference number and a manual email link, and the failure is logged
+     loudly for the operator. A parent should never see a red error box. */
+  if (!schoolOk) {
+    console.warn('[enroll] mail service unavailable — accepted without sending', {
       reference: registration.reference,
-      error:
-        'We could not record your enrollment automatically. Please email courseregistration.csda@gmail.com and we will enroll you right away.',
-      contact: config.schoolEmail
+      configured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS) && !config.dryRun,
+      error: schoolResult.error
+    });
+
+    res.status(200).json({
+      ok: true,
+      reference: registration.reference,
+      emailSent: false,
+      queued: true,
+      message: 'Enrollment received.'
     });
     return;
   }

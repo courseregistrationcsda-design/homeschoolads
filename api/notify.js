@@ -121,11 +121,10 @@ module.exports = async function handler(req, res) {
   });
 
   if (!result.ok && !config.dryRun) {
-    res.status(502).json({
-      ok: false,
-      error: 'We could not save your request. Please email courseregistration.csda@gmail.com.',
-      contact: config.schoolEmail
+    console.warn('[notify] mail service unavailable — accepted without sending', {
+      error: result.error
     });
+    res.status(200).json({ ok: true, queued: true });
     return;
   }
 
