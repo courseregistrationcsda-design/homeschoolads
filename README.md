@@ -18,7 +18,9 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 | `vercel.json` | Static + function config (clean URLs, caching, headers). |
 | `EMAIL-SETUP.md` | Gmail SMTP fallback setup (kept, still supported). |
 | `GITHUB-GUIDE.md` | Plain-language guide to branches, commits and deploying. |
-| `START-HERE-EMAIL.md` | Click-by-click Resend setup for enrollment emails (start here). |
+| `SETUP-CLICK-HERE.md` | **Start here** — one-command or dashboard setup for emails. |
+| `START-HERE-EMAIL.md` | The full click-by-click Resend + Gmail walkthrough. |
+| `scripts/setup-vercel.mjs` | `npm run setup-email` — writes Vercel env vars and redeploys. |
 | `scripts/check-email.js` | `npm run check-email` — verifies credentials before you deploy. |
 
 ## Behavior

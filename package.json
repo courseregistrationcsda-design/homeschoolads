@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check-email": "node scripts/check-email.js"
+    "check-email": "node scripts/check-email.js",
+    "setup-email": "node scripts/setup-vercel.mjs"
   },
   "optionalDependencies": {
     "nodemailer": "^6.9.16"
