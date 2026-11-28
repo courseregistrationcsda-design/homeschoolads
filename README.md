@@ -296,9 +296,48 @@ losing everything typed. Do not simplify this back to `if (e.target === overlay)
 ## Splash screen
 
 The official logo (`assets/csda-logo.png`, embedded) holds for **3 seconds** on a
-black field with a thin progress bar, then lifts to reveal the landing page. The
-body is scroll-locked while it shows. Reduced-motion users get a 300 ms beat
-instead of the full hold.
+**white** field with a thin progress bar, then lifts to reveal the landing page.
+The wordmark under the CSDA mark is dark plum, so it is illegible on a dark
+background — the field has to be light for the logo to read. The mark itself is
+dead-centre; the progress bar is absolutely positioned at the bottom rather than
+sharing the grid, so it can't nudge the logo off centre. The body is
+scroll-locked while it shows. Reduced-motion users get a 300 ms beat instead of
+the full hold.
+
+**It plays once per device.** On finishing, the page writes a timestamp to
+`localStorage` under `csda.splash.seen`, and every later visit skips straight to
+the landing page. There is no fingerprinting or hardware probing — a browser
+storage key is the whole mechanism, which is why it survives a refresh and a
+revisit but not a private window. Every `localStorage` access is wrapped in
+`try/catch`, because private modes and blocked-cookie settings throw on access;
+in those browsers the splash simply plays every time rather than breaking.
+
+Two query flags override it, which is how you show the ident to someone or test
+a change without clearing storage:
+
+| URL | Effect |
+|---|---|
+| `index.html?splash=1` | plays the splash even on a device that has seen it |
+| `index.html?splash=0` | skips it even on a brand-new device |
+
+## The enrollment popup and its receipt
+
+The popup is a **form, not a second pitch**. The term title, blurb, syllabus and
+headline price all sat on the fees page one click earlier, so repeating them
+only pushed the first field below the fold. The heading is now just
+"Enrollment form" plus a one-line reminder of the dates; the fields start
+immediately.
+
+On success the receipt finishes with the **payment schedule**, as its own
+numbered block after the total — one row per instalment, each with its amount
+and its due date. It replaces the old prose paragraph ("Payments: ₱1,800 on
+confirmation, ₱1,080 by Feb 11…") that was easy to skim past. The first row is
+always `On confirmation of your seat`; the later rows are calendar dates
+derived from the session list, never hardcoded.
+
+The landing page also no longer repeats itself: the four detail cards under the
+tagline duplicated the four term panels above them line for line, so they were
+removed. The `.card` CSS block stays because `.pill` is defined inside it.
 
 ## Handy details
 

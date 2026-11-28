@@ -79,9 +79,12 @@
   }
 
   /* ---------- splash ---------- */
+  /* White field: the logo's wordmark is a dark plum, so it vanishes on a dark
+     splash. The mark itself is dead-centre — the progress bar is pinned below
+     it rather than sharing a grid, so nothing nudges the logo off centre. */
   .splash{
-    position:fixed;inset:0;z-index:900;background:#050308;
-    display:grid;place-items:center;justify-items:center;gap:26px;
+    position:fixed;inset:0;z-index:900;background:#fff;
+    display:grid;place-items:center;
     transition:opacity .55s ease, visibility .55s;
   }
   .splash-logo{
@@ -91,7 +94,9 @@
   }
   @keyframes splashIn{to{opacity:1;transform:scale(1)}}
   .splash-bar{
-    width:min(220px,42vw);height:2px;border-radius:2px;background:rgba(255,255,255,.14);
+    position:absolute;left:50%;bottom:16%;
+    transform:translateX(-50%);
+    width:min(220px,42vw);height:3px;border-radius:3px;background:rgba(34,26,58,.12);
     overflow:hidden;
   }
   .splash-bar span{
@@ -252,7 +257,10 @@
   .tagline .story{color:var(--red)}
   .tagline .sep{opacity:.5;margin:0 6px}
 
-  /* ---------- detail cards ---------- */
+  /* ---------- detail cards ----------
+     The 4-card grid that used to sit under the tagline has been removed: it
+     repeated the term panels above it word for word. The .card rules stay
+     because .pill (used by every popup) is defined in this block. */
   .details{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
   .card{
     background:#fff;border:1px solid var(--line);border-radius:var(--radius);
@@ -468,17 +476,13 @@
   .total-note .save{color:#16a34a;font-weight:800}
   .total-note .warn{color:#b45309;font-weight:700}
 
-  .modal-fee{
-    background:#f4fae9;border:1px solid #dcecc4;border-radius:12px;
-    padding:11px 13px;margin:12px 0 2px;font-size:13.5px;color:#374151;line-height:1.65;
+  /* One compact line naming the term inside the enrollment form. The price
+     block that used to sit here was removed with the rest of the repeated
+     pitch — the family already read the fees on the previous page. */
+  .enroll-lede{
+    margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#6b7280;font-weight:600;
+    letter-spacing:0;text-transform:none;
   }
-  .modal-fee strong{color:#221a3a;font-family:'Archivo',sans-serif;font-weight:900;font-size:16px}
-  .modal-fee-tag{
-    display:inline-block;background:#619d1a;color:#fff;font-size:9.5px;font-weight:800;
-    letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
-    margin-right:6px;
-  }
-  .modal-fee-note{display:block;font-size:11px;color:#8a8699;margin-top:3px}
   .call-disclosure{
     margin:0 0 2px;padding:11px 13px;border-radius:10px;
     background:#fff8ea;border:1px solid #f2dfb8;
@@ -659,6 +663,32 @@
     display:block;font-size:10.5px;font-weight:700;color:#7c8794;
     letter-spacing:.02em;margin-top:1px;
   }
+  /* The instalment schedule sits at the end of the receipt, under the total,
+     as its own numbered list — so "how much and when" is never a footnote. */
+  .receipt .rc-plan{align-items:start;display:block}
+  .receipt .rc-plan dt{margin-bottom:7px}
+  .plan-schedule{
+    list-style:none;margin:0;padding:0;display:grid;gap:5px;
+    counter-reset:none;
+  }
+  .plan-schedule li{
+    display:grid;grid-template-columns:18px 1fr auto;gap:9px;align-items:baseline;
+    font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none;
+    text-align:left;
+  }
+  .plan-schedule .ps-n{
+    width:18px;height:18px;border-radius:50%;background:#eaf4dc;color:#3f7d12;
+    font-size:9.5px;font-weight:900;display:grid;place-items:center;
+    font-family:'Archivo',sans-serif;line-height:1;
+  }
+  .plan-schedule .ps-when small{
+    display:block;font-size:10.5px;font-weight:600;color:#8a8699;margin-top:1px;
+  }
+  .plan-schedule .ps-amt{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:12.5px;
+    color:#3f7d12;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .plan-schedule li.ps-done .ps-amt{color:#6b7280}
   .receipt .rc-price{background:#f4f8ee}
   .receipt .rc-total{background:#eaf4dc}
   .receipt .rc-total dd{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;color:#3f7d12}
@@ -1143,58 +1173,6 @@
   <p class="panel-hint reveal" style="--d:.72s">&#9432; Tap a term to see what&rsquo;s inside &mdash; Term 1 is open now</p>
 
   <p class="tagline reveal" style="--d:.75s">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
-
-  <!-- Detail cards -->
-  <section class="details" aria-label="Term details">
-    <article class="card c1 active-card reveal" style="--d:.85s">
-      <h4>Term 1:<span>Graphic Design</span></h4>
-      <p class="sub">(Communicate)</p>
-      <ul>
-        <li>Logo &amp; Brand Identity</li>
-        <li>Typography &amp; Layout</li>
-        <li>Poster &amp; Media Graphics</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Brand Kit</span>
-      <button class="cta" data-journey>See term details →</button>
-    </article>
-
-    <article class="card c2 locked-card reveal" style="--d:.95s">
-      <h4>Term 2:<span>Digital Illustration</span></h4>
-      <p class="sub">(Create It!)</p>
-      <ul>
-        <li>Character Design</li>
-        <li>Digital Painting</li>
-        <li>Immersive Environments</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Illustration Set</span>
-      <button class="cta" data-term="2">🔒 Coming Soon</button>
-    </article>
-
-    <article class="card c3 locked-card reveal" style="--d:1.05s">
-      <h4>Term 3:<span>Motion Graphics</span></h4>
-      <p class="sub">(Bring It To Life!)</p>
-      <ul>
-        <li>After Effects</li>
-        <li>Keyframe Animation</li>
-        <li>Logo Animation</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Title Sequence</span>
-      <button class="cta" data-term="3">🔒 Coming Soon</button>
-    </article>
-
-    <article class="card c4 locked-card reveal" style="--d:1.15s">
-      <h4>Term 4:<span>Video Editing</span></h4>
-      <p class="sub">(Tell The Story)</p>
-      <ul>
-        <li>Storyboarding</li>
-        <li>Cut, Pace &amp; Sequence</li>
-        <li>Audio Mix &amp; Sound Design</li>
-        <li>Title Effects &amp; Exporting</li>
-      </ul>
-      <span class="pill"><span class="star">★</span> Output: Finished Video</span>
-      <button class="cta" data-term="4">🔒 Coming Soon</button>
-    </article>
-  </section>
 
   <!-- Info bar -->
   <section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
@@ -2382,18 +2360,14 @@
   }
 
   function showEnroll(){
-    const t = TERMS[1];
+    // The enrollment popup is a form, not a second pitch. The term title,
+    // blurb, syllabus and headline price already sat on the fees page the
+    // family just came from, so repeating them only pushes the fields down.
     openModal(
       `<p class="kicker" style="color:#619d1a">● Term 1 &middot; Now Enrolling</p>
-       <h2 id="modal-title" style="color:#221a3a">${t.title}</h2>
-       <p><strong>${t.tag}</strong> — 8 sessions • Fridays 3:30–5:00 PM • Starts <strong>January 8, 2027</strong> • Online / Face to Face • Grades 4–10</p>`,
-      `<ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
-       <span class="pill" style="background:#2f3e4d"><span class="star">★</span> ${t.output}</span>
-       <p class="modal-fee">
-         <span class="modal-fee-tag">Early bird until Dec 28, 2026</span>
-         <strong>&#8369;3,600</strong> online &middot; <strong>&#8369;4,680</strong> onsite
-         <span class="modal-fee-note">per term &middot; 10% off regular &#8369;4,000 / &#8369;5,200 &middot; trial &#8369;400 online / &#8369;500 onsite, credited to fees</span>
-       </p>
+       <h2 id="modal-title" style="color:#221a3a">Enrollment form</h2>`,
+      `<p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
+         Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10</p>
        <form class="form" id="enroll-form" novalidate>
          <div class="row">
            <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
@@ -2477,8 +2451,8 @@
              <dd><ol id="rc-session-list" class="session-list"></ol></dd>
            </div>
            <div class="rc-price"><dt>Discount</dt><dd id="rc-discount"></dd></div>
-           <div><dt>Payment plan</dt><dd id="rc-plan"></dd></div>
            <div class="rc-price rc-total"><dt id="rc-total-label">Total</dt><dd id="rc-total"></dd></div>
+           <div class="rc-plan"><dt>Payment plan</dt><dd id="rc-plan"></dd></div>
          </dl>
          <p class="rc-extra" id="rc-extra" hidden></p>
          <p class="success-note" id="enroll-note"></p>
@@ -2603,9 +2577,6 @@
 
       const planDef = PLAN_SCHEDULE.find(p => p.id === payload.plan) || PLAN_SCHEDULE[0];
       const planDateList = planDates(planDef.pct.length);
-      document.getElementById('rc-plan').textContent =
-        planDef.name + ' \u00b7 ' + planDef.pct.length
-        + (planDef.pct.length === 1 ? ' payment' : ' payments');
 
       const sibRow = document.getElementById('rc-sib-row');
       if (payload.discounts.sibling) {
@@ -2654,6 +2625,26 @@
         totalEl.textContent = peso(payload.total);
       }
 
+      // Payment schedule, right where it is read: under the sessions and the
+      // total. Every instalment gets a row with its amount and its due date;
+      // the first one is the only one that hangs off the registrar's call.
+      const amounts = planDef.pct.map(pct => Math.round(payload.total * (pct / 100)));
+      document.getElementById('rc-plan').innerHTML =
+        '<span class="rc-sub" style="margin:0 0 6px">' + planDef.name + ' \u00b7 '
+        + planDef.pct.length + (planDef.pct.length === 1 ? ' payment' : ' payments')
+        + '</span>'
+        + '<ol class="plan-schedule">'
+        + planDateList.map((dt, i) => {
+            const when = dt.onConfirmation
+              ? 'On confirmation of your seat<small>' + dt.note
+                + ' \u00b7 latest ' + shortDate(dt.latest) + '</small>'
+              : shortDate(dt.when) + '<small>' + dt.label + ' \u00b7 ' + dt.note + '</small>';
+            return '<li><span class="ps-n">' + (i + 1) + '</span>'
+              + '<span class="ps-when">' + when + '</span>'
+              + '<span class="ps-amt">' + peso(amounts[i]) + '</span></li>';
+          }).join('')
+        + '</ol>';
+
       // An extra line for the promises that matter after the money changes hands.
       const extras = [];
       if (calc.kind === 'trial') {
@@ -2669,15 +2660,11 @@
       if (payload.discounts.friend) {
         extras.push('Both attendees come on the same day.');
       }
+      // The schedule above already says when each payment falls due, so this
+      // line only carries what it doesn't: no payment has happened yet.
       if (payload.planInstalments > 1) {
-        const amounts = planDef.pct.map(p => peso(Math.round(payload.total * (p / 100))));
-        const parts = planDateList.map((d, i) =>
-          d.onConfirmation
-            ? amounts[i] + ' on confirmation of your seat'
-            : amounts[i] + ' by ' + shortDate(d.when));
-        extras.push('Payments: ' + parts.join(', ')
-          + '. Nothing is due until a registrar confirms your seat, and a receipt '
-          + 'is issued for every payment.');
+        extras.push('A receipt is issued for every payment, and none of these '
+          + 'instalments is due before a registrar confirms your seat.');
       }
 
       const extraEl = document.getElementById('rc-extra');
@@ -2708,15 +2695,42 @@
 
   // Splash: hold the logo for 3 seconds, then lift it. The page is not
   // interactive underneath until it clears, and the body cannot scroll.
+  // It plays once per device — a returning visitor is not made to watch the
+  // same ident every time they open the ad. `?splash=1` forces it back on
+  // (handy for showing someone, and for testing), `?splash=0` kills it.
   (function splash(){
     const el = document.getElementById('splash');
     if (!el) return;
-    document.body.classList.add('splashing');
-    const finish = () => {
+
+    const KEY = 'csda.splash.seen';
+    const hide = () => {
       el.classList.add('gone');
       document.body.classList.remove('splashing');
       setTimeout(() => { el.style.display = 'none'; }, 600);
     };
+
+    // localStorage throws in private modes and when cookies are blocked, so
+    // every access is guarded — an unstoreable browser just sees the splash
+    // each time rather than a broken page.
+    const read = () => {
+      try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+    };
+    const write = () => {
+      try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+    };
+
+    const force = /[?&]splash=1\b/.test(window.location.search);
+    const skip  = /[?&]splash=0\b/.test(window.location.search);
+
+    if (skip || (!force && read())) {
+      el.style.display = 'none';
+      el.classList.add('gone');
+      document.body.classList.remove('splashing');
+      return;
+    }
+
+    document.body.classList.add('splashing');
+    const finish = () => { write(); hide(); };
     // Respect reduced motion: no 3-second hold, just a brief beat.
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(finish, still ? 300 : 3000);
