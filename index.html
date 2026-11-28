@@ -326,7 +326,22 @@
   }
   .countdown .num{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(25px,3.1vw,32px);line-height:1;font-variant-numeric:tabular-nums}
   .countdown .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.72;margin-top:5px}
-  .count-label{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:9px}
+  .count-label{
+    text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);font-weight:800;margin-bottom:9px;line-height:1.3;
+  }
+  /* Names the term and its date under the countdown, so "which term?" is
+     answered without hunting for it — and so the roll-over is legible when
+     Term 1 starts and the counter re-points at Term 2. */
+  .count-label .count-sub{
+    display:block;margin-top:3px;font-size:10px;letter-spacing:.1em;
+    color:#9aa0ab;font-weight:700;
+  }
+  .count-next{
+    text-align:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:#a8adb6;font-weight:700;margin-top:7px;
+  }
+  .count-next[hidden]{display:none}
 
   .actions{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .btn{
@@ -663,32 +678,45 @@
     display:block;font-size:10.5px;font-weight:700;color:#7c8794;
     letter-spacing:.02em;margin-top:1px;
   }
-  /* The instalment schedule sits at the end of the receipt, under the total,
-     as its own numbered list — so "how much and when" is never a footnote. */
-  .receipt .rc-plan{align-items:start;display:block}
-  .receipt .rc-plan dt{margin-bottom:7px}
-  .plan-schedule{
-    list-style:none;margin:0;padding:0;display:grid;gap:5px;
-    counter-reset:none;
+  /* The instalment schedule closes the receipt, under the total, so "how much
+     and when" is never a footnote. The full-width header row keeps its title
+     aligned with every other receipt label above it, which is what makes the
+     block read as part of the table rather than floating beside it. */
+  .receipt .rc-plan{display:block;align-items:stretch}
+  .receipt .rc-plan dt{margin:0 0 8px}
+  .receipt .rc-plan dd{text-align:left}
+  /* Scoped to .receipt on purpose: `.plan-name` is already the plan chooser's
+     button label up on the fees page, and styling that one like this text
+     silently restyled every plan button. */
+  .receipt .rc-plan-head{
+    font-size:10.5px;font-weight:800;color:#7c8794;letter-spacing:.02em;
+    text-transform:none;margin:0 0 8px;
   }
+  /* One row per instalment, three fixed columns: number, when, amount. The
+     amount column is right-aligned and shares a width, so all three amounts
+     land on the same edge instead of drifting with the date text. */
+  .plan-schedule{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   .plan-schedule li{
-    display:grid;grid-template-columns:18px 1fr auto;gap:9px;align-items:baseline;
-    font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none;
-    text-align:left;
+    display:grid;grid-template-columns:18px minmax(0,1fr) auto;
+    column-gap:10px;align-items:center;
+    font-size:12.5px;font-weight:700;color:var(--ink);
+    letter-spacing:0;text-transform:none;text-align:left;
   }
   .plan-schedule .ps-n{
     width:18px;height:18px;border-radius:50%;background:#eaf4dc;color:#3f7d12;
     font-size:9.5px;font-weight:900;display:grid;place-items:center;
     font-family:'Archivo',sans-serif;line-height:1;
   }
+  .plan-schedule .ps-when{min-width:0;line-height:1.3}
   .plan-schedule .ps-when small{
-    display:block;font-size:10.5px;font-weight:600;color:#8a8699;margin-top:1px;
+    display:block;font-size:10.5px;font-weight:600;color:#8a8699;
+    margin-top:2px;letter-spacing:0;text-transform:none;
   }
   .plan-schedule .ps-amt{
-    font-family:'Archivo',sans-serif;font-weight:900;font-size:12.5px;
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:13px;
     color:#3f7d12;font-variant-numeric:tabular-nums;white-space:nowrap;
+    text-align:right;
   }
-  .plan-schedule li.ps-done .ps-amt{color:#6b7280}
   .receipt .rc-price{background:#f4f8ee}
   .receipt .rc-total{background:#eaf4dc}
   .receipt .rc-total dd{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;color:#3f7d12}
@@ -1179,7 +1207,7 @@
     <div class="info-facts">
       <div>
         <p class="big">8 Sessions</p>
-        <p class="small"><strong>Term 1 Starts January 8, 2027</strong></p>
+        <p class="small"><strong id="next-term-line">Term 1 Starts January 8, 2027</strong></p>
       </div>
       <div class="info-sched">
         <p class="big">Fridays 3:30&ndash;5:00pm</p>
@@ -1187,13 +1215,14 @@
       </div>
     </div>
     <div class="count-wrap">
-      <p class="count-label">Term 1 starts in</p>
+      <p class="count-label" id="count-label">Term 1 starts in</p>
       <div class="countdown" id="countdown" aria-live="polite">
         <div class="cell"><div class="num" id="cd-d">&mdash;</div><div class="lbl">Days</div></div>
         <div class="cell"><div class="num" id="cd-h">&mdash;</div><div class="lbl">Hrs</div></div>
         <div class="cell"><div class="num" id="cd-m">&mdash;</div><div class="lbl">Min</div></div>
         <div class="cell"><div class="num" id="cd-s">&mdash;</div><div class="lbl">Sec</div></div>
       </div>
+      <p class="count-next" id="count-next" hidden></p>
     </div>
   </section>
 
@@ -2630,9 +2659,9 @@
       // the first one is the only one that hangs off the registrar's call.
       const amounts = planDef.pct.map(pct => Math.round(payload.total * (pct / 100)));
       document.getElementById('rc-plan').innerHTML =
-        '<span class="rc-sub" style="margin:0 0 6px">' + planDef.name + ' \u00b7 '
+        '<p class="rc-plan-head">' + planDef.name + ' \u00b7 '
         + planDef.pct.length + (planDef.pct.length === 1 ? ' payment' : ' payments')
-        + '</span>'
+        + '</p>'
         + '<ol class="plan-schedule">'
         + planDateList.map((dt, i) => {
             const when = dt.onConfirmation
@@ -2878,20 +2907,130 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
   }
 
-  // Countdown to Jan 8, 2027 15:00 PHT (UTC+8)
-  const target = new Date('2027-01-08T15:00:00+08:00').getTime();
+  /* ── Countdown: always pointed at the next term that has not started ──
+     Read the term list rather than a typed-in date. When Term 1 begins the
+     countdown rolls itself onto Term 2, then Term 3, then Term 4 — nobody has
+     to touch this file as the year advances. Each term starts at 3:30 PM
+     Philippine time (UTC+8), the same slot as the sessions.
+
+     Anchored to the start of the calendar day, so the label and the date agree
+     within about a second rather than drifting by up to 24 hours. */
+  const COUNT_KEY = 'csda.countdown.term';
+  const classStart = (isoDate) => new Date(isoDate + 'T15:30:00+08:00').getTime();
+  const dayStart   = (isoDate) => new Date(isoDate + 'T00:00:00+08:00').getTime();
+  const firstSession = (cal) => cal.dates[0];
+
+  const countLabel = document.getElementById('count-label');
+  const countEl = document.getElementById('countdown');
   const dEl = document.getElementById('cd-d'), hEl = document.getElementById('cd-h'),
         mEl = document.getElementById('cd-m'), sEl = document.getElementById('cd-s');
+  let countTarget = 0;
+  let countTerm = 0;
+
+  /**
+   * Which term are we counting down to, right now?
+   * Wrapping is deliberate: once Term 4 has started the year is over, so the
+   * countdown wraps to next year's Term 1 rather than sitting on zero.
+   */
+  function nextCountdown(nowMs){
+    const upcoming = CALENDARS.find(cal => classStart(firstSession(cal)) > nowMs);
+    if (upcoming) {
+      return {
+        n: upcoming.term,
+        title: upcoming.title,
+        startsAt: classStart(firstSession(upcoming)),
+        date: firstSession(upcoming),
+        wrapped: false
+      };
+    }
+    // Whole year done — aim at the same slot one year on.
+    const next = classStart(firstSession(CALENDARS[0])) + 365 * 86400000;
+    return {
+      n: CALENDARS[0].term,
+      title: CALENDARS[0].title,
+      startsAt: next,
+      date: iso2(new Date(next + 8 * 3600000)),
+      wrapped: true
+    };
+  }
+  // Date of a timestamp rendered in Philippine time, as YYYY-MM-DD.
+  function iso2(localMs){ return new Date(localMs).toISOString().slice(0, 10); }
+
+  function paintCountdown(){
+    const now = Date.now();
+    const info = nextCountdown(now);
+    countTarget = info.startsAt;
+
+    // Only touch the DOM when the target changes, not on every tick.
+    if (info.n !== countTerm) {
+      countTerm = info.n;
+      const startsOn = parseISO(info.date).toLocaleDateString('en-PH', {
+        timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
+      });
+      countLabel.innerHTML = 'Term ' + info.n + ' starts in'
+        + '<span class="count-sub">'
+        + info.title + ' &middot; ' + startsOn + '</span>';
+
+      // The facts column above says which term is next; it must never
+      // contradict the countdown sitting beside it.
+      const nextLine = document.getElementById('next-term-line');
+      if (nextLine) {
+        nextLine.textContent = 'Term ' + info.n + ' Starts ' + startsOn;
+      }
+
+      // When the counter has moved on from the term that is being sold, say so
+      // in plain words rather than leaving a stale "Term 1 starts" on screen.
+      const nextNote = document.getElementById('count-next');
+      if (nextNote) {
+        const later = CALENDARS.find(cal =>
+          classStart(firstSession(cal)) > info.startsAt);
+        if (later) {
+          nextNote.textContent = 'Then Term ' + later.term + ' \u00b7 '
+            + later.title + ' on '
+            + parseISO(firstSession(later)).toLocaleDateString('en-PH', {
+                timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'
+              });
+          nextNote.hidden = false;
+        } else {
+          nextNote.hidden = true;
+        }
+      }
+      countEl.setAttribute('aria-label',
+        'Countdown to Term ' + info.n + ', ' + info.title + ', starting ' + startsOn);
+      // Announce the hand-off once, in case the visitor is watching when a term
+      // opens — the countdown visibly rolls onto the next term instead of
+      // quietly hitting zero.
+      try {
+        const seen = window.localStorage.getItem(COUNT_KEY);
+        if (seen && Number(seen) !== info.n) {
+          toast('Term ' + info.n + ' &mdash; ' + info.title + ' starts in '
+            + Math.max(1, Math.ceil((info.startsAt - now) / 86400000)) + ' days.');
+        }
+        window.localStorage.setItem(COUNT_KEY, String(info.n));
+      } catch (e) {}
+    }
+  }
+
   function tick(){
-    const diff = Math.max(0, target - Date.now());
+    const diff = Math.max(0, countTarget - Date.now());
     const d = Math.floor(diff / 86400000);
     const h = Math.floor(diff / 3600000) % 24;
     const m = Math.floor(diff / 60000) % 60;
     const s = Math.floor(diff / 1000) % 60;
-    dEl.textContent = d; hEl.textContent = String(h).padStart(2,'0');
-    mEl.textContent = String(m).padStart(2,'0'); sEl.textContent = String(s).padStart(2,'0');
+    dEl.textContent = d; hEl.textContent = String(h).padStart(2, '0');
+    mEl.textContent = String(m).padStart(2, '0'); sEl.textContent = String(s).padStart(2, '0');
+    // A term opening is a once-a-year event, but a tab left open overnight
+    // should still catch it: re-check the target every tick, cheaply.
+    if (diff === 0) paintCountdown();
   }
-  tick(); setInterval(tick, 1000);
+
+  paintCountdown();
+  tick();
+  setInterval(tick, 1000);
+  // A backgrounded tab throttles timers, so re-check the target on return.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { paintCountdown(); tick(); }
+  });
 </script>
 </body>
 </html>

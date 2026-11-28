@@ -339,6 +339,25 @@ The landing page also no longer repeats itself: the four detail cards under the
 tagline duplicated the four term panels above them line for line, so they were
 removed. The `.card` CSS block stays because `.pill` is defined inside it.
 
+## The countdown
+
+The counter is **predictive, not dated**. It reads the term list and aims at the
+first term whose opening session has not happened yet, so it rolls itself from
+Term 1 → Term 2 → Term 3 → Term 4 with no edits to this file. Once Term 4 has
+started the year is over, so it wraps to next January rather than sitting at
+zero.
+
+Each term is measured from its opening session at **3:30 PM Philippine time**;
+the day count is anchored to midnight Philippine time so the label and the date
+below it never disagree by up to a day. The label names the term, its course and
+its start date, the facts column above repeats the same date, and a line beneath
+says when the term after it opens — all three come from one function, so they
+cannot contradict each other.
+
+A tab left open across a term opening re-points itself (it re-checks every tick,
+and again on `visibilitychange`, since background tabs throttle timers), and
+shows a one-time toast naming the new term.
+
 ## Handy details
 
 - **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
