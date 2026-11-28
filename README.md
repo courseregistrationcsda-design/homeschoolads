@@ -36,7 +36,8 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
   2. **Fees & dates** — early-bird pricing emphasised: ₱3,600 online / ₱4,680 onsite
      (regular ₱4,000 / ₱5,200), 10% off until Dec 28 2026, full-year totals,
      ₱1,000 trial pass, completion bonus.
-  3. **Enroll** — a single "Enroll in Term 1" button that opens the enrollment popup.
+  3. **Enroll** — a single "Enroll in Term 1" button that opens the enrollment popup,
+     which now includes **applicable discount checkboxes** and a live total.
   A progress rail tracks the steps, each page has Back/Continue, and the Term 1
   poster stays pinned beside the copy on wide screens.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
@@ -140,6 +141,30 @@ SMTP_PASS=<16-character Google App Password>
 > school alert goes through Resend, the parent confirmation through Gmail. With
 > only `RESEND_API_KEY` set, parents receive nothing automatically — enrollments
 > still complete, but the parent gets a manual "send by email" link instead.
+
+## Discounts & pricing
+
+The enrollment popup shows only the discounts that are actually available, and
+decides that **from the clock** (no manual edits needed):
+
+| Discount | Behaviour |
+|---|---|
+| **Early Bird** (10% off) | Shown while before 28 Dec 2026, 11:59 PM Manila. Shows a countdown chip, turning red inside the final 7 days. **After the deadline it disappears entirely** — not just disabled. |
+| **Trial Day** (₱1,000) | Always available. Choosing it replaces the term, so it clears and disables Early Bird. |
+
+A running **Total** recalculates as the mode or discounts change, and the chosen
+discount plus the quoted total are included in the school notification email.
+
+Thresholds live in one place — `PRICING` near the top of the `<script>` in
+`index.html`:
+
+```js
+const PRICING = {
+  base:      { Online: 4000, 'Face to Face': 5200 },
+  earlyBird: { pct: 10, deadline: '2026-12-28T23:59:59+08:00' },
+  trial:     { price: 1000 }
+};
+```
 
 ## Handy details
 

@@ -117,6 +117,17 @@ module.exports = async function handler(req, res) {
   const studentEmail = clean(body.studentEmail, 254);
   const notes = clean(body.notes, 500);
 
+  // Optional pricing detail from the ad. Treated as untrusted hints only —
+  // the emails show them, nothing is charged anywhere.
+  const rawDiscounts = body.discounts && typeof body.discounts === 'object' ? body.discounts : {};
+  const discounts = {
+    earlyBird: rawDiscounts.earlyBird === true,
+    trial: rawDiscounts.trial === true
+  };
+  const quotedTotal = Number.isFinite(Number(body.total)) && Number(body.total) > 0
+    ? Math.round(Number(body.total))
+    : null;
+
   const errors = {};
 
   if (studentName.length < 2) {
@@ -159,6 +170,8 @@ module.exports = async function handler(req, res) {
     parentEmail,
     studentEmail,
     notes,
+    discounts,
+    quotedTotal,
     submittedAt: nowManila()
   };
 
