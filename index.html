@@ -410,6 +410,20 @@
     margin-right:6px;
   }
   .modal-fee-note{display:block;font-size:11px;color:#8a8699;margin-top:3px}
+  .sibling-fields{
+    margin-top:14px;padding:14px;border-radius:12px;
+    background:#f6faf0;border:1px solid #d9e9c4;
+  }
+  .sibling-fields[hidden]{display:none}
+  .sibling-title{
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:12px;
+    letter-spacing:.1em;text-transform:uppercase;color:#3f7d12;margin:0 0 10px;
+  }
+  .sibling-fields .row{margin-bottom:0}
+  .sibling-note{
+    font-size:11.5px;line-height:1.5;color:#5d6b4a;margin:9px 0 0;
+    letter-spacing:0;text-transform:none;font-weight:600;
+  }
   .form-error{
     background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
     font-size:13px;line-height:1.5;padding:11px 13px;border-radius:10px;font-weight:600;
@@ -1556,6 +1570,27 @@
      deadline passes; the trial pass is a mutually-exclusive alternative. */
   let discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
 
+  /**
+   * The sibling promo is only valid if a second student is actually being
+   * enrolled, so ticking it reveals the 2nd child's name and grade. Unticking
+   * (or choosing a single-session option) hides and clears them.
+   */
+  function toggleSiblingFields() {
+    const wrap = document.getElementById('sibling-fields');
+    if (!wrap) return;
+    const show = discountState.sibling === true;
+    wrap.hidden = !show;
+    if (!show) {
+      const n = document.getElementById('f-sibling-name');
+      const g = document.getElementById('f-sibling-grade');
+      if (n) n.value = '';
+      if (g) g.value = '';
+    } else {
+      const n = document.getElementById('f-sibling-name');
+      if (n && !n.value) n.focus({ preventScroll: true });
+    }
+  }
+
   function updateTotal() {
     const valueEl = document.getElementById('total-value');
     const noteEl = document.getElementById('total-note');
@@ -1688,16 +1723,25 @@
     });
     if (sibInput) sibInput.addEventListener('change', () => {
       discountState.sibling = sibInput.checked;
+      toggleSiblingFields();
       updateTotal();
     });
     if (trialInput) trialInput.addEventListener('change', () => {
       discountState.trial = trialInput.checked;
-      if (discountState.trial) discountState.friend = false;
+      if (discountState.trial) {
+        discountState.friend = false;
+        discountState.sibling = false;
+        toggleSiblingFields();
+      }
       renderDiscounts();
     });
     if (friendInput) friendInput.addEventListener('change', () => {
       discountState.friend = friendInput.checked;
-      if (discountState.friend) discountState.trial = false;
+      if (discountState.friend) {
+        discountState.trial = false;
+        discountState.sibling = false;
+        toggleSiblingFields();
+      }
       renderDiscounts();
     });
 
@@ -1746,6 +1790,22 @@
          <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
          <div><label for="f-notes">Anything we should know? <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#9ca3af">(optional)</span></label>
            <input id="f-notes" maxlength="300" placeholder="e.g. beginner, needs a laptop" /></div>
+         <div class="sibling-fields" id="sibling-fields" hidden>
+           <p class="sibling-title">Sibling Bundle &mdash; enrolling a 2nd child</p>
+           <div class="row">
+             <div><label for="f-sibling-name">2nd child&rsquo;s full name</label>
+               <input id="f-sibling-name" autocomplete="off" placeholder="e.g. Maria Dela Cruz" />
+             </div>
+             <div><label for="f-sibling-grade">2nd child&rsquo;s grade</label>
+               <select id="f-sibling-grade">
+                 <option value="">Select grade</option>
+                 ${[4,5,6,7,8,9,10].map(g => `<option>Grade ${g}</option>`).join('')}
+               </select>
+             </div>
+           </div>
+           <p class="sibling-note">The 10% applies to this child&rsquo;s single-term fee.
+             You are enrolling two students &mdash; we bill them separately.</p>
+         </div>
          <div class="discounts" id="discounts">
            <p class="discounts-title">Applicable discounts</p>
            <div id="discount-options"><!-- filled by renderDiscounts() --></div>
@@ -1771,6 +1831,7 @@
          <dl class="receipt" id="enroll-receipt">
            <div><dt>Student</dt><dd id="rc-student"></dd></div>
            <div><dt>Grade</dt><dd id="rc-grade"></dd></div>
+           <div id="rc-sib-row" hidden><dt>2nd child</dt><dd id="rc-sibling"></dd></div>
            <div><dt>Mode</dt><dd id="rc-mode"></dd></div>
            <div><dt>Term</dt><dd>Term 1 &middot; Graphic Design</dd></div>
            <div><dt>Schedule</dt><dd>Fridays 3:30&ndash;5:00pm</dd></div>
@@ -1815,6 +1876,12 @@
           sibling: discountState.sibling,
           friend: discountState.friend
         },
+        siblingName: discountState.sibling
+          ? document.getElementById('f-sibling-name').value.trim()
+          : '',
+        siblingGrade: discountState.sibling
+          ? document.getElementById('f-sibling-grade').value
+          : '',
         total: computeTotal(
           document.getElementById('f-mode').value || 'Online',
           discountState
@@ -1828,6 +1895,11 @@
       if (!payload.mode) problems.push('a learning mode');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.parentEmail)) problems.push('a valid parent email');
       if (payload.studentEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.studentEmail)) problems.push('a valid student email');
+      // A sibling discount is only valid if the second child is named.
+      if (discountState.sibling) {
+        if (payload.siblingName.length < 2) problems.push('the 2nd child\u2019s full name');
+        if (!payload.siblingGrade) problems.push('the 2nd child\u2019s grade');
+      }
       if (problems.length) {
         errorBox.textContent = 'Please add ' + problems.join(', ') + '.';
         errorBox.hidden = false;
@@ -1863,12 +1935,24 @@
       const firstName = payload.studentName.split(' ')[0];
 
       document.getElementById('enroll-summary').textContent =
-        'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
+        payload.discounts.sibling
+          ? 'Thanks, ' + firstName + ' — Term 1 seats are reserved for '
+            + firstName + ' and ' + payload.siblingName.split(' ')[0] + '.'
+          : 'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
 
       // Record the exact choices, so the family can check them at a glance.
       document.getElementById('rc-student').textContent = payload.studentName;
       document.getElementById('rc-grade').textContent = payload.grade;
       document.getElementById('rc-mode').textContent = payload.mode;
+
+      const sibRow = document.getElementById('rc-sib-row');
+      if (payload.discounts.sibling) {
+        sibRow.hidden = false;
+        document.getElementById('rc-sibling').textContent =
+          payload.siblingName + (payload.siblingGrade ? ' \u00b7 ' + payload.siblingGrade : '');
+      } else {
+        sibRow.hidden = true;
+      }
 
       // Full session schedule, so the family knows every date up front.
       const listEl = document.getElementById('rc-session-list');
@@ -1908,7 +1992,9 @@
           + peso(calc.creditAgainst) + ' term fee if you continue.');
       }
       if (payload.discounts.sibling) {
-        extras.push('Sibling rate applies to the 2nd child only.');
+        extras.push('Two students enrolled. The 10% sibling rate applies to '
+          + payload.siblingName + '\u2019s single-term fee; '
+          + payload.studentName.split(' ')[0] + ' pays the regular rate.');
       }
       if (payload.discounts.friend) {
         extras.push('Both attendees come on the same day.');

@@ -184,7 +184,7 @@ annual.**
 | Promo | Effect | Combines? |
 |---|---|---|
 | Early bird | 10% off the term fee, until 28 Dec 2026 | Yes — stacks with sibling |
-| Sibling bundle | 10% off the **2nd child's** single-term fee | Yes — stacks with early bird |
+| Sibling bundle | 10% off the **2nd child's** single-term fee. Ticking it **reveals a required name + grade field for the 2nd child** — submitting without them is blocked, so the promo cannot be claimed for a single student | Yes — stacks with early bird |
 | Trial day | ₱400 online / ₱500 onsite for **one session**; the fee is **credited against the term fee** if the family continues | No — it replaces the term |
 | Bring-a-Friend | ₱500 homeschooler + ₱650 non-homeschooler friend, one shared session, same day | No — it replaces the term |
 
@@ -192,6 +192,10 @@ Trial and Bring-a-Friend are **single sessions**, not term purchases, so they
 replace the term fee rather than discounting it. Selecting either disables the
 term-based promos. Early bird and Sibling are both percentage cuts on the term
 fee and stack (10% + 10% = ₱3,200 online).
+
+A sibling enrollment is two students, so the second child is a real record, not a
+flag: their name and grade travel to the API (`siblingName`, `siblingGrade`) and
+appear as their own row in the school email and in the parent's confirmation.
 
 All of this is one function, `computeTotal(mode, opts)` — change a rate in
 `PRICING` and the popup, the live total, the confirmation receipt and both

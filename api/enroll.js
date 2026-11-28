@@ -126,6 +126,10 @@ module.exports = async function handler(req, res) {
     sibling: rawDiscounts.sibling === true,
     friend: rawDiscounts.friend === true
   };
+  // A sibling enrollment is a second student, so it is validated and recorded
+  // as one rather than being a flag attached to the first.
+  const siblingName = rawDiscounts.sibling ? clean(body.siblingName, 120) : '';
+  const siblingGrade = rawDiscounts.sibling ? clean(body.siblingGrade, 20) : '';
   const quotedTotal = Number.isFinite(Number(body.total)) && Number(body.total) > 0
     ? Math.round(Number(body.total))
     : null;
@@ -173,6 +177,8 @@ module.exports = async function handler(req, res) {
     studentEmail,
     notes,
     discounts,
+    siblingName,
+    siblingGrade,
     quotedTotal,
     submittedAt: nowManila()
   };
