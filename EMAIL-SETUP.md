@@ -1,5 +1,11 @@
 # Email enrollment — setup guide
 
+> **Just want the clicks?** See **[START-HERE-EMAIL.md](START-HERE-EMAIL.md)** —
+> same steps, written out button by button, with the common gotchas.
+>
+> **App passwords page 404s or says "not available"?** 2-Step Verification is off.
+> That is always the cause. Turn it on first (`myaccount.google.com/security`).
+
 When a parent clicks **Reserve My Slot**, the site now emails **two** people:
 
 | Who | Address | What they get |
@@ -66,6 +72,23 @@ The server prints what *would* have been sent:
 [email:dry-run] school-notification → courseregistration.csda@gmail.com | New Enrollment — ...
 [email:dry-run] student-confirmation → parent@example.com | You're enrolled! ...
 ```
+
+---
+
+## Verify before deploying
+
+```bash
+npm run check-email            # checks credentials + connects, sends nothing
+npm run check-email -- --send  # sends one real test email to SCHOOL_EMAIL
+```
+
+It catches the three mistakes that account for almost every failure:
+
+| Output | Meaning |
+|---|---|
+| `SMTP_PASS contains spaces` | You pasted `abcd efgh ijkl mnop` — it must be `abcdefghijklmnop` |
+| `SMTP_PASS is 20 characters` | You used the real Gmail password, not an App Password |
+| `SMTP_HOST is Gmail but SMTP_USER is not @gmail.com` | Wrong Google account |
 
 ---
 

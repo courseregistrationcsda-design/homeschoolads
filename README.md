@@ -18,6 +18,8 @@ Recreated from the original poster (`assets/poster.jpg`) as a standalone, animat
 | `vercel.json` | Static + function config (clean URLs, caching, headers). |
 | `EMAIL-SETUP.md` | App-password setup and testing checklist. |
 | `GITHUB-GUIDE.md` | Plain-language guide to branches, commits and deploying. |
+| `START-HERE-EMAIL.md` | Click-by-click setup for enrollment emails (start here). |
+| `scripts/check-email.js` | `npm run check-email` — verifies credentials before you deploy. |
 
 ## Behavior
 
