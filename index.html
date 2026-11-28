@@ -73,6 +73,8 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     .reveal{opacity:1;transform:none}
+    /* keep a good still frame rather than the tour's first corner */
+    .strip-art{background-position:center center!important}
   }
 
   /* ---------- header ---------- */
@@ -147,36 +149,54 @@
   .badge.soon{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25)}
   .badge.soon .dot{background:#f59e0b;animation:none}
 
-  /* banner strips cropped straight from the poster artwork */
-  .strip{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s cubic-bezier(.22,1,.36,1);will-change:transform}
-  .strip::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,.05) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.42) 100%)}
-  .term-panel:hover .strip,.term-panel:focus-visible .strip{transform:scale(1.06)}
-  .term-panel .shine-sweep{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-  .term-panel .shine-sweep::before{
-    content:"";position:absolute;top:-60%;left:-160%;width:70%;height:220%;
-    background:linear-gradient(105deg, transparent, rgba(255,255,255,.32), transparent);
-    transform:rotate(12deg);
+  /* ---------- looping card artwork ----------
+     The card is a fixed-size frame. The artwork inside is scaled slightly
+     larger than the frame and slowly tours its own four corners, so every
+     part of the picture passes through the window during one loop, then
+     returns exactly where it started. The frame never moves, resizes or
+     clips differently — only the picture inside it drifts. */
+  .strip{
+    position:absolute;inset:0;overflow:hidden;background:#16121f;
+    /* no transform transitions here: the frame must stay put */
   }
-  .term-panel:hover .shine-sweep::before,.term-panel:focus-visible .shine-sweep::before{animation:sweep .9s cubic-bezier(.3,.8,.4,1) forwards}
-  @keyframes sweep{to{left:150%}}
+  .strip-art{
+    position:absolute;inset:0;
+    background-repeat:no-repeat;
+    background-position:center center;
+    background-size:auto 126%;
+    animation:cardPan var(--pan,30s) cubic-bezier(.45,0,.55,1) infinite;
+    will-change:background-position;
+    transform:translateZ(0);
+  }
+  @keyframes cardPan{
+    0%  {background-position:0% 0%}
+    28% {background-position:100% 0%}
+    50% {background-position:100% 100%}
+    78% {background-position:0% 100%}
+    100%{background-position:0% 0%}
+  }
+  .strip::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom, rgba(0,0,0,.06) 0%, rgba(0,0,0,0) 42%, rgba(0,0,0,.46) 100%)}
+  /* the frame does not grow on hover — only the card itself lifts */
+  .term-panel:hover .strip,
+  .term-panel:focus-visible .strip{transform:none}
 
   .t1{background:#2f3e4d}
   .t1 .tab{background:#1f2d3a}
-  .t1 .strip{background-image:url(assets/touch-art-1.jpg);background-position:center}
+  .t1 .strip-art{background-image:url(assets/term-art-1.jpg);background-size:auto 128%;--pan:46s}
   .t1.active{box-shadow:0 0 0 3px #22c55e, 0 18px 40px rgba(34,26,58,.18)}
   .t1.active:hover,.t1.active:focus-visible{box-shadow:0 0 0 3px #22c55e, 0 26px 54px rgba(34,26,58,.22)}
 
   .t2{background:#a61c1c}
   .t2 .tab{background:#8f1414}
-  .t2 .strip{background-image:url(assets/touch-art-2.jpg)}
+  .t2 .strip-art{background-image:url(assets/term-art-2.jpg);background-size:auto 130%;--pan:52s}
 
   .t3{background:#c25e0a}
   .t3 .tab{background:#9a4a06}
-  .t3 .strip{background-image:url(assets/touch-art-3.jpg)}
+  .t3 .strip-art{background-image:url(assets/term-art-3.jpg);background-size:auto 126%;--pan:43s}
 
   .t4{background:#064e3b}
   .t4 .tab{background:#043d2e}
-  .t4 .strip{background-image:url(assets/touch-art-4.jpg)}
+  .t4 .strip-art{background-image:url(assets/term-art-4.jpg);background-size:auto 132%;--pan:49s}
 
   .term-panel.locked .visual{filter:saturate(.82)}
   .term-panel.locked .visual::before{
@@ -716,7 +736,7 @@
       <div class="tab">Term 1</div>
       <div class="badge live"><span class="dot"></span> Now Enrolling</div>
       <div class="visual" aria-hidden="true">
-        <div class="strip"></div>
+        <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
       </div>
       <div class="meta">
@@ -731,7 +751,7 @@
       <div class="tab">Term 2</div>
       <div class="badge soon"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
-        <div class="strip"></div>
+        <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
       </div>
       <div class="lock" aria-hidden="true">&#128274;</div>
@@ -747,7 +767,7 @@
       <div class="tab">Term 3</div>
       <div class="badge soon"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
-        <div class="strip"></div>
+        <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
       </div>
       <div class="lock" aria-hidden="true">&#128274;</div>
@@ -763,7 +783,7 @@
       <div class="tab">Term 4</div>
       <div class="badge soon"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
-        <div class="strip"></div>
+        <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
       </div>
       <div class="lock" aria-hidden="true">&#128274;</div>
