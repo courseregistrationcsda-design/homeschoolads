@@ -1,0 +1,356 @@
+{
+ "pricing": {
+  "base": {
+   "Online": 4000,
+   "Face to Face": 5200
+  },
+  "earlyBird": {
+   "label": "Early Bird",
+   "pct": 10,
+   "deadline": "2026-12-28T23:59:59+08:00",
+   "note": "10% off the regular rate"
+  },
+  "trial": {
+   "label": "Trial Day",
+   "price": {
+    "Online": 400,
+    "Face to Face": 500
+   },
+   "note": "One session, deducted from term fees if you continue"
+  },
+  "sibling": {
+   "label": "Sibling Bundle",
+   "pct": 10,
+   "note": "10% off the 2nd child’s single-term fee"
+  },
+  "friend": {
+   "label": "Bring-a-Friend",
+   "price": {
+    "homeschooler": 500,
+    "friend": 650
+   },
+   "note": "₱500 homeschooler + ₱650 friend, same day"
+  }
+ },
+ "calendars": [
+  {
+   "n": 1,
+   "title": "Graphic Design",
+   "dates": [
+    "2027-01-08",
+    "2027-01-15",
+    "2027-01-22",
+    "2027-01-29",
+    "2027-02-05",
+    "2027-02-12",
+    "2027-02-19",
+    "2027-02-26"
+   ],
+   "shifted": [],
+   "breakWeeks": 1
+  },
+  {
+   "n": 2,
+   "title": "Digital Illustration",
+   "dates": [
+    "2027-03-12",
+    "2027-03-19",
+    "2027-03-26",
+    "2027-04-16",
+    "2027-04-23",
+    "2027-04-30",
+    "2027-05-07",
+    "2027-05-14"
+   ],
+   "shifted": [
+    {
+     "date": "2027-04-02",
+     "holiday": "Good Friday"
+    },
+    {
+     "date": "2027-04-09",
+     "holiday": "Araw ng Kagitingan"
+    }
+   ],
+   "breakWeeks": 1
+  },
+  {
+   "n": 3,
+   "title": "Motion Graphics",
+   "dates": [
+    "2027-05-28",
+    "2027-06-04",
+    "2027-06-11",
+    "2027-06-18",
+    "2027-06-25",
+    "2027-07-02",
+    "2027-07-09",
+    "2027-07-16"
+   ],
+   "shifted": [],
+   "breakWeeks": 1
+  },
+  {
+   "n": 4,
+   "title": "Video Editing",
+   "dates": [
+    "2027-07-30",
+    "2027-08-06",
+    "2027-08-13",
+    "2027-08-20",
+    "2027-08-27",
+    "2027-09-03",
+    "2027-09-10",
+    "2027-09-17"
+   ],
+   "shifted": [],
+   "breakWeeks": 1
+  }
+ ],
+ "terms": {
+  "1": {
+   "kicker": "Term 1 • Now Enrolling",
+   "title": "Graphic Design",
+   "color": "#2f3e4d",
+   "tag": "(Communicate)",
+   "desc": "Learn to communicate with design. Build a complete brand kit you can use for your own projects — from logo to poster.",
+   "points": [
+    "Logo & Brand Identity",
+    "Typography & Layout",
+    "Poster & Media Graphics"
+   ],
+   "output": "Output: Brand Kit",
+   "active": true
+  },
+  "2": {
+   "kicker": "Term 2 • Coming Soon",
+   "title": "Digital Illustration",
+   "color": "#a61c1c",
+   "tag": "(Create It!)",
+   "desc": "Bring characters and worlds to life with digital painting. This term opens after Term 1 — join the waitlist to be first in line.",
+   "points": [
+    "Character Design",
+    "Digital Painting",
+    "Immersive Environments"
+   ],
+   "output": "Output: Illustration Set",
+   "active": false
+  },
+  "3": {
+   "kicker": "Term 3 • Coming Soon",
+   "title": "Motion Graphics",
+   "color": "#b85c0e",
+   "tag": "(Bring It To Life!)",
+   "desc": "Make your designs move. Learn keyframe animation and logo animation in After Effects.",
+   "points": [
+    "After Effects",
+    "Keyframe Animation",
+    "Logo Animation"
+   ],
+   "output": "Output: Title Sequence",
+   "active": false
+  },
+  "4": {
+   "kicker": "Term 4 • Coming Soon",
+   "title": "Video Editing",
+   "color": "#0a6b4f",
+   "tag": "(Tell The Story)",
+   "desc": "Cut, pace, and sound-design your own finished video — the capstone of the full-year journey.",
+   "points": [
+    "Storyboarding",
+    "Cut, Pace & Sequence",
+    "Audio Mix & Sound Design",
+    "Title Effects & Exporting"
+   ],
+   "output": "Output: Finished Video",
+   "active": false
+  }
+ },
+ "outlines": {
+  "1": {
+   "title": "Graphic Design",
+   "tag": "(Communicate)",
+   "output": "Personal or Fictional Brand Kit",
+   "sessions": [
+    [
+     "Design Thinking & Visual Communication",
+     "How shapes, colours and images send messages; brainstorming a personal brand or fictional business concept."
+    ],
+    [
+     "Logo Design Basics",
+     "Types of logos (wordmarks, icons, mascots); sketching rough thumbnails and learning simplicity in logo design."
+    ],
+    [
+     "Colour Theory & Brand Moodboards",
+     "Using colour psychology to evoke emotion; building a cohesive 3–5 colour palette and visual moodboard."
+    ],
+    [
+     "Typography & Font Pairing",
+     "Serif, sans-serif and display fonts; matching font personalities to the brand and practising visual hierarchy."
+    ],
+    [
+     "Digital Vector & Logo Execution",
+     "Translating hand-drawn logo sketches into clean digital graphics with vector shapes and pen/path tools."
+    ],
+    [
+     "Layout & Composition Principles",
+     "Alignment, contrast, proximity and white space — the four rules that keep a design organised and readable."
+    ],
+    [
+     "Poster & Social Media Graphics",
+     "Designing a promotional poster or social post using the brand’s logo, colours and fonts."
+    ],
+    [
+     "Brand Kit Assembly & Showcase",
+     "Compiling the primary logo, colour codes, font guide and poster into a final Brand Kit presentation."
+    ]
+   ]
+  },
+  "2": {
+   "title": "Digital Illustration",
+   "tag": "(Create It!)",
+   "output": "Cohesive Illustration Set (Character + Environment)",
+   "sessions": [
+    [
+     "Digital Workspace & Brush Control",
+     "Navigating layers, digital brushes and stylus pressure; warm-up exercises for clean line art."
+    ],
+    [
+     "Character Design: Shapes & Silhouettes",
+     "Using basic shapes (circles, squares, triangles) to communicate personality; testing strong silhouettes."
+    ],
+    [
+     "Expressions, Poses & Costumes",
+     "Drawing dynamic action poses, expressive faces and storytelling outfits for an original character."
+    ],
+    [
+     "Digital Painting: Light & Shadow",
+     "Understanding light sources, cel-shading versus soft shading, and using multiply/overlay layers for depth."
+    ],
+    [
+     "Colouring & Texture Techniques",
+     "Applying vibrant palettes and experimenting with textured brushes for hair, fabric and metal."
+    ],
+    [
+     "Immersive Environments: Perspective Basics",
+     "Foreground, midground and background layers; simple one-point and two-point perspective."
+    ],
+    [
+     "World-Building & Atmospheric Colour",
+     "Painting an environment that fits the character’s story, using atmospheric perspective and lighting."
+    ],
+    [
+     "Illustration Set Polish & Gallery Walk",
+     "Combining the character sheet and environment art into a cohesive Illustration Set for class critique."
+    ]
+   ]
+  },
+  "3": {
+   "title": "Motion Graphics",
+   "tag": "(Bring It To Life!)",
+   "output": "Animated Title Sequence",
+   "sessions": [
+    [
+     "Intro to Motion & the After Effects Workspace",
+     "Frames per second, compositions, timelines, and importing layered design files."
+    ],
+    [
+     "Keyframe Animation Fundamentals",
+     "Animating the five core transform properties: Position, Scale, Rotation, Opacity and Anchor Point."
+    ],
+    [
+     "Timing, Spacing & Easing",
+     "Moving beyond robotic linear motion; Easy Ease and graph curves that make movement feel natural and snappy."
+    ],
+    [
+     "Principles of Animation in Motion",
+     "Squash-and-stretch, anticipation and follow-through, applied to simple geometric shapes."
+    ],
+    [
+     "Kinetic Typography",
+     "Animating text on screen with track mattes, masks and text animators to match rhythm and energy."
+    ],
+    [
+     "Logo Animation",
+     "Bringing the brand logo from Term 1 — or a new design — to life with reveals, trims and transitions."
+    ],
+    [
+     "Title Sequence Assembly & Effects",
+     "Combining animated text, graphics and simple effects (glows, blurs, transitions) into a 10–15 second intro."
+    ],
+    [
+     "Rendering & Premiere Screening",
+     "Exporting high-quality MP4 files and screening the class’s Title Sequences."
+    ]
+   ]
+  },
+  "4": {
+   "title": "Video Editing",
+   "tag": "(Tell The Story)",
+   "output": "Finished Video (Short Film, Vlog or Animated Story)",
+   "sessions": [
+    [
+     "Visual Storytelling & Storyboarding",
+     "Planning a video from beginning to end; shot types (wide, medium, close-up) and camera angles."
+    ],
+    [
+     "Editing Interface & Media Organisation",
+     "Project bins, importing clips, images and assets, and non-destructive timeline editing."
+    ],
+    [
+     "Cut, Pace & Sequence",
+     "Assembling a rough cut; how pacing changes emotion; J-cuts, L-cuts and B-roll."
+    ],
+    [
+     "Transitions & Visual Continuity",
+     "When to use a clean cut versus a dissolve or wipe, and keeping a smooth flow between scenes."
+    ],
+    [
+     "Audio Mix & Sound Design",
+     "Balancing voiceover, music and sound effects so the audio carries the story clearly."
+    ],
+    [
+     "Title Effects & Lower Thirds",
+     "Integrating the Term 3 Title Sequence, plus readable subtitles, lower thirds and end credits."
+    ],
+    [
+     "Basic Colour Correction & Polish",
+     "Adjusting brightness, contrast and warmth so every clip looks unified and professional."
+    ],
+    [
+     "Final Export & Year-End Showcase",
+     "Exporting the Finished Video for web and screen playback, and celebrating the full four-term journey."
+    ]
+   ]
+  }
+ },
+ "plans": [
+  {
+   "id": "full",
+   "name": "Full payment",
+   "meta": "One payment",
+   "pct": [
+    100
+   ]
+  },
+  {
+   "id": "two",
+   "name": "Option 2",
+   "meta": "Two installments",
+   "pct": [
+    50,
+    50
+   ]
+  },
+  {
+   "id": "three",
+   "name": "Option 3",
+   "meta": "Three stages",
+   "pct": [
+    50,
+    30,
+    20
+   ]
+  }
+ ]
+}

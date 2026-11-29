@@ -446,6 +446,15 @@ shows a one-time toast naming the new term.
   *Fridays 3:00–4:30 PM*, but the Program Details page says *3:30–5:00 PM*.
   The site uses **3:30–5:00 PM** (the details page) everywhere. If 3:00–4:30 is
   correct, change it in `index.html` (search `3:30`).
+- **Brochure**: the page's secondary button opens
+  `assets/CSDA-Creative-Digital-Arts-Brochure.html` — a ten-page A4 brochure
+  (cover, the year at a glance, all four course outlines with every session date,
+  fees, the three payment plans, the four offers, how to enrol, back cover with
+  contact details). It is fully self-contained, so it opens and prints with no
+  internet and no assets folder. Rebuild it from the site's own numbers with
+  `node tools/brochure/build.js` — see `tools/brochure/README.md`. Print with
+  A4, margins **none**, and **background graphics on**, or the cover rule and
+  the dark bands will not print.
 - **Form endpoint**: set `CONFIG.endpoints.enroll` / `.notify` in `index.html`
   (e.g. a Formspree URL). Left as `null`, submitting shows the success state without sending.
 
