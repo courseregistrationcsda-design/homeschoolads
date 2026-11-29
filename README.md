@@ -232,6 +232,25 @@ Editing a session description in `OUTLINES` updates both surfaces at once. The
 test suite fails if a session topic is ever duplicated across the year, or if
 the two surfaces drift apart.
 
+### Watch out: `.modal-body li` reaches everything
+
+The modal's generic bullet rule (`.modal-body li` + `.modal-body li::before`
+with a ★) applies to **every** list inside a popup, including lists that supply
+their own markers. When such a list is a CSS grid, the inherited ★ becomes a
+real grid item and silently steals a column.
+
+That is exactly what happened to the syllabus: the star took column 1, the
+number badge took column 2, and the text was pushed into row 2 of a 22px
+column — so every word stacked on its own line. The term-date list hit the same
+thing earlier and carries the same one-line fix (`content:none`).
+
+Two rules of thumb:
+
+1. A list rendered inside the modal gets **its own scoped `::before` reset**
+   (`content:none`). Never rely on `display:none` alone.
+2. The reset must **beat `.modal-body li::before` on specificity** — use a
+   scoped selector like `.outline .outline-list li::before`, not `!important`.
+
 ## Term calendar
 
 Terms are **chained, not hard-coded**. Each is 8 Fridays; the next term starts one

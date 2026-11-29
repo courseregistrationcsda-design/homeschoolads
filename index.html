@@ -369,9 +369,12 @@
     opacity:0;pointer-events:none;transition:opacity .25s;
   }
   .overlay.open{opacity:1;pointer-events:auto}
+  /* 520px was sized for a short bullet list. These popups now carry a
+     session-by-session syllabus, so the card gets room to breathe — the body
+     copy keeps its own 62ch measure so it never runs edge to edge. */
   .modal{
     position:relative;margin:auto;
-    width:min(520px,100%);background:#fff;border-radius:22px;overflow:hidden;
+    width:min(600px,100%);background:#fff;border-radius:22px;overflow:hidden;
     overscroll-behavior:contain;
     box-shadow:0 30px 80px rgba(0,0,0,.35);
     transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.22,1,.36,1);
@@ -383,6 +386,11 @@
   .modal-head h2{font-family:'Archivo',sans-serif;font-size:30px;line-height:1.05;margin:8px 0 6px;text-transform:uppercase}
   .modal-head p{color:#4b5563;font-size:14.5px;line-height:1.55}
   .modal-body{padding:18px 26px 26px}
+  /* Long syllabus text stays readable rather than stretching full width. */
+  .outline-head{max-width:100%}
+  .outline-list{max-width:100%}
+  .ol-topic{max-width:44ch}
+  .ol-work{max-width:62ch}
   .modal-body ul{list-style:none;display:grid;gap:8px;margin:14px 0}
   .modal-body li{font-size:14px;color:#374151;display:flex;gap:8px}
   .modal-body li::before{content:"★";color:#f59e0b;font-size:12px;margin-top:2px}
@@ -414,10 +422,27 @@
     letter-spacing:0;text-transform:none;
   }
   .outline-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  /* These rows are <li> inside .modal-body, so the generic ".modal-body li"
+     rule reaches them: it sets display:flex and prepends a ★ via ::before.
+     Both are wanted for the bullet lists elsewhere in the modal, so they stay
+     — and are undone here at higher specificity rather than with !important.
+
+     The ★ reset is not cosmetic. Under display:grid it became a real grid
+     item: the star took column 1, the number badge took column 2, and the
+     text body was pushed into row 2 of the 22px column. That is why every
+     word stacked on its own line. (The term-date list hit the same bug
+     earlier and carries the same one-line fix.) */
   .outline-list li{
-    display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;
+    display:grid;
+    grid-template-columns:22px minmax(0,1fr);
+    column-gap:10px;row-gap:0;
     padding:10px 0;border-top:1px solid #f0eee7;
+    font-size:13px;color:var(--ink);
   }
+  .outline .outline-list li::before{content:none;display:none}
+  /* Badge and body each own one cell; nothing may straddle a row. */
+  .outline-list .ol-n{grid-column:1;grid-row:1}
+  .outline-list .ol-body{grid-column:2;grid-row:1;min-width:0;overflow-wrap:break-word}
   /* Inside the walkthrough the column is narrower than a modal, so the rows
      tighten up and the topic keeps a hard 2-line cap. */
   .page-outline .outline{margin:16px 0 14px}
