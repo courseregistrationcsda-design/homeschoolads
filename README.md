@@ -415,8 +415,18 @@ shows a one-time toast naming the new term.
 - **Term 1 pages**: the artwork on the Program and Program Details pages is two
   **student-work spreads** — `assets/term1-spread-1.png` (SummIT coffee brand,
   6 panels) and `assets/term1-spread-2.png` (BADUKEN apparel + CSDA identity,
-  5 panels). Both are very wide (4.2:1 and 3.2:1), so they travel through the
-  existing tall 3:4 frame as a conveyor.
+  5 panels). Both are very wide (4.2:1 and 3.2:1), so they travel as a conveyor.
+- **Panels are equal height.** The walkthrough row stretches (`align-items:
+  stretch`), the picture panel fills it and the artwork takes whatever height is
+  left, so the two panels always end on the same line — no per-page numbers. The
+  panel is roughly 2.2:1 tall while the artwork is 4.2:1, so one conveyor at the
+  panel's height would mean a ~3x blow-up full of dead black. The frame instead
+  carries **three stacked conveyors**, each at the artwork's own scale, each
+  starting a third of the cycle later (`animation-delay` -21s / -42s on page 1)
+  so the rows never line up into a visible repeat. The 3:4 frame is gone; stacked
+  layouts under 900px give the panel its own 3:2 frame and drop the third row
+  under 620px. Check it with `/tmp/panels.js`, which drives a real browser —
+  jsdom has no layout engine, so it cannot see any of this.
 - **The loop is seamless**, which takes two steps:
   1. the artwork is pre-stitched — rotated so the loop starts inside a dark
      gutter, then its last 90px dissolved into its first 90px;
