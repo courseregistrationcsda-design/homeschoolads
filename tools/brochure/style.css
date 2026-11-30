@@ -42,7 +42,11 @@ h1,h2,h3{font-family:var(--display);margin:0}
 .cover-logo{width:72mm;margin-top:26mm}
 .cover-kicker{font-family:var(--display);font-weight:800;font-size:7.4pt;letter-spacing:.3em;
   text-transform:uppercase;color:var(--green-dk);margin:11mm 0 4mm}
-.cover-title{font-weight:900;font-size:41pt;line-height:.86;letter-spacing:-.035em;text-transform:uppercase}
+/* Three-line all-caps lockup. line-height .86 put the lines inside each other —
+   the ink gap measured 0.18x the cap height. 1.04 is 0.44x, normal for display
+   caps. letter-spacing -.035em also closed up the word spaces; -.015em keeps the
+   lockup solid without the crowding. */
+.cover-title{font-weight:900;font-size:41pt;line-height:1.04;letter-spacing:-.015em;text-transform:uppercase}
 .cover-title span{color:var(--green)}
 .cover-sub{font-size:10.6pt;line-height:1.5;color:#4b4658;margin:6mm 0 0;font-weight:500}
 .cover-terms{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%;margin:20mm 0 0;padding:0 15mm}

@@ -119,8 +119,14 @@
   }
   .eyebrow::before,.eyebrow::after{content:"";width:36px;height:1px;background:#c9c4b8}
   h1{
+    /* Two-line all-caps lockup: the line box has to clear the cap height or the
+       two lines collide. At line-height .95 the ink gap measured 0.30x the cap
+       height; 1.06 opens it to 0.45x, which is normal for display caps.
+       letter-spacing was -.02em, tight enough to swallow the word space between
+       CREATIVE and DIGITAL. -.015 is the loosest that still holds the wrap at
+       320px wide — anything above -.012 pushes a word onto a fourth line there. */
     font-family:'Archivo',sans-serif;font-weight:900;
-    font-size:clamp(38px,7.2vw,72px);line-height:.95;letter-spacing:-.02em;
+    font-size:clamp(38px,7.2vw,72px);line-height:1.06;letter-spacing:-.015em;
     color:var(--ink);margin:14px 0 12px;text-transform:uppercase;
   }
   h1 .shine{

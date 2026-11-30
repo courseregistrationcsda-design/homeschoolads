@@ -769,6 +769,7 @@ Things that are *not* cleanly separable, so plan for them:
 ## 14. Known constraints and traps
 
 Each of these cost real debugging time. The fix is recorded, not just the bug.
+Thirteen of them, as of this revision.
 
 ### 14.1 `!important` is not the fix for a cascade problem
 
@@ -870,7 +871,32 @@ Also `grep -n` the marker after a block replacement — a Python
 `s.index()` on a missing marker throws, and a partial replace has silently
 deleted a function here before.
 
-### 14.12 Two probes that lied during development
+### 14.12 All-caps lockups need a line-height above 1
+
+`h1` is a two-line uppercase wordmark and carried `line-height:.95`, which looks
+reasonable for display type and is wrong for caps. Measure it: lines set at
+`.95` had an ink gap of **0.30x the cap height** — the two lines read as one
+crowded block. At `1.06` the gap is **0.45x**, which is normal.
+
+The brochure cover was worse: `line-height:.86` gave a gap of **0.18x**, so the
+lines were nearly touching. It is now `1.04` on `.cover-title`.
+
+Three things to know:
+
+1. **Measure the ink, not the line box.** `getBoundingClientRect()` on the
+   element gives the line box, which is not what the eye reads. Rasterise the
+   element and row-profile the dark pixels to find cap height and the gap
+   between lines.
+2. **Letter-spacing and line-height are separate problems.** `-.02em` was also
+   swallowing the word space between `CREATIVE` and `DIGITAL`. Loosening it
+   alone is not a fix for the vertical crowding, and fixing the vertical does not
+   fix the word space.
+3. **Loosening letter-spacing can change the wrap.** At 320 px the h1 is set at
+   the `clamp()` floor of 38 px, where `CREATIVE DIGITAL` barely fits. `-.015em`
+   holds the wrap; `-.012em` pushes a word to a fourth line. Check the narrowest
+   breakpoint before you touch tracking on a lockup.
+
+### 14.13 Two probes that lied during development
 
 Worth knowing because the numbers they produce look authoritative:
 
@@ -927,7 +953,7 @@ Worth knowing because the numbers they produce look authoritative:
 ### If you pick this up cold
 
 1. Read [§13 Step 3](#step-3--decide-what-to-keep) — it tells you what you may delete.
-2. Read [§14](#14-known-constraints-and-traps) — twelve things that already cost
+2. Read [§14](#14-known-constraints-and-traps) — thirteen things that already cost
    someone a day each.
 3. Open `index.html` and `grep -n '/\* ----'` to orient yourself in the CSS.
 4. Run the suites before and after your change. Every one of them exists because
