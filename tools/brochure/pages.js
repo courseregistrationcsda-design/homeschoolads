@@ -2,7 +2,10 @@
    the brochure cannot drift from the site. */
 module.exports = (D, K) => {
   const P = D.pricing, T = D.terms, O = D.outlines;
-  const peso = (n) => '\u20B1' + Number(n).toLocaleString('en-PH');
+  /* Was '\u20B1' + amount. The peso sign is missing from both webfonts, so in
+     print — where there is no second chance — it rendered as a tofu box.
+     Spelling the currency out cannot fail. */
+  const peso = (n) => 'PHP ' + Number(n).toLocaleString('en-PH');
   const eb = (n) => Math.round(n * (1 - P.earlyBird.pct / 100));
   const year = (n) => n * 4;
   const split = (t, plan) => plan.pct.map((p) => peso(Math.round(t * p / 100)));

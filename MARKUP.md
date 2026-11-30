@@ -527,18 +527,50 @@ Two honest caveats, because they will bite whoever edits this next:
 
 ### Tokens
 
+Colour, text hierarchy and type scale all live in one `:root` block.
+
 ```css
 :root{
-  --ink:#221a3a; --ink-soft:#4b4658; --muted:#6b7280; --line:#e5e2d8;
-  --green:#619d1a; --green-dark:#3f7d12; --lime:#8ac926;
-  --slate:#2f3e4d; --red:#b52d2d; --orange:#c46a12; --teal:#0f766e;
-  --paper:#fff; --cream:#faf9f6;
-  --radius:14px; --shadow:0 18px 50px rgba(34,26,58,.10);
+  /* surfaces */
+  --ink:#221a3a; --ink-soft:#3a3358; --line:#e8e6df;
+  --cream:#fdfcf8; --paper:#fff;
+  --slate:#2f3e4d; --red:#c1272d; --orange:#e67e22; --teal:#38a8c2;
+  --emerald:#0a6b4f; --green:#2f7d3a; --green-dark:#1f6b2e;
+  --radius:18px; --shadow:0 20px 50px rgba(34,26,58,.12);
+
+  /* text hierarchy — every `color:` in the file resolves to one of these */
+  --t-strong:#221a3a;   /* 13.9:1 */
+  --t-body:#3a3358;     /*  9.4:1 */
+  --t-muted:#5f6672;    /*  5.6:1 */
+  --t-faint:#6b7280;    /*  4.7:1  floor — never below 11px */
+  --t-green:#2f7d3a;    /*  5.0:1 */
+  --t-money:#14742f;    /*  5.7:1 */
+
+  /* type scale — seven steps, 1.2 apart */
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13.5px; --fs-md:15px;
+  --fs-lg:18px; --fs-xl:22px; --fs-2xl:30px;
+
+  /* leading — four values for the whole file */
+  --lh-tight:1.1;  --lh-snug:1.3;  --lh-body:1.55;
 }
 ```
 
-Term colours (`--slate`, `--red`, `--orange`, `--teal`) are applied per panel
-via `.t1`–`.t4`; everything else is neutral ink on paper.
+Term colours are applied per panel via `.t1`–`.t4`; everything else is neutral
+ink on paper.
+
+**Why the tokens exist.** Before them the file had 30 font sizes (including
+9.5 / 10.5 / 11.5 / 12.5 / 13.5 / 14.5, half-pixel steps nobody can see), 14
+line-heights, five near-identical muted greys and four greens. That produced
+**40 text elements below WCAG AA** without anybody noticing, because there was
+no single place to check them. After the consolidation: 0 failures across 298
+text nodes on all six surfaces, lowest 4.57:1.
+
+Rules for keeping it that way:
+
+1. A new text colour goes in `:root` as a `--t-*` token, not inline.
+2. A new size picks the nearest existing step. If none fits, the scale is wrong —
+   say so rather than adding `--fs-sm-plus`.
+3. `--t-faint` is the floor. Do not use it for anything a visitor must read.
 
 ### The media queries
 
@@ -769,7 +801,7 @@ Things that are *not* cleanly separable, so plan for them:
 ## 14. Known constraints and traps
 
 Each of these cost real debugging time. The fix is recorded, not just the bug.
-Thirteen of them, as of this revision.
+Fifteen of them, as of this revision.
 
 ### 14.1 `!important` is not the fix for a cascade problem
 
@@ -896,7 +928,61 @@ Three things to know:
    holds the wrap; `-.012em` pushes a word to a fourth line. Check the narrowest
    breakpoint before you touch tracking on a lockup.
 
-### 14.13 Two probes that lied during development
+### 14.13 Never tune type against the fallback font
+
+The webfont is loaded from `fonts.googleapis.com`. In a sandbox without egress
+that request fails, and the page silently falls back to `system-ui` — which is
+*narrower* than Archivo at the same size. Every measurement taken there is a
+measurement of the wrong typeface.
+
+This actually happened. The wordmark was tuned in a font-less environment and
+looked correct; with real Archivo loaded, `CREATIVE DIGITAL` collapsed into
+`CREATIVEDIGITAL` and the phone layout wrapped to four lines.
+
+Two rules:
+
+1. **Assert the font loaded before measuring.** `document.fonts.size > 0` and
+   `document.fonts.check('900 16px Archivo')` must both be true, or the
+   numbers are meaningless. `fonts.check` alone is not enough — it can return
+   true while `document.fonts.size` is 0.
+2. **Check the wrap at the clamp floor.** A `clamp(38px, …)` floor that fits
+   the fallback can overflow by 25% in the real face. Measure the narrowest
+   breakpoint, not the desktop one.
+
+### 14.14 The webfonts have no peso sign and no icons
+
+Archivo and Inter are shipped as **latin subsets**. Inter latin carries 230
+glyphs and stops at `U+20AC` (€). It has no `U+20B1` (₱), no `U+2605` (★), no
+`U+2192` (→), no `U+2715` (✕), no `U+1F514` (🔔) and no `U+2726` (✦).
+
+So every one of those rendered as a **tofu box** — an empty rectangle — on any
+system without a fallback that had them. On a bare Chromium every price in the
+app was unreadable.
+
+The fixes, in order of preference:
+
+| Situation | Fix |
+|---|---|
+| A currency or other symbol the font lacks | Spell it out (`PHP 3,600`). Cannot fail. |
+| An icon (bell, sparkle, star, arrow, close) | Inline `<svg>` path. Cannot fail. |
+| Purely decorative | A CSS shape — `border-radius:50%` makes a dot with no font at all. |
+| Unavoidable | Put `'Noto Sans','DejaVu Sans'` in the stack *before* `sans-serif`. |
+
+The general lesson: **a glyph is a dependency.** If the typeface does not carry
+it, the browser has to guess, and the guess is platform-dependent. Reach for SVG
+or plain words, not for a character.
+
+Verify with:
+
+```js
+// measureText of a missing char equals the font's .notdef advance
+const c = document.createElement('canvas').getContext('2d');
+c.font = '20px Archivo'; c.measureText('\u20B1').width;  // == a known-missing char
+```
+
+or with `fontTools` on the `.woff2` itself (`0x20B1 in font.getBestCmap()`).
+
+### 14.15 Two probes that lied during development
 
 Worth knowing because the numbers they produce look authoritative:
 
@@ -953,7 +1039,7 @@ Worth knowing because the numbers they produce look authoritative:
 ### If you pick this up cold
 
 1. Read [§13 Step 3](#step-3--decide-what-to-keep) — it tells you what you may delete.
-2. Read [§14](#14-known-constraints-and-traps) — thirteen things that already cost
+2. Read [§14](#14-known-constraints-and-traps) — fifteen things that already cost
    someone a day each.
 3. Open `index.html` and `grep -n '/\* ----'` to orient yourself in the CSS.
 4. Run the suites before and after your change. Every one of them exists because
