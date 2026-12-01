@@ -1,6 +1,6 @@
 # Turn on enrollment emails — your setup (Gmail only, no domain)
 
-**Your situation:** one Gmail account (`courseregistration.csda@gmail.com`), a Resend
+**Your situation:** one Gmail account (`horizonenrollments.csda@gmail.com`), a Resend
 account on that same address, and **no domain**.
 
 That combination has one hard constraint, so the system uses **both channels**:
@@ -18,7 +18,7 @@ This is the recommended setup for a Gmail-only account. You get the best of each
 
 ## What you need from Resend (5 minutes)
 
-1. Go to **`resend.com`** → sign in as **`courseregistration.csda@gmail.com`**
+1. Go to **`resend.com`** → sign in as **`horizonenrollments.csda@gmail.com`**
 2. Left sidebar → **API Keys** → **+ Create API Key**
 3. Name: `CSDA website` · Permission: **Sending access**
 4. Click **Add**
@@ -36,7 +36,7 @@ Resend can't email parents, so Gmail does it with an App Password.
 > 2-Step Verification is on. That's the only reason.
 
 ### a) Turn on 2-Step Verification
-1. **`myaccount.google.com`** — check you're signed in as `courseregistration.csda@gmail.com`
+1. **`myaccount.google.com`** — check you're signed in as `horizonenrollments.csda@gmail.com`
 2. Left sidebar → **Security**
 3. Scroll to **"How you sign in to Google"** → click **2-Step Verification**
 4. **Get started** → enter password → add your phone → enter the texted code → **Turn on**
@@ -63,11 +63,11 @@ Add each Key, paste the Value, click **Save**:
 | Key | Value |
 |---|---|
 | `RESEND_API_KEY` | `re_…` from Resend |
-| `RESEND_FROM` | `CSDA Registrations <courseregistration.csda@gmail.com>` |
+| `RESEND_FROM` | `CSDA Registrations <horizonenrollments.csda@gmail.com>` |
 | `EMAIL_PROVIDER` | `resend` |
-| `SMTP_USER` | `courseregistration.csda@gmail.com` |
+| `SMTP_USER` | `horizonenrollments.csda@gmail.com` |
 | `SMTP_PASS` | the 16 characters, no spaces |
-| `SCHOOL_EMAIL` | `courseregistration.csda@gmail.com` |
+| `SCHOOL_EMAIL` | `horizonenrollments.csda@gmail.com` |
 
 Six rows. The presence of **both** `RESEND_API_KEY` and `SMTP_PASS` is what switches
 on split mode — that's the important part.

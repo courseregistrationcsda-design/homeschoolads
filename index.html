@@ -257,6 +257,43 @@
     letter-spacing:.03em;margin:2px 0 0;
   }
 
+  /* ---------- journey quick facts ----------
+     .aligned, .quick-facts and .shine-sweep were collateral damage when the
+     dead detail-card block was deleted: their rules sat beside it, but unlike
+     .card they are still in the markup. Without this block the four facts
+     collapse into one run-on stack — "8Sessions / Jan 82027 start / Fri3:30–5:00pm"
+     — which is what a missing grid looks like, not a spacing bug. */
+  .aligned{
+    /* #619d1a put white 12px text at 3.3:1; this darker green measures 6.3:1
+       and still reads as CSDA green. Roman, not oblique. */
+    display:inline-block;background:#3f6b0f;color:#fff;
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
+    font-weight:800;font-style:normal;font-size:var(--fs-sm);
+    letter-spacing:.1em;text-transform:uppercase;
+    padding:7px 18px;margin:4px 0 18px;
+    clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  }
+  .quick-facts{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;
+  }
+  .quick-facts div{background:#fff;padding:11px 10px;text-align:left}
+  .quick-facts strong{
+    display:block;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:var(--fs-md);color:var(--ink);line-height:var(--lh-tight);
+  }
+  .quick-facts span{
+    display:block;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--t-muted);font-weight:700;margin-top:3px;
+  }
+  .shine-sweep{
+    position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);
+    background-size:260% 100%;
+    animation:shine 7s ease-in-out infinite;
+  }
+  @keyframes shine{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+
   /* ---------- the output pill ----------
      Used by every term popup (Terms 2–4), written straight into the modal body
      by showTerm(): a full-width chip carrying the term's final output, tinted
@@ -490,6 +527,13 @@
   .disc-note{
     font-size:var(--fs-sm);color:var(--t-muted);margin-top:2px;line-height:1.45;
     text-transform:none;letter-spacing:0;
+  }
+  /* The waitlist is a pooling request, and the note above the three fields is
+     what says so — set in sentence case so it reads as an instruction rather
+     than another uppercase field label. */
+  .pool-lede{
+    font-size:var(--fs-sm);line-height:1.5;color:var(--t-body);
+    margin:0 0 4px;text-transform:none;letter-spacing:0;font-weight:500;
   }
   .disc-chip{
     font-size:var(--fs-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;
@@ -1042,6 +1086,12 @@
   .perk strong{color:var(--ink)}
 
   .page-actions{display:flex;gap:10px;align-items:center}
+  .btn-journey{
+    /* #619d1a put white 13px text at 3.3:1 — below AA for the most-clicked
+       control on the page. #46790f measures 5.5:1 and still reads as CSDA green. */
+    width:100%;justify-content:center;background:#46790f;color:#fff;
+    box-shadow:0 12px 26px rgba(70,121,15,.3);
+  }
   .page-actions .btn-journey{width:auto;flex:1}
   .btn-ghost-sm{
     background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer;
@@ -1548,7 +1598,13 @@
     z-index:6;touch-action:manipulation;
   }
   .phone .modal-head{padding-right:64px}
-  /* ---------- push overlay ---------- */
+  /* ---------- push overlay ----------
+     The stack sits ABOVE the tab bar (z-index 40 vs 50) but it must not reserve
+     the tab bar's height: it is inset to the bottom of the screen, so whatever
+     it contains scrolls underneath the bar. That is the frosted bar doing its
+     job — but it means any scroll box inside the stack has to stop short of the
+     bar's own height plus the 19px the raised Enrol knob overhangs above it,
+     or its last control lands in the blur and looks half-eaten. */
   .stack{
     position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
     background:var(--paper);
@@ -1614,7 +1670,11 @@
   .journey-scroll{padding:0!important}
   .journey-shell{
     border:none;border-radius:0;box-shadow:none;
-    padding:14px var(--pad) calc(var(--tabs) - 18px)!important;
+    /* The stack is inset to the bottom of the screen, so this column scrolls
+       under the frosted tab bar. End it a full bar plus the knob's 19px
+       overhang below the last control, so "Program details: fees & dates"
+       can always be scrolled fully clear of the blur. */
+    padding:14px var(--pad) calc(var(--tabs) + 19px + env(safe-area-inset-bottom,0px))!important;
     max-width:none;background:transparent;
   }
   .journey-shell::before{display:none}
@@ -1704,7 +1764,7 @@
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
        PHP 4,680 on site with the early-bird rate until Monday, December 28, 2026.</p>
     <p class="noscript-lead">Enrolment is by email: write to
-       <a href="mailto:courseregistration.csda@gmail.com">courseregistration.csda@gmail.com</a>
+       <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
        with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
   </div>
 </noscript>
@@ -1925,7 +1985,7 @@
         <div id="help-screen-body"><!-- filled from templates.js wording --></div>
         <div class="contact-card">
           <p class="contact-card__k">Talk to a registrar</p>
-          <a class="contact-card__v" href="mailto:courseregistration.csda@gmail.com">courseregistration.csda@gmail.com</a>
+          <a class="contact-card__v" href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
           <p class="contact-card__addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
         </div>
       </div>
@@ -2145,11 +2205,11 @@
 
   /* ────────────────────────────────────────────────
      CONFIG — the ad posts to the Vercel functions in /api,
-     which email courseregistration.csda@gmail.com and the
+     which email horizonenrollments.csda@gmail.com and the
      parent. Relative URLs, so it works on any domain.
      ──────────────────────────────────────────────── */
   const CONFIG = {
-    schoolEmail: 'courseregistration.csda@gmail.com',
+    schoolEmail: 'horizonenrollments.csda@gmail.com',
     endpoints: {
       enroll: '/api/enroll',
       notify: '/api/notify'
@@ -2826,6 +2886,12 @@
       </div>`;
   }
 
+  /* "a, b and c" — three missing fields read as a list, not a chant. */
+  function listWords(items){
+    if (items.length < 2) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+
   function showTerm(n){
     n = Number(n);
     const t = TERMS[n];
@@ -2838,15 +2904,22 @@
       `${outlineBlock(n)}
        <span class="pill" style="background:${t.color}"><span class="star"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg></span> ${t.output}</span>
        ${termDatesBlock(n)}
-       <form class="form" id="notify-form">
-         <label for="notify-email">Get notified when this term opens</label>
-         <input id="notify-email" type="email" required placeholder="parent@email.com" autocomplete="email" />
+       <form class="form" id="notify-form" novalidate>
+         <p class="pool-lede" id="pool-lede">This term has not opened yet. Leave the
+           student's details and we will pool them for ${t.title} &mdash; the registrar
+           calls the contact number you give here when the term opens.</p>
+         <div><label for="notify-name">Student full name</label>
+           <input id="notify-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
+         <div><label for="notify-phone">Parent contact number</label>
+           <input id="notify-phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567" /></div>
+         <div><label for="notify-email">Parent email</label>
+           <input id="notify-email" type="email" required placeholder="parent@email.com" autocomplete="email" /></div>
          <div class="form-error" id="notify-error" role="alert" hidden></div>
-         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Notify Me <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg></button>
+         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Add to the pool <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg></button>
        </form>
        <div class="success" id="notify-success">
          <div class="check">✓</div>
-         <p><strong>You're on the list!</strong><br>We'll email you when ${t.title} opens for enrollment.</p>
+         <p><strong>You're in the pool!</strong><br>We'll call and email you when ${t.title} opens for enrollment.</p>
        </div>
        <p style="margin-top:14px;font-size:var(--fs-base);color:var(--t-faint);text-align:center">
          Don't wait to get started —
@@ -2856,19 +2929,30 @@
     const notifyForm = document.getElementById('notify-form');
     notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const nameInput = document.getElementById('notify-name');
+      const phoneInput = document.getElementById('notify-phone');
       const emailInput = document.getElementById('notify-email');
       const btn = notifyForm.querySelector('button[type="submit"]');
       const errorBox = document.getElementById('notify-error');
 
+      // Same three checks, same wording as the enrollment form: a pooled
+      // student is only useful to the registrar if the name is real, the
+      // number is dialable and the email can receive the term opening.
       if (errorBox) errorBox.hidden = true;
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())) {
-        if (errorBox) { errorBox.textContent = 'Please enter a valid email address.'; errorBox.hidden = false; }
-        emailInput.focus();
+      const problems = [];
+      if (nameInput.value.trim().length < 2) problems.push('the student\u2019s full name');
+      if (!/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim())) problems.push('a reachable contact number');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())) problems.push('a valid parent email');
+      if (problems.length) {
+        if (errorBox) { errorBox.textContent = 'Please add ' + listWords(problems) + '.'; errorBox.hidden = false; }
+        (nameInput.value.trim().length < 2 ? nameInput : !/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim()) ? phoneInput : emailInput).focus();
         return;
       }
 
       btn.disabled = true; btn.textContent = 'Sending…';
       const result = await submitForm('notify', {
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
         email: emailInput.value.trim(),
         interest: `Term ${n}: ${t.title}`,
         website: ''
@@ -2880,11 +2964,17 @@
         return;
       }
       if (result.mode !== 'sent') {
-        saveLocally({ studentName: '—', grade: '—', mode: '—', parentEmail: emailInput.value.trim() }, makeLocalReference());
+        saveLocally({
+          studentName: nameInput.value.trim() || '—',
+          grade: '—', mode: '—',
+          parentPhone: phoneInput.value.trim(),
+          parentEmail: emailInput.value.trim(),
+          note: 'waitlist: Term ' + n
+        }, makeLocalReference());
       }
       notifyForm.style.display = 'none';
       document.getElementById('notify-success').classList.add('show');
-      toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Noted! We'll notify you when ${t.title} opens.`);
+      toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Noted! We'll call you when ${t.title} opens.`);
     });
     const cross = document.getElementById('cross-enroll');
     if (cross) cross.addEventListener('click', showEnroll);

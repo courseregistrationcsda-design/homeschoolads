@@ -116,5 +116,5 @@ to commit, and it's already there.
 Repo:      github.com/courseregistrationcsda-design/homeschoolads
 Branch:    main  ← the only one
 Live site: deployed by Vercel from main
-Emails:    courseregistration.csda@gmail.com
+Emails:    horizonenrollments.csda@gmail.com
 ```

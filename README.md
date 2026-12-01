@@ -85,7 +85,7 @@ Settings → Pages → Deploy from branch → `main` / root. The same `index.htm
 Clicking **Reserve My Slot** collects the student's name, grade, mode, student email,
 parent email, and optional notes, then `POST`s to `/api/enroll`. That function:
 
-1. Emails **`courseregistration.csda@gmail.com`** with the full record, a reference
+1. Emails **`horizonenrollments.csda@gmail.com`** with the full record, a reference
    number (`CSDA-XXXXX-XXXX`), and `reply_to` set to the parent.
 2. Emails the **parent** (student cc'd when provided) a confirmation with the
    schedule, start date, and "what happens next".
@@ -101,7 +101,7 @@ address instead of a fake success — no registration is ever silently lost.
 
 - **Activate a new term**: in `index.html`, set `active: true` for that term in the `TERMS` object and swap the badge/lock classes on its panel.
 - **Change the start date**: update the `target` date in the countdown script (`2027-01-08T15:00:00+08:00`).
-- **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `courseregistration.csda@gmail.com`).
+- **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `horizonenrollments.csda@gmail.com`).
 - **Email copy**: edit `lib/templates.js`. Plain-text versions live beside each HTML template.
 
 ## Email configuration
@@ -118,7 +118,7 @@ Set both and the code routes automatically — Resend for reliability, Gmail
 because Resend needs a verified domain to email anyone but the account owner.
 
 ```bash
-SCHOOL_EMAIL=courseregistration.csda@gmail.com
+SCHOOL_EMAIL=horizonenrollments.csda@gmail.com
 RESEND_API_KEY=re_...
 EMAIL_PROVIDER=resend
 EMAIL_DRY_RUN=false
@@ -132,7 +132,7 @@ spam placement. Setup in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
 
 ```bash
 EMAIL_PROVIDER=smtp
-SMTP_USER=courseregistration.csda@gmail.com
+SMTP_USER=horizonenrollments.csda@gmail.com
 SMTP_PASS=<16-character Google App Password>
 ```
 

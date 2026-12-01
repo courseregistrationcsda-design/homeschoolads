@@ -18,7 +18,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import readline from 'node:readline';
 
 const DRY_RUN = process.argv.includes('--dry-run');
-const SCHOOL_DEFAULT = 'courseregistration.csda@gmail.com';
+const SCHOOL_DEFAULT = 'horizonenrollments.csda@gmail.com';
 
 const VARS = [
   'RESEND_API_KEY',

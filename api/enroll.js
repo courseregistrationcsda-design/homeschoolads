@@ -4,7 +4,7 @@
  * POST /api/enroll
  *
  * Receives a Term 1 enrollment from the ad, then:
- *   1. emails the school inbox (SCHOOL_EMAIL, defaults to courseregistration.csda@gmail.com)
+ *   1. emails the school inbox (SCHOOL_EMAIL, defaults to horizonenrollments.csda@gmail.com)
  *   2. emails the student / parent a confirmation
  *
  * Returns { ok, reference, emailSent } so the page can tell the visitor

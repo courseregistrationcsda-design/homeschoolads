@@ -39,7 +39,7 @@ const line = (label, value, ok) => {
 
 async function checkResend(send) {
   const key = process.env.RESEND_API_KEY || '';
-  const school = process.env.SCHOOL_EMAIL || 'courseregistration.csda@gmail.com';
+  const school = process.env.SCHOOL_EMAIL || 'horizonenrollments.csda@gmail.com';
   const fromOverride = process.env.RESEND_FROM || '';
 
   console.log('\n  Provider: resend (HTTP API)\n  ────────────────────');
@@ -123,7 +123,7 @@ async function checkResend(send) {
 async function checkSmtp(send) {
   const user = process.env.SMTP_USER || '';
   const pass = process.env.SMTP_PASS || '';
-  const school = process.env.SCHOOL_EMAIL || 'courseregistration.csda@gmail.com';
+  const school = process.env.SCHOOL_EMAIL || 'horizonenrollments.csda@gmail.com';
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = String(process.env.SMTP_SECURE || 'true').toLowerCase() !== 'false';

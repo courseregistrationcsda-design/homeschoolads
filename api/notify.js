@@ -6,10 +6,14 @@
  * "Coming Soon" waitlist capture. Emails the school inbox so the team has a
  * real list when Terms 2–4 open. Nothing is stored server-side (stateless).
  *
- * Body: { email, interest, website? }
+ * Body: { name, phone, email, interest, website? }
+ *
+ * A pooled student needs all three: the registrar calls the number when the
+ * term opens, and emails the address if the call does not land. The email alone
+ * is no longer enough to act on.
  */
 
-const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
+const { isValidEmail, isValidPhone, clean, getConfig, sendMail } = require('../lib/email');
 const { waitlistNotification } = require('../lib/templates');
 
 const hits = new Map();
@@ -91,14 +95,27 @@ module.exports = async function handler(req, res) {
   }
 
   const body = readBody(req);
+  const name = clean(body.name, 120);
+  const phone = clean(body.phone, 40);
   const email = clean(body.email, 254);
   const interest = clean(body.interest, 120) || 'Program updates';
 
-  if (!isValidEmail(email)) {
+  const problems = [];
+  if (name.length < 2) problems.push('the student\u2019s full name');
+  if (!isValidPhone(phone)) problems.push('a reachable contact number');
+  if (!isValidEmail(email)) problems.push('a valid parent email');
+
+  if (problems.length) {
     res.status(400).json({
       ok: false,
-      error: 'Please enter a valid email address.',
-      fields: { email: 'Please enter a valid email address.' }
+      error: 'Please add ' + (problems.length > 1
+        ? problems.slice(0, -1).join(', ') + ' and ' + problems[problems.length - 1]
+        : problems[0]) + '.',
+      fields: {
+        name: name.length < 2 ? 'Please add the student\u2019s full name.' : undefined,
+        phone: isValidPhone(phone) ? undefined : 'Please add a reachable contact number.',
+        email: isValidEmail(email) ? undefined : 'Please add a valid parent email.'
+      }
     });
     return;
   }
@@ -109,6 +126,8 @@ module.exports = async function handler(req, res) {
   }
 
   const message = waitlistNotification({
+    name,
+    phone,
     email,
     interest,
     submittedAt: nowManila()

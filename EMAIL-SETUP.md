@@ -10,7 +10,7 @@ When a parent clicks **Reserve My Slot**, the site now emails **two** people:
 
 | Who | Address | What they get |
 |---|---|---|
-| School | `courseregistration.csda@gmail.com` | Full registration record + reference number, reply-to set to the parent |
+| School | `horizonenrollments.csda@gmail.com` | Full registration record + reference number, reply-to set to the parent |
 | Student / parent | parent email (student cc'd if provided) | Confirmation with schedule, what happens next, and their reference |
 
 Everything runs through **Gmail SMTP** via a Vercel serverless function (`api/enroll.js`).
@@ -22,7 +22,7 @@ No third-party form service, no database — the inbox *is* the record.
 
 Gmail will not accept your normal account password from a server. You need an app password.
 
-1. Sign in to `courseregistration.csda@gmail.com`
+1. Sign in to `horizonenrollments.csda@gmail.com`
 2. **Turn on 2-Step Verification**: <https://myaccount.google.com/security> → *2-Step Verification*
 3. Go to <https://myaccount.google.com/apppasswords>
 4. Name it `CSDA website` → **Create**
@@ -41,11 +41,11 @@ Vercel → your project → **Settings → Environment Variables**. Add these fo
 
 | Name | Value |
 |---|---|
-| `SCHOOL_EMAIL` | `courseregistration.csda@gmail.com` |
+| `SCHOOL_EMAIL` | `horizonenrollments.csda@gmail.com` |
 | `SMTP_HOST` | `smtp.gmail.com` |
 | `SMTP_PORT` | `465` |
 | `SMTP_SECURE` | `true` |
-| `SMTP_USER` | `courseregistration.csda@gmail.com` |
+| `SMTP_USER` | `horizonenrollments.csda@gmail.com` |
 | `SMTP_PASS` | the 16-character app password |
 | `MAIL_FROM_NAME` | `Cordillera School of Digital Arts` |
 | `EMAIL_DRY_RUN` | `false` (set `true` to test without sending) |
@@ -69,7 +69,7 @@ To test the page without sending real mail, set `EMAIL_DRY_RUN=true`.
 The server prints what *would* have been sent:
 
 ```
-[email:dry-run] school-notification → courseregistration.csda@gmail.com | New Enrollment — ...
+[email:dry-run] school-notification → horizonenrollments.csda@gmail.com | New Enrollment — ...
 [email:dry-run] student-confirmation → parent@example.com | You're enrolled! ...
 ```
 

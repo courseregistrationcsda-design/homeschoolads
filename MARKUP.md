@@ -525,6 +525,13 @@ page-layer rules above them.
 the term data, so Terms 2–4 get their dates, outline, price and a waitlist
 button from one template.
 
+The waitlist is a **pooling form**, not a bare email box: it collects the
+student's full name, a parent contact number and a parent email, validates all
+three (the error names whichever are missing), and posts
+`{name, phone, email, interest, website}` to `/api/notify`. The registrar
+calls the number given when the term opens. On success the panel swaps to
+"You’re in the pool!" with a link to enrol in Term 1 instead.
+
 ### 5.3 Toast — `#toast`
 
 `toast(msg)` shows a status message for 3.2 s. `role="status"` so it is
@@ -589,7 +596,7 @@ template. Order matters: later constants consume earlier ones.
 
 ```js
 const CONFIG = {
-  schoolEmail: 'courseregistration.csda@gmail.com',
+  schoolEmail: 'horizonenrollments.csda@gmail.com',
   endpoints: { enroll: '/api/enroll', notify: '/api/notify' }
 };
 ```
@@ -1500,7 +1507,7 @@ Worth knowing because the numbers they produce look authoritative:
 | Form | `enroll-form`, `f-name`, `f-grade`, `f-mode`, `f-email`, `f-parent`, `f-parent-name`, `f-phone`, `f-notes`, `f-sibling-name`, `f-sibling-grade`, `f-website`, `sibling-fields`, `discounts`, `discount-options`, `enroll-error`, `total-row`, `total-value`, `total-note` |
 | Receipt | `enroll-success`, `enroll-summary`, `enroll-receipt`, `enroll-note`, `enroll-ref`, `enroll-mailto`, `rc-student`, `rc-grade`, `rc-mode`, `rc-plan`, `rc-discount`, `rc-sibling`, `rc-sib-row`, `rc-session-list`, `rc-total`, `rc-total-label`, `rc-extra` |
 | Modal | `modal`, `modal-head`, `modal-body`, `modal-close`, `modal-title` |
-| Notify (Terms 2–4) | `notify-form`, `notify-email`, `notify-error`, `notify-success` |
+| Notify (Terms 2–4) | `notify-form`, `notify-name`, `notify-phone`, `notify-email`, `notify-error`, `notify-success` |
 
 ## Appendix B — function index
 

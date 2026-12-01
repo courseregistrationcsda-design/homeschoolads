@@ -50,11 +50,11 @@ one at a time (Key on the left, Value on the right, **Save** each):
 
 ```
 RESEND_API_KEY    re_…your key…
-RESEND_FROM       CSDA Registrations <courseregistration.csda@gmail.com>
+RESEND_FROM       CSDA Registrations <horizonenrollments.csda@gmail.com>
 EMAIL_PROVIDER    resend
-SMTP_USER         courseregistration.csda@gmail.com
+SMTP_USER         horizonenrollments.csda@gmail.com
 SMTP_PASS         abcdefghijklmnop          ← 16 chars, no spaces
-SCHOOL_EMAIL      courseregistration.csda@gmail.com
+SCHOOL_EMAIL      horizonenrollments.csda@gmail.com
 ```
 
 Then, **this step is not optional**:
@@ -76,7 +76,7 @@ Easiest way — no terminal needed:
 4. Click **Reserve My Slot ✦**
 
 You should see a **green check with a reference number**, and then **two emails**
-at `courseregistration.csda@gmail.com`:
+at `horizonenrollments.csda@gmail.com`:
 
 - *"New Enrollment — …"* ← this one goes through Resend
 - *"You're enrolled! …"* ← this one goes through Gmail
@@ -120,5 +120,5 @@ an "Also send this by email" button instead. Nothing is lost.
 ## What you'll be able to say afterwards
 
 > "Families enroll on the site. I get an alert in
-> `courseregistration.csda@gmail.com` instantly, and the parent gets a confirmation
+> `horizonenrollments.csda@gmail.com` instantly, and the parent gets a confirmation
 > with their reference number and next steps. No domain needed."

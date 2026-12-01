@@ -145,7 +145,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   const cfg = { dryRun: String(process.env.EMAIL_DRY_RUN).toLowerCase() === 'true' };
   console.log(`\n  CSDA ad running at http://localhost:${PORT}`);
-  console.log(`  School inbox: ${process.env.SCHOOL_EMAIL || 'courseregistration.csda@gmail.com'}`);
+  console.log(`  School inbox: ${process.env.SCHOOL_EMAIL || 'horizonenrollments.csda@gmail.com'}`);
   console.log(
     `  Email mode:   ${cfg.dryRun || !process.env.SMTP_PASS ? 'DRY RUN (logs only, nothing sent)' : 'LIVE via ' + (process.env.SMTP_HOST || 'smtp.gmail.com')}`
   );
