@@ -170,11 +170,16 @@ ol.steps li::before{content:counter(s);position:absolute;left:-2.8mm;top:0;width
 ol.steps li b{color:var(--ink);font-weight:700}
 ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:auto;
-  border-top:1.4pt solid var(--ink);padding-top:3mm}
+/* Three blocks share one row: call, email, address. A full-width "Call us"
+   row cost 33px and pushed the page past A4, so the number sits beside the
+   email instead. */
+.contact{display:grid;grid-template-columns:auto 1fr 1fr;gap:3mm 5mm;margin-top:auto;
+  border-top:1.4pt solid var(--ink);padding-top:2.6mm;align-items:start}
 .contact span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.14em;
   text-transform:uppercase;color:var(--faint);margin-bottom:1.2mm}
 .contact b{font-size:8.6pt;font-weight:700;line-height:1.4}
+.contact i{display:block;font-style:normal;font-size:6.8pt;color:var(--faint);margin-top:.6mm;
+  line-height:1.3}
 
 /* ── term hero ── */
 .hero{position:relative;height:86mm;border-radius:2.4mm;overflow:hidden;background:#0d0b12;margin-bottom:4.5mm}
@@ -225,6 +230,9 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
   text-transform:uppercase;color:var(--lime);margin-bottom:2mm}
 .back-cta ul{margin:0;padding:0;list-style:none}
 .back-cta li{font-size:8.4pt;color:#d8d3e6;padding:1.4mm 0;border-bottom:.5pt solid rgba(255,255,255,.12);line-height:1.4}
+.back-refund{margin:3mm 0 0;font-size:7.6pt;line-height:1.45;color:#d8d3e6;
+  border-top:.5pt solid rgba(255,255,255,.12);padding-top:2.2mm}
+.back-refund b{color:#fff}
 .back-cta li b{color:#fff;display:inline-block;min-width:22mm;font-family:var(--display);font-weight:800;font-size:7pt;
   letter-spacing:.1em;text-transform:uppercase}
 .back .shot{margin:auto -18mm 0;padding-top:6mm}

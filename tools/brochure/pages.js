@@ -54,7 +54,7 @@ module.exports = (D, K) => {
   </div>
 
   <p class="cover-note">
-    ${K.term1Line} &middot; enrolment is by email &middot; TLE-ICT aligned &middot; online or onsite in Baguio
+    ${K.term1Line} &middot; enrollment is by email &middot; TLE-ICT aligned &middot; online or onsite in Baguio
   </p>
 
   <div class="cover-strip">
@@ -166,7 +166,7 @@ module.exports = (D, K) => {
   <p class="lede">Fees are <b>per term of 8 sessions</b>. Year figures assume all four terms at the same rate.
   Prices are in Philippine pesos.</p>
 
-  <div class="fee-band">Early bird \u2014 <b>${P.earlyBird.pct}% off</b> if you enrol by ${K.deadlineFull}</div>
+  <div class="fee-band">Early bird \u2014 <b>${P.earlyBird.pct}% off</b> if you enroll by ${K.deadlineFull}</div>
   <table class="tbl fees">
     <thead><tr><th></th><th>Online</th><th>Onsite</th></tr></thead>
     <tbody>
@@ -216,7 +216,7 @@ module.exports = (D, K) => {
 
   <div class="promos">
     ${promo('Early bird', P.earlyBird.pct + '% off the term fee', [
-      `Enrol by ${K.deadlineShort} and pay ${peso(onEB)} online or ${peso(f2fEB)} onsite, instead of ${peso(ON)} / ${peso(F2F)}.`,
+      `Enroll by ${K.deadlineShort} and pay ${peso(onEB)} online or ${peso(f2fEB)} onsite, instead of ${peso(ON)} / ${peso(F2F)}.`,
       'Applies to your own child\u2019s term fee and stacks with the sibling bundle.'])}
     ${promo('Sibling bundle', P.sibling.pct + '% off the 2nd child', [
       `${P.sibling.note}. The first child pays the normal or early-bird rate.`,
@@ -231,7 +231,7 @@ module.exports = (D, K) => {
 
   <h3 class="sh">What a term actually totals</h3>
   <table class="tbl plans2">
-    <thead><tr><th>Enrolment</th><th>Online</th><th>Onsite</th></tr></thead>
+    <thead><tr><th>Enrollment</th><th>Online</th><th>Onsite</th></tr></thead>
     <tbody>
       <tr><td>One child, regular rate</td><td>${peso(ON)}</td><td>${peso(F2F)}</td></tr>
       <tr class="hi"><td>One child, early bird</td><td>${peso(onEB)}</td><td>${peso(f2fEB)}</td></tr>
@@ -253,15 +253,15 @@ module.exports = (D, K) => {
   /* ───────────────────────────── 9 · ENROL ───────────────────────────── */
   const enrolPage = (n) => `
 <section class="page">
-  ${head('Enrolment', n)}
-  <h2 class="h2">How to enrol in Term 1</h2>
+  ${head('Enrollment', n)}
+  <h2 class="h2">How to enroll in Term 1</h2>
   <p class="lede">Enrollment is by email. Nothing is paid online and no card details are ever collected on the
-  programme page \u2014 the page records your intent to enrol, and a registrar takes it from there.</p>
+  programme page \u2014 the page records your intent to enroll, and a registrar takes it from there.</p>
 
   <ol class="steps">
     <li><b>Choose your plan.</b> Online or onsite, one child or siblings, and a payment plan \u2014 full, two instalments, or three stages at 50 / 30 / 20.</li>
     <li><b>Submit the enrollment form.</b> Open the programme page, choose <em>Enroll in Term 1</em>, and fill in the student and parent details. A parent or guardian contact number is required.</li>
-    <li><b>A registrar calls you.</b> CSDA verifies the enrolment and the accuracy of your details by phone. Your seat is held, not confirmed, until this call happens.</li>
+    <li><b>A registrar calls you.</b> CSDA verifies the enrollment and the accuracy of your details by phone. Your seat is held, not confirmed, until this call happens.</li>
     <li><b>First payment on confirmation.</b> Once the registrar confirms your seat, the first payment falls due and CSDA emails the payment instructions and the official registration form.</li>
     <li><b>Receipt, then class link.</b> Every payment is receipted. Online students get the Discord class link by email before the first session.</li>
   </ol>
@@ -302,7 +302,12 @@ module.exports = (D, K) => {
 
   <div class="contact">
     <div>
-      <span>Enrol or ask a question</span>
+      <span>Call us</span>
+      <b>0925 787 4791</b>
+      <i>Look for Noelle Quitos or Jofel Valencia</i>
+    </div>
+    <div>
+      <span>Enroll or ask a question</span>
       <b>horizonenrollments.csda@gmail.com</b>
     </div>
     <div>
@@ -342,10 +347,12 @@ module.exports = (D, K) => {
     <div class="back-cta">
       <span>Three ways to reach us</span>
       <ul>
+        <li><b>Call</b> 0925 787 4791 &mdash; Noelle Quitos or Jofel Valencia</li>
         <li><b>Email</b> horizonenrollments.csda@gmail.com</li>
-        <li><b>Enrol online</b> the CSDA Creative Digital Arts programme page</li>
         <li><b>Visit</b> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</li>
       </ul>
+      <p class="back-refund"><b>Refunds</b> are applicable only before the fourth meeting.
+      After the fourth session the term fee is no longer refundable.</p>
     </div>
 
     <figure class="shot tall">
@@ -354,7 +361,7 @@ module.exports = (D, K) => {
 
     <p class="back-fine">Cordillera School of Digital Arts &middot; Creative Digital Arts Program &middot;
     fees in Philippine pesos &middot; early-bird offer ends ${K.deadlineFull} &middot; brochure prepared
-    ${K.today}; confirm current fees at enrolment.</p>
+    ${K.today}; confirm current fees at enrollment.</p>
   </div>
 </section>`;
 

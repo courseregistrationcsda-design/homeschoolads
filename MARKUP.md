@@ -541,6 +541,26 @@ layer 70). Three rules make it dependable:
   bar, which the phone hides, so the phone version carries a `.journey-x`
   close button in the progress-rail row.
 
+### Contact, and where it lives
+
+The school is reachable three ways, and each is in the place the question is
+asked: the **logo** in the app bar opens the Facebook Page, a **Messenger**
+button beside it opens `m.me/CordilleraSchoolofDigitalArts`, and the Help
+screen's contact card leads with **0925 787 4791** (Noelle Quitos or Jofel
+Valencia) above the email address. The receipt repeats the number.
+
+Hyperlinks to those places are the only external `href`s. `src` stays strictly
+inline — the self-containment check now asserts that separately, because a
+link is a place a tap can go while an `src` is something the page must fetch.
+
+### The refund policy
+
+**Refunds are applicable only before the fourth meeting.** One sentence, stated
+identically in four places: Fees (as an accordion whose closed hint reads
+"Only before the fourth meeting"), Help, the receipt, and the parent's
+confirmation email. The names and number come from the same two-line contact
+detail, not a template string, so changing it is a single edit.
+
 The waitlist is a **pooling form**, not a bare email box: it collects the
 student's full name, a parent contact number and a parent email, validates all
 three (the error names whichever are missing), and posts
@@ -1524,8 +1544,10 @@ Worth knowing because the numbers they produce look authoritative:
 | Receipt | `enroll-success`, `enroll-summary`, `enroll-receipt`, `enroll-note`, `enroll-ref`, `enroll-mailto`, `rc-student`, `rc-grade`, `rc-mode`, `rc-plan`, `rc-discount`, `rc-sibling`, `rc-sib-row`, `rc-session-list`, `rc-total`, `rc-total-label`, `rc-extra` |
 | Modal | `modal`, `modal-head`, `modal-body`, `modal-close`, `modal-title` |
 | Notify (Terms 2–4) | `notify-form`, `notify-name`, `notify-phone`, `notify-email`, `notify-error`, `notify-success` |
-| Journey exit | `journey-x` |
-| Term cross-link | `cross-enroll` |
+| Journey exit | `journey-x`, `journey-skip` |
+| Term cross-link | `cross-enroll`, `soon-jump` |
+| Term schedule table | `term-table` (rows carry `data-term`) |
+| Contact | `bar-pill`, `.app-bar__logo-link`, `.app-bar__fb` |
 
 ## Appendix B — function index
 
@@ -1537,6 +1559,7 @@ Worth knowing because the numbers they produce look authoritative:
 | Router | `show`, `setBar` |
 | Stack | `openStack`, `parkStack`, `closeStack` |
 | Journey | `journeyPage`, `openJourney`, `closeJourney` |
+| Schedule table | `buildTermTable` (renders `#term-table` from `CALENDARS`) |
 | Modal | `openModal`, `closeModal` |
 | Discounts | `toggleSiblingFields`, `updateTotal`, `renderDiscounts` |
 | Enroll | `mountEnrollment`, `wireEnrollment` |

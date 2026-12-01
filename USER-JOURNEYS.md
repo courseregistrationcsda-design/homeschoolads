@@ -29,106 +29,99 @@ Both are now fixed.
 
 ---
 
-## The UI/UX questions this raises
+## The questions, and what was decided
 
-These are decisions worth *making on purpose* rather than by accident. I have
-not changed the ones marked **your call** — they alter what the page claims.
+These were open questions. All eight are now decided and built.
 
-### Q1. Should the price come before or after the form?
+### Q1. Price before or after the form? — **price stays first**
 
-Right now the payment card sits above the form, so the first field is 377px
-down and seven fields are visible before any scroll. Moving the card *below*
-the form would put the first field at ~196px.
+The payment card sits above the form. Moving it below would put the first field
+~240px higher, but a checkout that asks for a name before it says the price
+feels evasive, and the `panels` suite asserts block order. The card was
+tightened instead (smaller padding on phones, and its note cut to one sentence:
+"Nothing is charged on this page.").
 
-I tried it and **reverted it**: the `panels` suite asserts block order, and more
-importantly a checkout that asks for a name before it says the price feels
-evasive. **My recommendation: keep price first**, but replace the four-line note
-with one line — "Nothing is charged here; a registrar calls first." — which
-saves ~30px and says the same thing.
+### Q2. Terms as cards, or a list? — **both: table first, cards after**
 
-### Q2. Should the Terms screen show all four terms as cards, or as a list?
+A four-row schedule table now sits at the top of Terms, above the artwork
+cards. It is rendered from `CALENDARS`, the same source the term popups and
+the brochure use, so its dates cannot drift from theirs. Every term and its
+dates are readable on one screen.
 
-Three of four term cards start below the fold (#3 above), and each is a large
-art block. A visitor checking "does Term 3 clash with piano?" scrolls through
-two full artworks to find out.
+### Q3. Is the countdown the loudest thing on Home? — **no longer**
 
-**Recommendation:** at the top of Terms, add a compact 4-row schedule table
-(Term · dates · time) *before* the cards. Same facts, all four terms on one
-screen. The cards stay for people who want to browse.
+On a phone the four cells are gone; the card reads **"Graphic Design · Starts
+Jan 8, 2027"** with a one-line **"38 days to go"**. The counter is still in the
+DOM and still ticks (the `cdown` suite asserts it), and the line is painted by
+the same `tick()` from the same number, so the two can never disagree. The
+saved ~200px is what put the CTA above the fold.
 
-### Q3. Should the countdown still be the loudest thing on Home?
+### Q4. Is there a refund policy? — **yes, now stated**
 
-It takes 200px to say "38 days". For a parent deciding *today*, a countdown is
-pressure; for one planning next year, it's noise. It also duplicates the date
-pill directly above it.
+**Refunds are applicable only before the fourth meeting.** Once a term reaches
+its fourth session the term fee is no longer refundable. It appears in four
+places, because that is where the question gets asked:
 
-**Recommendation:** collapse it to one line — **"Starts Jan 8, 2027 · in 38
-days"** — and reclaim ~150px for a second CTA or the outputs. This is the single
-biggest space win left on the page. **Your call**, since the countdown may be
-deliberate urgency.
+| Where | Why there |
+|---|---|
+| Fees → "Refunds and cancellations" | the screen about money |
+| Help → same section | the screen about how things work |
+| The receipt | immediately after someone commits |
+| The confirmation email | the record they keep |
 
-### Q4. Is there a refund or cancellation policy?
+Refund requests: call **0925 787 4791** and look for **Noelle Quitos** or
+**Jofel Valencia**.
 
-The Help screen passes over it in one sentence (943 characters total). A parent
-spending PHP 4,000–5,200 will look for it, and its absence reads as a red flag
-to the sceptic persona.
+### Q5. Should the Fees screen open more than one accordion? — **one-line hints**
 
-**Recommendation:** if CSDA has a policy, state it in one line on Fees. If it
-does not, say so plainly — "Fees are settled after the registrar's call;
-ask about cancellations then." Silence is the worst option.
+Closed sections can carry a headline fact. "Siblings, friends and referrals"
+now reads **"Sibling bundle 10% off · friend PHP 500 + 650"** while shut, and
+the refund section reads **"Only before the fourth meeting"**. A saving hidden
+behind a tap nobody makes is a saving that does not exist.
 
-### Q5. Should the Fees screen open more than one accordion?
+### Q6. Should the school's number be on the page? — **yes**
 
-Six of seven fee topics are collapsed. "Siblings, friends and referrals" — a
-real PHP 500–1,040 saving — is behind a tap most people won't make.
+The contact card leads with **0925 787 4791** (a `tel:` link), the two names to
+ask for, and the email beneath. A business with no number looks temporary.
 
-**Recommendation:** open the top two by default, or add a one-line summary under
-each closed heading ("10% off a second child · PHP 500 for a friend").
+### Q7. What happens when a family taps an unopened term? — **the pool is at the top**
 
-### Q6. Should the school's phone number be on the page?
+Every unopened term now opens with a banner: **"Not open yet — [course] starts
+[date]. Leave the student's details and the registrar calls you when it
+opens."** with an **"Add this student to the pool"** button that scrolls to the
+form and focuses the name field. The syllabus is still below, for browsers.
 
-Only an email address is shown, and it sits low on Help. A sceptical parent's
-first instinct is to *call* — and businesses with no number look temporary.
+### Q8. Should "Reserve a seat" open the walkthrough or the form? — **both**
 
-**Recommendation:** if there is a number, put it in the app bar or beside the
-email. If not, that is worth knowing: the enrollment flow already promises "a
-registrar will call you", so a parent may reasonably expect to be able to call
-first.
-
-### Q7. What should happen when a family taps an unopened term?
-
-Currently: a long card about a course nobody can buy yet, ending in a waitlist
-form. The waitlist is good, but a parent ready to enrol has to reach it through
-1,855px of syllabus.
-
-**Recommendation:** put "This term opens later — **join the pool**" at the
-*top* of an unopened term, above the outline. Browsing and committing are
-different intents; don't make the committed one scroll.
-
-### Q8. Should "Reserve a seat" open the walkthrough or the form?
-
-It currently opens a two-page journey before the form. That's right for a cold
-visitor and wrong for the decided parent — who is persona #1 and now sees the
-button, then gets sent *away* from a form.
-
-**Recommendation:** keep the journey, but give the journey's first page a
-secondary "Skip to the form" link. Two taps saved for the people most likely to
-convert.
+The walkthrough stays for cold visitors. Its first page now carries
+**"Already decided? Skip to the enrollment form"** right under the title, above
+the fold, rather than after 1,500px of syllabus. Two taps saved for the ones
+most likely to convert.
 
 ---
 
-## What changed this round
+## Contact and identity
 
-- **"Continue to enrollment"** pointed at an empty third journey page, then
-  tried to focus an element that did not exist. The journey is two pages; the
-  button now closes the walkthrough and lands on the Enroll screen.
-- **"enroll in Term 1 first"** opened the form *underneath* the open modal, so
-  the tap looked dead. It now closes the card and reaches the form.
-- **The journey had no way out on a phone** — the desktop Back/✕ bar is hidden
-  there. Added a close button in the progress rail.
-- **The tab bar was covered** by the journey overlay and the dimmed modal layer.
-  It now outranks both, and tapping any tab dismisses an open card.
-- **"Enrol" → "Enroll"** everywhere, with a new pen glyph on the raised tab.
-- **The home CTA** moved above the fold at 844, 740 and 667px by cutting the
-  decorative tag row, the duplicated stat grid, and an oversized hero.
-- **Tap targets** under 44px raised to 44px.
+- **The logo is a link** to
+  [facebook.com/CordilleraSchoolofDigitalArts](https://www.facebook.com/CordilleraSchoolofDigitalArts)
+  (new tab, labelled for screen readers).
+- **A Messenger button** beside it opens
+  [m.me/CordilleraSchoolofDigitalArts](https://m.me/CordilleraSchoolofDigitalArts) —
+  `m.me` opens a chat, `facebook.com` opens the Page, so both exist.
+- **0925 787 4791** · Noelle Quitos or Jofel Valencia.
+
+## What changed in this round
+
+- **Refund policy** written into Fees, Help, the receipt and the parent email.
+- **Phone number** (0925 787 4791) and the two registrar names on Help and the
+  receipt, as `tel:` links.
+- **Logo → Facebook Page**, plus a Messenger button in the app bar. The
+  self-containment check was updated: hyperlinks are places a tap can go, not
+  assets the page loads, so `src` remains strictly inline while `href` may
+  leave.
+- **Home**: the four-cell countdown became one line ("38 days to go"), which
+  put "Reserve a seat" above the fold; the brochure became a quiet link.
+- **Terms**: a four-row schedule table above the cards.
+- **Fees**: one-line hints on closed accordions, including the refund policy.
+- **Enrol**: the walkthrough offers "Skip to the enrollment form".
+- **Unopened terms**: the pooling banner is at the top, with a jump to the form.

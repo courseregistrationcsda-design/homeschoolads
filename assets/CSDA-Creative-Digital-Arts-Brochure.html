@@ -176,11 +176,16 @@ ol.steps li::before{content:counter(s);position:absolute;left:-2.8mm;top:0;width
 ol.steps li b{color:var(--ink);font-weight:700}
 ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:auto;
-  border-top:1.4pt solid var(--ink);padding-top:3mm}
+/* Three blocks share one row: call, email, address. A full-width "Call us"
+   row cost 33px and pushed the page past A4, so the number sits beside the
+   email instead. */
+.contact{display:grid;grid-template-columns:auto 1fr 1fr;gap:3mm 5mm;margin-top:auto;
+  border-top:1.4pt solid var(--ink);padding-top:2.6mm;align-items:start}
 .contact span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.14em;
   text-transform:uppercase;color:var(--faint);margin-bottom:1.2mm}
 .contact b{font-size:8.6pt;font-weight:700;line-height:1.4}
+.contact i{display:block;font-style:normal;font-size:6.8pt;color:var(--faint);margin-top:.6mm;
+  line-height:1.3}
 
 /* ── term hero ── */
 .hero{position:relative;height:86mm;border-radius:2.4mm;overflow:hidden;background:#0d0b12;margin-bottom:4.5mm}
@@ -231,6 +236,9 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
   text-transform:uppercase;color:var(--lime);margin-bottom:2mm}
 .back-cta ul{margin:0;padding:0;list-style:none}
 .back-cta li{font-size:8.4pt;color:#d8d3e6;padding:1.4mm 0;border-bottom:.5pt solid rgba(255,255,255,.12);line-height:1.4}
+.back-refund{margin:3mm 0 0;font-size:7.6pt;line-height:1.45;color:#d8d3e6;
+  border-top:.5pt solid rgba(255,255,255,.12);padding-top:2.2mm}
+.back-refund b{color:#fff}
 .back-cta li b{color:#fff;display:inline-block;min-width:22mm;font-family:var(--display);font-weight:800;font-size:7pt;
   letter-spacing:.1em;text-transform:uppercase}
 .back .shot{margin:auto -18mm 0;padding-top:6mm}
@@ -260,7 +268,7 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
   </div>
 
   <p class="cover-note">
-    Term 1 runs January 8, 2027 to February 26, 2027 &middot; enrolment is by email &middot; TLE-ICT aligned &middot; online or onsite in Baguio
+    Term 1 runs January 8, 2027 to February 26, 2027 &middot; enrollment is by email &middot; TLE-ICT aligned &middot; online or onsite in Baguio
   </p>
 
   <div class="cover-strip">
@@ -492,7 +500,7 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
   <p class="lede">Fees are <b>per term of 8 sessions</b>. Year figures assume all four terms at the same rate.
   Prices are in Philippine pesos.</p>
 
-  <div class="fee-band">Early bird — <b>10% off</b> if you enrol by Monday, December 28, 2026</div>
+  <div class="fee-band">Early bird — <b>10% off</b> if you enroll by Monday, December 28, 2026</div>
   <table class="tbl fees">
     <thead><tr><th></th><th>Online</th><th>Onsite</th></tr></thead>
     <tbody>
@@ -552,7 +560,7 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
     <div class="promo">
       <span class="tag">Early bird</span>
       <b>10% off the term fee</b>
-      <p>Enrol by December 28, 2026 and pay PHP 3,600 online or PHP 4,680 onsite, instead of PHP 4,000 / PHP 5,200.</p><p>Applies to your own child’s term fee and stacks with the sibling bundle.</p>
+      <p>Enroll by December 28, 2026 and pay PHP 3,600 online or PHP 4,680 onsite, instead of PHP 4,000 / PHP 5,200.</p><p>Applies to your own child’s term fee and stacks with the sibling bundle.</p>
     </div>
     
     <div class="promo">
@@ -576,7 +584,7 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 
   <h3 class="sh">What a term actually totals</h3>
   <table class="tbl plans2">
-    <thead><tr><th>Enrolment</th><th>Online</th><th>Onsite</th></tr></thead>
+    <thead><tr><th>Enrollment</th><th>Online</th><th>Onsite</th></tr></thead>
     <tbody>
       <tr><td>One child, regular rate</td><td>PHP 4,000</td><td>PHP 5,200</td></tr>
       <tr class="hi"><td>One child, early bird</td><td>PHP 3,600</td><td>PHP 4,680</td></tr>
@@ -596,15 +604,15 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 </section>
 
 <section class="page">
-  <header class="ph"><span class="ph-k">Enrolment</span><span class="ph-n">9</span></header>
-  <h2 class="h2">How to enrol in Term 1</h2>
+  <header class="ph"><span class="ph-k">Enrollment</span><span class="ph-n">9</span></header>
+  <h2 class="h2">How to enroll in Term 1</h2>
   <p class="lede">Enrollment is by email. Nothing is paid online and no card details are ever collected on the
-  programme page — the page records your intent to enrol, and a registrar takes it from there.</p>
+  programme page — the page records your intent to enroll, and a registrar takes it from there.</p>
 
   <ol class="steps">
     <li><b>Choose your plan.</b> Online or onsite, one child or siblings, and a payment plan — full, two instalments, or three stages at 50 / 30 / 20.</li>
     <li><b>Submit the enrollment form.</b> Open the programme page, choose <em>Enroll in Term 1</em>, and fill in the student and parent details. A parent or guardian contact number is required.</li>
-    <li><b>A registrar calls you.</b> CSDA verifies the enrolment and the accuracy of your details by phone. Your seat is held, not confirmed, until this call happens.</li>
+    <li><b>A registrar calls you.</b> CSDA verifies the enrollment and the accuracy of your details by phone. Your seat is held, not confirmed, until this call happens.</li>
     <li><b>First payment on confirmation.</b> Once the registrar confirms your seat, the first payment falls due and CSDA emails the payment instructions and the official registration form.</li>
     <li><b>Receipt, then class link.</b> Every payment is receipted. Online students get the Discord class link by email before the first session.</li>
   </ol>
@@ -652,7 +660,12 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 
   <div class="contact">
     <div>
-      <span>Enrol or ask a question</span>
+      <span>Call us</span>
+      <b>0925 787 4791</b>
+      <i>Look for Noelle Quitos or Jofel Valencia</i>
+    </div>
+    <div>
+      <span>Enroll or ask a question</span>
       <b>horizonenrollments.csda@gmail.com</b>
     </div>
     <div>
@@ -690,10 +703,12 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
     <div class="back-cta">
       <span>Three ways to reach us</span>
       <ul>
+        <li><b>Call</b> 0925 787 4791 &mdash; Noelle Quitos or Jofel Valencia</li>
         <li><b>Email</b> horizonenrollments.csda@gmail.com</li>
-        <li><b>Enrol online</b> the CSDA Creative Digital Arts programme page</li>
         <li><b>Visit</b> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</li>
       </ul>
+      <p class="back-refund"><b>Refunds</b> are applicable only before the fourth meeting.
+      After the fourth session the term fee is no longer refundable.</p>
     </div>
 
     <figure class="shot tall">
@@ -702,7 +717,7 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 
     <p class="back-fine">Cordillera School of Digital Arts &middot; Creative Digital Arts Program &middot;
     fees in Philippine pesos &middot; early-bird offer ends Monday, December 28, 2026 &middot; brochure prepared
-    December 2026; confirm current fees at enrolment.</p>
+    December 2026; confirm current fees at enrollment.</p>
   </div>
 </section>
 </body>
