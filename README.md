@@ -1,14 +1,22 @@
 # Creative Digital Arts Program — Interactive Ad
 
-Interactive web ad for **Cordillera School of Digital Arts' Creative Digital Arts Program** — a full-year creative skills journey for homeschoolers (Grades 4–10).
+Interactive web ad for **Cordillera School of Digital Arts' Creative Digital Arts Program** — a full-year creative skills journey for homeschoolers, creatives, hobbyists and students (Grades 4–10).
 
 Recreated from the original poster (`assets/poster.jpg`) as a standalone, animated HTML page.
+Open to the general public, not only homeschooled students.
+
+> **Building the next programme ad? Start with [`TEMPLATE.md`](TEMPLATE.md).**
+> It carries the rules, the UX system, the data model and the SOPs this build
+> settled on — including the traps that cost real time.
+> Reference docs: `MARKUP.md` (how the file works), `USER-JOURNEYS.md` (ten
+> personas and the fold tests).
 
 ## What's inside
 
 | File | Purpose |
 |---|---|
 | `index.html` | The entire interactive ad — markup, styles, and logic in one file. |
+| `TEMPLATE.md` | Rules, UX system and SOPs for reusing this app on a new programme. |
 | `api/enroll.js` | Serverless function: emails the school + the student on enrollment. |
 | `api/notify.js` | Serverless function: emails the school on Coming Soon waitlist signups. |
 | `lib/email.js` | Resend + SMTP transports, validation, and escaping helpers. |
