@@ -525,6 +525,18 @@ page-layer rules above them.
 the term data, so Terms 2–4 get their dates, outline, price and a waitlist
 button from one template.
 
+### Who the programme is for
+
+**Homeschoolers, Grades 4–10 — and creatives, hobbyists and students from the
+general public.** The programme is not restricted to homeschooled students; the
+page says so on the first screen (`.hero-sub` plus `.hero-note`), on the stat
+grid, in the receipt, on Help, in the enrollment form's lede, in the noscript
+document, in the meta description, and in the brochure.
+
+One exception: "homeschooler" is also a **price tier** in Bring-a-Friend
+(PHP 500 homeschooler + PHP 650 friend, same day) and that wording is
+deliberately unchanged — it names a discounted rate, not the audience.
+
 ### Refund policy
 
 One paragraph, stated in five places (Fees accordion, Help, receipt,

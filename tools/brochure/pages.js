@@ -40,7 +40,7 @@ module.exports = (D, K) => {
   <img class="cover-logo" src="${K.logo}" alt="Cordillera School of Digital Arts">
   <p class="cover-kicker">Homeschool Enrichment Programme</p>
   <h1 class="cover-title">Creative<br>Digital Arts<br><span>Program</span></h1>
-  <p class="cover-sub">A full-year creative skills journey<br>for homeschoolers, Grades 4\u201310</p>
+  <p class="cover-sub">A full-year creative skills journey<br>for homeschoolers, creatives, hobbyists<br>and students \u2014 Grades 4\u201310</p>
 
   <div class="cover-terms">
     ${terms.map((t) => `<div><span>Term ${t.k}</span><b>${t.title}</b><i>${t.short}</i></div>`).join('')}
@@ -67,7 +67,8 @@ module.exports = (D, K) => {
 <section class="page">
   ${head('About the programme', 2)}
   <h2 class="h2">Four terms. One creative year.</h2>
-  <p class="lede">The Creative Digital Arts Program is a year of four short, focused terms for homeschoolers.
+  <p class="lede">The Creative Digital Arts Program is a year of four short, focused terms for homeschoolers
+  \u2014 and it is open to the general public, so creatives, hobbyists and students are welcome too.
   Each term is eight Friday sessions of 1.5 hours, taught live, and each one ends with a finished piece of work
   the student can show \u2014 not a worksheet. Terms run in sequence, so a student can join for a single term to try
   it, or stay for the year and build a portfolio.</p>
@@ -77,6 +78,7 @@ module.exports = (D, K) => {
       <h3>Who it is for</h3>
       <ul class="plain">
         <li>Homeschoolers in <b>Grades 4\u201310</b></li>
+        <li><b>Creatives, hobbyists and students</b> from the general public</li>
         <li>Beginners welcome \u2014 no portfolio needed</li>
         <li>No software experience needed on day one</li>
       </ul>

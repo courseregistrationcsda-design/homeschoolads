@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Creative Digital Arts Program — Cordillera School of Digital Arts</title>
-<meta name="description" content="A Full-Year Creative Skills Journey for Homeschoolers, Grades 4–10. Term 1: Graphic Design — Now Enrolling. Starts January 8, 2027." />
+<meta name="description" content="A Full-Year Creative Skills Journey in Creative Digital Arts — homeschoolers, creatives, hobbyists and students, Grades 4–10. Open to the general public. Term 1: Graphic Design — Now Enrolling. Starts January 8, 2027." />
 <meta name="theme-color" content="#221a3a" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Creative Digital Arts Program — CSDA Baguio" />
@@ -1437,25 +1437,34 @@
   /* On the phone the fold is the whole product. This block used to run to
      ~820px before the first button, so a parent who had already decided had
      to scroll a full screen to find "Reserve a seat". */
-  .phone .hero-kicker{margin-top:14px}
+  .phone .hero-kicker{margin-top:10px}
   .phone .hero-title{font-size:clamp(26px,7.8vw,32px)}
   .phone .hero-sub{margin-top:8px}
+  /* "Open to the general public" is the sentence that decides whether a
+     non-homeschooling parent keeps reading, so it sits with the audience line
+     rather than burying itself in Help. Two lines of 12px, not a paragraph. */
+  .hero-note{
+    display:block;margin-top:3px;font-size:var(--fs-sm);font-weight:600;line-height:1.3;
+    color:var(--t-money);letter-spacing:0;text-transform:none;
+  }
+  .phone .hero-sub{font-size:13px;line-height:1.3}
+  .phone .hero-note{font-size:12px;line-height:1.3;margin-top:2px}
   .phone .hero-tags{display:none}
   .phone .hero-date{margin-top:9px}
-  .phone .count-card{margin-top:14px}
+  .phone .count-card{margin-top:11px}
   /* The count card directly above already says 8 sessions, Fridays 3:30–5:00,
      Grades 4–10 and 2 ways to attend. Repeating all four in a grid pushed the
      one button this screen exists for below the fold, so on the phone the
      grid goes and the card stays. */
   .phone .stat-grid{display:none}
-  .phone .hero{aspect-ratio:2/1;max-height:22vh}
+  .phone .hero{aspect-ratio:2.4/1;max-height:20vh}
   /* the four cells are for scanning, not reading — big enough to register at a
      glance, small enough to leave the CTA on the first screen */
   .phone .countdown .num{font-size:clamp(20px,6.6vw,26px);line-height:1}
   .phone .countdown .lbl{font-size:9px;letter-spacing:.1em}
-  .phone .countdown{gap:5px;margin-top:9px}
+  .phone .countdown{gap:5px;margin-top:8px}
   .phone .countdown .cell{padding:7px 4px;border-radius:9px}
-  .phone .count-card{padding:12px 14px}
+  .phone .count-card{padding:11px 14px}
   .phone .count-card__foot{font-size:var(--fs-sm);line-height:1.35}
   .phone .count-next{font-size:var(--fs-sm);line-height:1.35}
   /* The four cells stay on the phone. Ticking seconds is the whole point of the
@@ -1470,7 +1479,7 @@
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
   @media (max-height:700px){
-    .phone .hero{max-height:16vh}
+    .phone .hero{max-height:14vh}
     .phone .hero-kicker{margin-top:10px}
     .phone .count-card{padding:10px 12px}
     .phone .count-card__foot,.phone .count-next{margin-top:6px}
@@ -1996,7 +2005,8 @@
        static document carries the essentials instead. -->
   <div class="noscript-doc">
     <p class="noscript-lead"><strong>Cordillera School of Digital Arts</strong> — Creative Digital Arts Program,
-       a full-year creative skills journey for homeschoolers in Grades 4&ndash;10.
+       a full-year creative skills journey for homeschoolers, creatives, hobbyists and
+       students in Grades 4&ndash;10 &mdash; open to the general public.
        Fridays 3:30&ndash;5:00 PM, online or on site in Baguio.</p>
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
        PHP 4,680 on site with the early-bird rate until Monday, December 28, 2026.</p>
@@ -2050,7 +2060,8 @@
         <p class="hero-kicker">A full-year creative skills journey</p>
         <h1 class="hero-title" id="homeTitle">Creative Digital<br>Arts Program</h1>
         <p class="hero-date" id="next-term-line">Term 1 Starts January 8, 2027</p>
-        <p class="hero-sub">Homeschoolers, Grades 4&ndash;10</p>
+        <p class="hero-sub">Homeschoolers, Grades 4&ndash;10 &middot; Creatives, Hobbyists and Students
+          <span class="hero-note">Open to the general public &mdash; you do not have to be homeschooled to join.</span></p>
         <div class="hero-tags" aria-hidden="true">
           <span class="hero-tag">Design it</span><span class="hero-tag">Illustrate it</span>
           <span class="hero-tag">Bring it to life</span><span class="hero-tag">Tell a story</span>
@@ -2072,7 +2083,7 @@
         <div class="stat-grid">
           <div><b>8</b><span>sessions per term</span></div>
           <div><b>Fri &middot; 3:30&ndash;5:00</b><span>one afternoon a week</span></div>
-          <div><b>Grades 4&ndash;10</b><span>homeschoolers</span></div>
+          <div><b>Grades 4&ndash;10</b><span>open to everyone</span></div>
           <div><b>2</b><span>ways to attend</span></div>
         </div>
 
@@ -2392,7 +2403,7 @@
             <h2 class="page-title">Program <span class="accent">Details</span></h2>
 
             <dl class="facts">
-              <div><dt>Who</dt><dd>Homeschoolers, Grades 4&ndash;10</dd></div>
+              <div><dt>Who</dt><dd>Homeschoolers, Grades 4&ndash;10 &middot; open to the public</dd></div>
               <div><dt>When</dt><dd>January 8 &ndash; February 26, 2027</dd></div>
               <div><dt>Frequency</dt><dd>Fridays, 3:30 PM &ndash; 5:00 PM</dd></div>
               <div><dt>Mode</dt><dd>Online (live via Discord) &amp; Onsite &mdash; laptop &amp; drawing tablet provided</dd></div>
@@ -3377,7 +3388,7 @@
             <p class="pay-note" id="pay-note"></p>
           </div>
 <p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
-         Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10</p>
+         Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10 &middot; open to the public</p>
 <form class="form" id="enroll-form" novalidate>
          <div class="row">
            <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
@@ -4602,7 +4613,8 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
           </button>
           <div class="acc__body" id="acc2-2" hidden>
-            <p>Homeschoolers in Grades 4&ndash;10.</p>
+            <p>Homeschoolers in Grades 4&ndash;10 &mdash; and creatives, hobbyists and students
+               from the general public. You do not have to be homeschooled to join.</p>
             <p>Students attend online, live via Discord, or on site at the Baguio campus &mdash; one Friday afternoon a week, 3:30&ndash;5:00 PM.</p>
           </div>
         </div>
