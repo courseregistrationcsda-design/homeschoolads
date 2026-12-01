@@ -94,8 +94,6 @@
   @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(18px,-22px) scale(1.06)}}
   .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(34,26,58,.07) 1px, transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(to bottom, black 0%, transparent 55%);mask-image:linear-gradient(to bottom, black 0%, transparent 55%)}
 
-  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 40px}
-
   /* ---------- launch animation ----------
      No `forwards` fill: the resting state lives in the base rule so hover
      transforms still work once the intro has played. */
@@ -144,54 +142,6 @@
   .splash.gone{opacity:0;visibility:hidden;pointer-events:none}
   /* the page behind must not scroll while the splash is up */
   body.splashing{overflow:hidden}
-
-  /* ---------- header ---------- */
-  header{text-align:center;padding:18px 0 6px}
-  .eyebrow{
-    display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    /* .22em tracking is wide enough that on a phone this line wraps — and a
-       wrapped inline-flex drops :before onto its own line, so the left rule ended
-       up beside the first line and the right rule beside the second, floating in
-       the middle of the text. Below 560px the rules are dropped entirely and the
-       tracking tightened. */
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:600;letter-spacing:.18em;
-    font-size:var(--fs-sm);line-height:var(--lh-snug);text-transform:uppercase;color:var(--ink-soft);
-  }
-  .eyebrow::before,.eyebrow::after{content:"";flex:0 0 auto;width:28px;height:1px;background:#c9c4b8}
-  h1{
-    /* Two-line all-caps lockup. Three separate problems, three separate knobs:
-       (1) line-height .95 put the lines inside each other — the ink gap measured
-           0.30x the cap height; 1.06 gives 0.45x.
-       (2) letter-spacing -.02em closed up the word spaces in Archivo 900 so that
-           CREATIVE DIGITAL read as one word. Negative tracking is right for a
-           display lockup, but it must be paired with word-spacing: at -.015em
-           tracking the word gaps collapse to ~5px against a 12px letter gap.
-           +.08em word-spacing restores them to ~50px. Do not fix the crowding by
-           loosening tracking instead — that opens the letters and leaves the
-           words just as merged.
-       (3) the clamp floor of 38px was set for the fallback font. Real Archivo is
-           much wider: at 38px the wordmark wrapped to FOUR lines on a 320px
-           phone. The floor is 30px, which holds two lines from 360px up. */
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
-    font-size:clamp(30px,7vw,72px);line-height:1.06;letter-spacing:-.015em;
-    word-spacing:.08em;
-    color:var(--ink);margin:14px 0 12px;text-transform:uppercase;
-  }
-  h1 .shine{
-    background:linear-gradient(100deg,var(--ink) 20%, #5b4a9a 40%, var(--ink) 60%);
-    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-    animation:shine 6s ease-in-out infinite;
-  }
-  @keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
-  .subtitle{
-    /* was italic. Archivo's oblique at 700 is muddy at this size, and italic on a
-       two-line sentence is harder to read than roman. Weight carries the
-       emphasis instead. */
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:700;font-style:normal;
-    color:var(--t-green);font-size:clamp(14px,2.2vw,20px);line-height:var(--lh-snug);
-    letter-spacing:.005em;
-  }
-  .subtitle b{color:var(--green-dark)}
 
   /* ---------- term panels ---------- */
   .terms{
@@ -314,96 +264,15 @@
     font-size:clamp(16px,2.6vw,24px);color:var(--emerald);text-transform:uppercase;
   }
   .tagline .story{color:var(--red)}
+  /* In the phone the tagline is the line under the hero, not a masthead: it
+     drops to sentence-scale so it does not compete with the H1 above it. */
+  .screen .tagline{
+    font-size:var(--fs-sm);letter-spacing:.13em;font-weight:800;
+    color:var(--t-green);margin:14px 2px 4px;line-height:1.6;
+  }
+  .screen .tagline .story{color:var(--ember)}
   .tagline .sep{opacity:.5;margin:0 6px}
 
-  /* ---------- detail cards ----------
-     The 4-card grid that used to sit under the tagline has been removed: it
-     repeated the term panels above it word for word. The .card rules stay
-     because .pill (used by every popup) is defined in this block. */
-  .details{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
-  .card{
-    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 16px 16px;position:relative;
-    transition:transform .3s, box-shadow .3s, border-color .3s;
-  }
-  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-  .card h4{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-size:var(--fs-base);letter-spacing:.08em;text-transform:uppercase;line-height:var(--lh-snug)}
-  .card h4 span{display:block;font-size:var(--fs-lg);letter-spacing:.02em;margin-top:2px}
-  .card .sub{font-size:var(--fs-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;font-weight:600}
-  .card ul{list-style:none;margin:14px 0 14px;display:grid;gap:7px}
-  .card li{font-size:var(--fs-base);color:var(--t-body);display:flex;gap:8px;align-items:flex-start}
-  .card li::before{content:"•";font-weight:900;margin-top:-1px}
-  .pill{
-    display:inline-flex;align-items:center;gap:6px;color:#fff;
-    font-size:var(--fs-sm);font-weight:700;padding:8px 12px;border-radius:999px;width:100%;justify-content:center;
-  }
-  .pill .star{display:inline-flex;align-items:center;font-size:var(--fs-xs)}
-  .pill .star .i{width:.95em;height:.95em}
-  .c1 h4{color:var(--slate)} .c1 .pill{background:var(--slate)}
-  .c2 h4{color:#a61c1c} .c2 .pill{background:#a61c1c}
-  .c3 h4{color:#b85c0e} .c3 .pill{background:#c25e0a}
-  .c4 h4{color:var(--emerald)} .c4 .pill{background:var(--emerald)}
-  .card.active-card{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18), var(--shadow)}
-  .card .cta{
-    margin-top:12px;width:100%;border:none;cursor:pointer;
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-    font-size:var(--fs-sm);padding:12px;border-radius:12px;transition:transform .2s, filter .2s;
-  }
-  .card .cta:active{transform:scale(.98)}
-  .c1 .cta{background:var(--t-money);color:#fff}
-  .c1 .cta:hover{filter:brightness(1.08)}
-  .card.locked-card .cta{background:#f3f4f6;color:var(--t-faint);border:1px dashed #d1d5db}
-  .card.locked-card{opacity:.92}
-
-  /* ---------- info bar + countdown ---------- */
-  /* Two columns: facts on the left, countdown on the right. The schedule sits
-     under the facts as two stacked lines, so nothing wraps or lands mid-row. */
-  .info-bar{
-    margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-    padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    gap:26px;align-items:center;
-    box-shadow:0 8px 24px rgba(34,26,58,.06);
-  }
-  .info-facts{
-    display:flex;align-items:center;gap:26px;min-width:0;
-  }
-  .info-sched{
-    padding-left:26px;border-left:1px solid var(--line);min-width:0;
-  }
-  .info-bar .big{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;color:var(--emerald);font-size:var(--fs-xl);letter-spacing:.02em;text-transform:uppercase;line-height:var(--lh-tight)}
-  .info-bar .small{font-size:var(--fs-base);color:var(--t-body);margin-top:4px;font-weight:600}
-  .info-bar .small strong{color:var(--ink)}
-  /* schedule: two deliberate lines, not a wrapped paragraph */
-  .info-sched .big{font-size:var(--fs-md);white-space:nowrap;color:var(--ink)}
-  .info-sched .small{text-transform:none;letter-spacing:0;font-weight:600;color:var(--t-body)}
-  .divider{width:1px;align-self:stretch;background:linear-gradient(to bottom, transparent, #d1d5db, transparent)}
-  .count-wrap{text-align:center;min-width:0}
-  .countdown{display:flex;gap:10px;justify-content:center}
-  /* ~2/3 of the right-hand column: 4 cells + 3 gaps + side padding */
-  .countdown .cell{
-    background:var(--ink);color:#fff;border-radius:14px;
-    padding:13px 8px;min-width:clamp(64px,7.2vw,72px);text-align:center;
-  }
-  .countdown .num{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;font-size:clamp(25px,3.1vw,32px);line-height:1;font-variant-numeric:tabular-nums}
-  .countdown .lbl{font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;opacity:.72;margin-top:5px}
-  .count-label{
-    text-align:center;font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);font-weight:800;margin-bottom:9px;line-height:var(--lh-snug);
-  }
-  /* Names the term and its date under the countdown, so "which term?" is
-     answered without hunting for it — and so the roll-over is legible when
-     Term 1 starts and the counter re-points at Term 2. */
-  .count-label .count-sub{
-    display:block;margin-top:3px;font-size:var(--fs-xs);letter-spacing:.1em;
-    color:var(--t-faint);font-weight:700;
-  }
-  .count-next{
-    text-align:center;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;
-    color:var(--t-faint);font-weight:700;margin-top:7px;
-  }
-  .count-next[hidden]{display:none}
-
-  .actions{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .btn{
     border:none;cursor:pointer;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
     letter-spacing:.06em;text-transform:uppercase;font-size:var(--fs-base);
@@ -433,9 +302,6 @@
     font-family:'Inter',sans-serif;font-weight:600;font-size:var(--fs-sm);letter-spacing:.01em;
     text-transform:none;color:var(--t-muted);margin-top:2px;
   }
-  @media (max-width:620px){
-    .actions{flex-direction:column;align-items:stretch}
-  }
 
   footer{text-align:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
   footer .school{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:700;font-size:var(--fs-lg);color:var(--ink-soft)}
@@ -445,10 +311,11 @@
 
   /* ---------- modal ---------- */
   .overlay{
-    position:fixed;inset:0;z-index:200;background:rgba(20,16,40,.55);backdrop-filter:blur(6px);
+    position:fixed;inset:0;z-index:200;display:grid;background:rgba(20,16,40,.55);backdrop-filter:blur(6px);
     display:grid;place-items:center;padding:20px;overflow-y:auto;
     opacity:0;pointer-events:none;transition:opacity .25s;
   }
+  .overlay[hidden]{display:none}
   .overlay.open{opacity:1;pointer-events:auto}
   /* 520px was sized for a short bullet list. These popups now carry a
      session-by-session syllabus, so the card gets room to breathe — the body
@@ -591,15 +458,15 @@
   .form input:focus,.form select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(34,26,58,.12)}
   .form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .discounts{
-    border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#fcfcfa;
+    border:1px solid var(--line);border-radius:var(--r);padding:12px 12px;background:#fcfcfa;
   }
   .discounts-title{
     font-size:var(--fs-xs);font-weight:800;letter-spacing:.12em;text-transform:uppercase;
     color:var(--t-muted);margin-bottom:9px;
   }
   .disc-opt{
-    display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;
-    cursor:pointer;transition:background .18s;margin-bottom:4px;
+    display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:10px;
+    cursor:pointer;transition:background .18s;margin-bottom:2px;
   }
   .disc-opt:hover{background:#f4f3ee}
   .disc-opt input{
@@ -617,9 +484,16 @@
   .disc-body{min-width:0;flex:1}
   .disc-name{
     font-size:var(--fs-base);font-weight:800;color:var(--ink);line-height:var(--lh-snug);
-    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    text-transform:none;letter-spacing:0;
   }
-  .disc-note{font-size:var(--fs-sm);color:var(--t-muted);margin-top:2px;line-height:var(--lh-body)}
+  /* the checkbox and its value hold the row's two ends; the label never
+     stretches the value off the edge */
+  .disc-opt{align-items:flex-start}
+  .disc-note{
+    font-size:var(--fs-sm);color:var(--t-muted);margin-top:2px;line-height:1.45;
+    text-transform:none;letter-spacing:0;
+  }
   .disc-chip{
     font-size:var(--fs-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;
     padding:2px 7px;border-radius:999px;background:#dff0c8;color:#3f6b0f;
@@ -1049,14 +923,6 @@
   /* exactly one of the two copies, so the reset is invisible */
   @keyframes cardFlow1{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @keyframes cardFlow2{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  .art-fallback{
-    padding:28px 20px;font-size:var(--fs-base);color:var(--t-muted);text-align:center;line-height:var(--lh-body);
-  }
-  .art-missing{
-    display:block;padding:40px 20px;text-align:center;
-    font-size:var(--fs-base);color:var(--t-muted);line-height:var(--lh-body);
-  }
-
   .page-copy{min-width:0}
   .eyebrow-sm{
     font-size:var(--fs-xs);font-weight:800;letter-spacing:.18em;text-transform:uppercase;
@@ -1068,48 +934,6 @@
   }
   .page-title .accent{color:var(--t-green)}
   .page-sub{font-size:var(--fs-md);color:var(--t-faint);font-weight:600;margin-top:6px;letter-spacing:.04em}
-
-  .learn-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 16px}
-  .learn-cols h4{
-    font-size:var(--fs-sm);font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--t-green);margin-bottom:9px;
-  }
-  .dot-list{list-style:none;display:grid;gap:7px}
-  .dot-list li{font-size:var(--fs-base);color:var(--t-body);display:flex;gap:7px;line-height:var(--lh-body)}
-  .dot-list li::before{content:"";width:5px;height:5px;border-radius:50%;background:#8ac926;
-    flex:0 0 auto;margin-top:7px}
-
-  .aligned{
-    /* was #619d1a with white text — 3.3:1 — and set in oblique at 12px with .14em
-       tracking, which is three readability strikes at once on a two-word chip.
-       Darker green gives 6.3:1; roman instead of oblique. */
-    display:inline-block;background:#3f6b0f;color:#fff;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
-    font-weight:800;font-style:normal;font-size:var(--fs-sm);letter-spacing:.1em;text-transform:uppercase;
-    padding:7px 18px;margin:4px 0 18px;
-    clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
-  }
-
-  /* Two columns, not four: the syllabus above makes this column tall, and four
-     cramped cells under it read as an afterthought. */
-  .quick-facts{
-    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
-    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;
-  }
-  .quick-facts div{background:#fff;padding:11px 10px;text-align:center}
-  .quick-facts strong{display:block;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
-    font-size:var(--fs-md);color:var(--ink);line-height:var(--lh-tight)}
-  .quick-facts span{display:block;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
-    color:var(--t-muted);font-weight:700;margin-top:3px}
-
-  .btn-journey{
-    /* #619d1a put white 13px text at 3.3:1 — below AA for the most-clicked
-       control on the page. #46790f measures 5.5:1 and still reads as CSDA green. */
-    width:100%;justify-content:center;background:#46790f;color:#fff;
-    box-shadow:0 12px 26px rgba(70,121,15,.3);
-  }
-  .btn-journey:hover{background:#3a650c;transform:translateY(-2px);box-shadow:0 16px 32px rgba(70,121,15,.34)}
-  .btn-journey span{transition:transform .2s}
-  .btn-journey:hover span{transform:translateX(4px)}
 
   /* facts list */
   .facts{display:grid;gap:9px;margin:16px 0 18px}
@@ -1200,7 +1024,9 @@
     font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;font-size:var(--fs-md);color:var(--ink);
     font-variant-numeric:tabular-nums;white-space:nowrap;
   }
-  .plan-note{font-size:var(--fs-xs);color:var(--t-faint);margin:8px 0 0;line-height:var(--lh-body)}
+  /* 11px on the tinted card measured 4.46:1 — the smallest step in the scale is
+     only allowed on the plain paper ground. */
+  .plan-note{font-size:var(--fs-sm);color:var(--t-muted);margin:8px 0 0;line-height:var(--lh-body)}
   @media (max-width:700px){
     .plan-row{grid-template-columns:1fr}
   }
@@ -1231,18 +1057,17 @@
   /* The column is measured in steps now rather than one-off numbers, so the
      whole page breathes at one rhythm: 14 / 36 / 30 / 34. */
   .enroll-wrap{text-align:center;max-width:620px;margin:6px auto 0;padding:6px 0 4px}
-  .enroll-lede{font-size:var(--fs-md);color:var(--t-body);line-height:var(--lh-body);margin:14px auto 0;max-width:460px}
   .enroll-lede strong{color:var(--ink)}
   .enroll-trust{font-size:var(--fs-sm);letter-spacing:.05em;color:var(--t-muted);font-weight:700;
     text-transform:uppercase;margin:14px 0 0}
   .btn-enroll-big{
-    background:var(--t-money);color:#fff;font-size:var(--fs-md);padding:19px 46px;border-radius:999px;
-    box-shadow:0 14px 34px rgba(22,163,74,.32);
-    border:none;cursor:pointer;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
-    letter-spacing:.08em;text-transform:uppercase;transition:all .22s;
+    width:100%;background:var(--berry);color:#fff;font-size:var(--fs-md);padding:16px 20px;
+    border-radius:var(--r);box-shadow:0 14px 30px -14px rgba(153,3,64,.9);
+    border:none;cursor:pointer;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    letter-spacing:.01em;transition:background .2s,transform .2s,box-shadow .2s;
   }
-  .btn-enroll-big:hover{background:#15803d;transform:translateY(-2px);
-    box-shadow:0 18px 40px rgba(22,163,74,.38)}
+  .btn-enroll-big:hover{background:var(--berry-dark);transform:translateY(-1px);
+    box-shadow:0 18px 34px -14px rgba(153,3,64,.95)}
   .btn-enroll-big:active{transform:scale(.985)}
   /* This wrapper had no rule at all. Its three children were inline siblings in
      a block box, so: the note sat flush under the button, the back link silently
@@ -1286,7 +1111,6 @@
        montage at the same scale for half the height. */
     .art-loop{grid-template-rows:repeat(2,minmax(0,1fr))}
     .art-loop .track:nth-child(3){display:none}
-    .learn-cols{grid-template-columns:1fr;gap:14px}
     .fee-grid{grid-template-columns:1fr}
     .perk-row{grid-template-columns:1fr}
     .quick-facts{grid-template-columns:1fr 1fr}
@@ -1302,17 +1126,8 @@
   @media (max-width: 900px){
     .terms{grid-template-columns:repeat(2,1fr)}
     .term-panel{min-height:340px}
-    .details{grid-template-columns:repeat(2,1fr)}
-    .info-bar{grid-template-columns:1fr;text-align:center}
-    .divider{display:none}
   }
   @media (max-width: 560px){
-    .wrap{padding:20px 14px 32px}
-    /* The eyebrow's uppercase range runs longer than the phone is wide, so below
-       560px it drops the flanking rules and the wide tracking rather than
-       wrapping and dragging :before into the middle of the text. */
-    .eyebrow{font-size:var(--fs-sm);letter-spacing:.12em}
-    .eyebrow::before,.eyebrow::after{display:none}
     .terms{grid-template-columns:1fr 1fr;gap:10px}
     .term-panel{min-height:280px}
     .term-panel .tab{font-size:var(--fs-sm);letter-spacing:.2em;padding:11px 12px 8px}
@@ -1322,23 +1137,548 @@
     .badge{top:44px;right:8px;font-size:var(--fs-xs);padding:5px 8px}
     .badge .dot{width:6px;height:6px}
     .lock{width:42px;height:42px;font-size:var(--fs-lg)}
-    .details{grid-template-columns:1fr}
     .form .row{grid-template-columns:1fr}
-    .info-bar{grid-template-columns:1fr;padding:18px;gap:18px}
-    .info-facts{flex-direction:column;align-items:flex-start;gap:14px}
-    .info-sched{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:12px;width:100%}
-    .info-sched .big{white-space:normal}
     .countdown .cell{min-width:0;flex:1 1 0;max-width:96px}
     .countdown{width:100%}
-    .actions .btn{width:100%;justify-content:center}
   }
   @media (max-width: 640px) and (orientation: portrait) and (hover: none){
     .term-panel{min-height:320px}
   }
-  @media print{
-    .bg,.actions,.toast{display:none}
-    .term-panel,.card{break-inside:avoid;box-shadow:none}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     APP SHELL
+     The ad is a phone-shaped app, not a scrolling page: a fixed bar, one
+     scrolling viewport holding absolutely-positioned screens, a push
+     overlay for detail, and a five-slot tab bar. Everything below the
+     shell — terms, fees, help — is the same content as before, re-framed.
+     Change the shell here, the content layer elsewhere.
+     ══════════════════════════════════════════════════════════════════════ */
+  :root{
+    --bar:60px;              /* app bar height                                  */
+    --tabs:66px;             /* tab bar, before the safe-area inset             */
+    --pad:16px;              /* the one horizontal gutter every screen shares   */
+    --maxw:460px;            /* the phone's widest comfortable measure          */
+    --berry:#990340;         /* act, pay, now — the one saturated surface       */
+    --berry-dark:#7a0233;
+    --green:#025e46;         /* open, save, success                             */
+    --green-soft:#e8f4ee;
+    --ember:#b45309;
+    --amber:#f0b429;
+    --teal:#0f7d8c;
+    --paper:#fffaf4;         /* page ground — never #fff as a page              */
+    --cream:#fbf5ec;
+    --line:#e9e0d4;
+    --r-sm:12px;
+    --r:16px;
+    --r-lg:22px;
   }
+
+
+  /* ---------- [hidden] must always win ----------
+     Several components set `display:grid/flex` on their children (.receipt div,
+     .screen, .row). A class-based display beats the UA sheet's [hidden] rule, so
+     a row that the JS marks hidden still paints — the receipt showed an empty
+     "2nd child" line for exactly this reason. One declaration fixes the class of
+     bug rather than the one instance. */
+  [hidden]{display:none!important}
+
+  .noscript-doc{max-width:var(--maxw,460px);margin:0 auto;padding:24px 20px 40px;
+    font-size:var(--fs-base);line-height:var(--lh-body);color:var(--t-body)}
+  .noscript-doc p+p{margin-top:12px}
+  .noscript-doc a{color:var(--berry);font-weight:700;word-break:break-word}
+  /* ---------- the frame ---------- */
+  .app-shell{
+    min-height:100dvh;display:grid;place-items:center;
+    padding:24px 16px;overflow:hidden;
+  }
+  .phone{
+    position:relative;width:100%;max-width:var(--maxw);
+    height:min(900px,calc(100dvh - 48px));
+    display:flex;flex-direction:column;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:34px;
+    overflow:hidden;
+    box-shadow:0 40px 100px -30px rgba(34,26,58,.35), 0 2px 6px rgba(34,26,58,.06);
+    isolation:isolate;
+  }
+
+  /* ---------- app bar ---------- */
+  .app-bar{
+    position:relative;z-index:30;flex:0 0 auto;
+    height:var(--bar);display:flex;align-items:center;gap:10px;
+    padding:0 14px;
+    background:rgba(255,250,244,.86);
+    backdrop-filter:blur(14px) saturate(1.4);
+    border-bottom:1px solid var(--line);
+  }
+  .app-bar__logo{width:auto;height:26px;flex:0 0 auto;object-fit:contain}
+  .app-bar__title{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1}
+  /* Two lines, not one truncated one: app names are read, not scanned. */
+  .app-bar__title strong{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:var(--fs-base);color:var(--ink);letter-spacing:-.01em;line-height:1.15;
+  }
+  .app-bar__pill{
+    flex:0 0 auto;font-size:var(--fs-xs);font-weight:800;letter-spacing:.06em;
+    color:var(--green);background:var(--green-soft);
+    border:1px solid #cfe6da;border-radius:999px;padding:5px 10px;
+  }
+  .app-bar__back{
+    flex:0 0 auto;width:34px;height:34px;margin-left:-6px;display:grid;place-items:center;
+    border:none;background:transparent;border-radius:50%;cursor:pointer;color:var(--ink);
+  }
+  .app-bar__back:hover{background:#f1ece2}
+  .app-bar__back svg{width:20px;height:20px;fill:currentColor}
+  .app-bar__back[hidden]{display:none}
+
+  /* ---------- viewport + screens ---------- */
+  .viewport{position:relative;flex:1 1 auto;min-height:0}
+  .screen{
+    position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    background:var(--paper);
+  }
+  .screen[hidden]{display:none}
+  .screen.is-entering{animation:screenIn .32s var(--ease) both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* The tab bar is inside the frame, not overlaying it, but the raised Enrol knob
+     hangs 19px above it — so the last block needs clearance to scroll clear of
+     that knob, not just of the bar. */
+  .screen-pad{padding:14px var(--pad) calc(var(--tabs) - 18px + env(safe-area-inset-bottom,0px))}
+
+  .screen-title{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:var(--fs-xl);letter-spacing:-.012em;line-height:var(--lh-tight);
+    color:var(--ink);margin-top:4px;
+  }
+  .screen-lede{
+    font-size:var(--fs-base);line-height:var(--lh-body);color:var(--t-body);
+    margin-top:6px;max-width:38ch;
+  }
+  .screen-note{
+    font-size:var(--fs-sm);color:var(--t-faint);margin-top:14px;text-align:center;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;border-radius:var(--r-lg);overflow:hidden;
+    background:#2f3e4d;box-shadow:0 14px 30px -14px rgba(34,26,58,.55);
+  }
+  .hero-art{position:absolute;inset:0}
+  .hero-veil{
+    position:absolute;inset:0;
+    background:linear-gradient(to top, rgba(12,10,26,.94) 2%, rgba(12,10,26,.72) 42%, rgba(12,10,26,.26) 72%, rgba(12,10,26,.10) 100%);
+  }
+  .hero-copy{position:relative;padding:96px 16px 16px;color:#fff}
+  .hero-kicker{
+    font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
+    font-weight:800;color:rgba(255,255,255,.82);
+  }
+  .hero-title{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:clamp(27px,8.2vw,34px);line-height:1.05;letter-spacing:-.015em;
+    word-spacing:.04em;text-transform:uppercase;
+    margin-top:6px;color:#fff;text-wrap:balance;
+  }
+  .hero-date{
+    margin-top:10px;font-size:var(--fs-sm);font-weight:700;color:#fff;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:4px 10px;display:inline-block;
+  }
+  .hero-sub{font-size:var(--fs-base);font-weight:600;color:rgba(255,255,255,.9);margin-top:8px}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .hero-tag{
+    font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;color:#fff;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:4px 9px;backdrop-filter:blur(4px);
+  }
+
+  /* ---------- countdown card ---------- */
+  .count-card{
+    margin-top:12px;border-radius:var(--r);padding:14px;
+    background:linear-gradient(160deg,#046b51,#024836);
+    color:#fff;box-shadow:0 12px 26px -16px rgba(2,94,70,.9);
+  }
+  /* The counter script writes "Term 1 starts in" plus a .count-sub date block
+     into #count-label, so this line must stay a normal block: a flex row would
+     turn the injected <span> into a sibling column. */
+  .count-card__eyebrow{
+    display:block;
+    font-size:var(--fs-xs);letter-spacing:.13em;text-transform:uppercase;font-weight:800;
+    color:#d7f0e5;line-height:1.3;
+  }
+  .count-card__eyebrow::before{
+    content:"";display:inline-block;vertical-align:middle;
+    width:7px;height:7px;margin-right:7px;border-radius:50%;background:#7ee2ad;
+    animation:pulseDot 2.4s infinite;
+  }
+  .count-card__eyebrow .count-sub{
+    display:block;margin-top:5px;
+    font-size:var(--fs-md);letter-spacing:0;text-transform:none;
+    color:#fff;font-weight:800;line-height:1.25;
+  }
+  @keyframes pulseDot{
+    0%{box-shadow:0 0 0 0 rgba(126,226,173,.7)}
+    70%{box-shadow:0 0 0 8px rgba(126,226,173,0)}
+    100%{box-shadow:0 0 0 0 rgba(126,226,173,0)}
+  }
+  .count-card .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+  .count-card .cell{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);
+    border-radius:11px;padding:9px 4px;text-align:center;min-width:0;
+  }
+  .count-card .num{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:clamp(22px,6.4vw,27px);line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .count-card .lbl{
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    opacity:.75;margin-top:4px;font-weight:700;
+  }
+  .count-card__foot{
+    margin-top:10px;font-size:var(--fs-sm);color:rgba(255,255,255,.82);line-height:1.4;
+  }
+  .count-card__foot strong{color:#fff}
+  .count-card .count-next{
+    margin-top:8px;font-size:var(--fs-xs);color:#d7f0e5;font-weight:700;
+  }
+
+  /* ---------- 2 × 2 bento ---------- */
+  .stat-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    margin-top:12px;background:var(--line);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  }
+  .stat-grid>div{
+    display:flex;flex-direction:column;gap:2px;min-width:0;
+    background:var(--paper);padding:12px 13px;
+  }
+  .stat-grid b{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    font-size:var(--fs-md);color:var(--ink);letter-spacing:-.01em;line-height:1.2;
+  }
+  .stat-grid span{font-size:var(--fs-sm);color:var(--t-muted);line-height:1.35}
+
+  /* ---------- primary CTA row ---------- */
+  .cta-row{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .cta-primary{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;padding:15px 18px;border:none;border-radius:var(--r);
+    background:var(--berry);color:#fff;cursor:pointer;
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    font-size:var(--fs-md);letter-spacing:.01em;text-align:left;
+    box-shadow:0 14px 26px -14px rgba(153,3,64,.85);
+    transition:background .18s var(--ease),transform .18s var(--ease);
+  }
+  .cta-primary:hover{background:var(--berry-dark);transform:translateY(-1px)}
+  .cta-primary:active{transform:translateY(0)}
+  .cta-primary svg{width:20px;height:20px;fill:currentColor;flex:0 0 auto}
+  .cta-brochure{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    padding:11px 14px;border-radius:var(--r);text-decoration:none;
+    border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);
+    font-size:var(--fs-base);font-weight:700;
+  }
+  .cta-brochure:hover{background:#f4ede1;color:var(--ink)}
+  .cta-brochure .btn-sub{
+    font-size:var(--fs-xs);font-weight:600;color:var(--t-muted);
+    border-left:1px solid var(--line);padding-left:8px;
+  }
+
+  /* ---------- section head with an action ---------- */
+  .sec-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:22px 0 10px;
+  }
+  .sec-head h2{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    font-size:var(--fs-lg);letter-spacing:-.01em;color:var(--ink);line-height:1.2;
+  }
+  .link-more{
+    flex:0 0 auto;background:none;border:none;padding:2px 0;cursor:pointer;
+    font-size:var(--fs-xs);font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--berry);
+  }
+  .link-more:hover{text-decoration:underline}
+
+  /* ---------- compact term rows ---------- */
+  .term-list{display:flex;flex-direction:column;gap:8px}
+  .term-row{
+    position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto 14px;
+    align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+    padding:9px 12px 9px 9px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--paper);
+    transition:border-color .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease);
+  }
+  .term-row:hover{
+    border-color:#d9cbba;transform:translateY(-1px);
+    box-shadow:0 10px 22px -16px rgba(34,26,58,.6);
+  }
+  .term-row__art{
+    position:relative;display:block;width:44px;aspect-ratio:1;border-radius:9px;
+    overflow:hidden;flex:0 0 auto;
+  }
+  .term-row__body{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .term-row__title{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    font-size:var(--fs-base);color:var(--ink);line-height:1.25;
+  }
+  .term-row__meta{font-size:var(--fs-xs);font-weight:700;color:var(--t-muted)}
+  .term-row__out{
+    font-size:var(--fs-xs);color:var(--t-faint);line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .row-badge{
+    flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--t-muted);background:var(--cream);border:1px solid var(--line);
+    border-radius:999px;padding:4px 8px;
+  }
+  .row-badge--open{color:#fff;background:var(--green);border-color:var(--green)}
+  .term-row__chev{width:14px;height:14px;fill:#b9af9f}
+
+
+  /* ---------- the four term cards, as list rows inside the phone --------
+     The desktop cards are tall posters in a 4-up grid. In a 390px column
+     that is a wall of image, so each card keeps its artwork as a header and
+     loses 200px of height — the copy and the status do the work. */
+  .screen .terms{grid-template-columns:1fr!important;gap:10px;margin:12px 0 0}
+  .panel-hint--app{
+    display:block;margin:14px 0 0;padding:0;border:none;text-align:left;
+    font-size:var(--fs-sm);color:var(--t-faint);font-weight:600;
+  }
+  .screen .term-panel{
+    min-height:0!important;height:auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr);
+    border-radius:var(--r-lg)!important;padding:0!important;overflow:hidden;
+    background:var(--paper)!important;
+    border:1px solid var(--line)!important;
+    box-shadow:none!important;
+  }
+  .screen .term-panel .visual{
+    order:-2;margin:0!important;flex:none!important;
+    aspect-ratio:16/9;height:auto!important;
+  }
+  .screen .term-panel .tab{
+    position:absolute;top:10px;left:10px;z-index:5;
+    border-radius:999px!important;padding:4px 9px!important;
+    font-size:10px!important;letter-spacing:.1em!important;
+  }
+  .screen .term-panel .badge{top:10px;right:10px;bottom:auto;left:auto}
+  /* the copy block sits under the picture on paper, so it flips to dark ink
+     (and the white artwork gradient behind it stays where it belongs) */
+  .screen .term-panel .meta{padding:12px 14px 14px!important;margin:0!important;background:transparent!important;color:var(--ink)!important}
+  .screen .term-panel .meta h3{
+    font-size:var(--fs-lg)!important;line-height:1.2!important;
+    color:var(--ink)!important;letter-spacing:-.01em!important;
+  }
+  .screen .term-panel .meta p{color:var(--t-muted)!important;opacity:1!important;font-size:var(--fs-sm)!important}
+  .screen .term-panel .meta .out{
+    white-space:normal!important;font-size:var(--fs-sm)!important;line-height:1.4!important;
+    background:var(--cream)!important;border:1px solid var(--line);color:var(--ink-soft)!important;
+    border-radius:10px;padding:5px 9px;
+  }
+  .screen .term-panel .lock{width:44px;height:44px}
+  .screen .term-panel:hover,.screen .term-panel:focus-visible{transform:none;box-shadow:0 10px 24px -18px rgba(34,26,58,.7)!important}
+  /* ---------- fees accordions + help ---------- */
+  .acc-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .acc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper)}
+  .acc__btn{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    padding:13px 14px;background:none;border:none;cursor:pointer;text-align:left;
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    font-size:var(--fs-base);color:var(--ink);
+  }
+  .acc__btn:hover{background:var(--cream)}
+  .acc__btn svg{width:16px;height:16px;fill:var(--t-muted);flex:0 0 auto;transition:transform .24s var(--ease)}
+  .acc[open] .acc__btn svg,
+  .acc.is-open .acc__btn svg{transform:rotate(45deg)}
+  .acc__body{
+    padding:0 14px 14px;font-size:var(--fs-base);line-height:var(--lh-body);color:var(--t-body);
+  }
+  .acc__body p+p{margin-top:8px}
+  .acc__body[hidden]{display:none}
+  .price-lines{list-style:none;margin-top:4px}
+  .price-lines li{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:7px 0;border-bottom:1px dashed var(--line);font-size:var(--fs-base);
+  }
+  .price-lines li:last-child{border-bottom:none}
+  .price-lines .pl-k{color:var(--t-body);font-weight:600}
+  .price-lines .pl-v{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
+    color:var(--t-money);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .price-lines .pl-v s{color:var(--t-faint);font-weight:700;margin-right:6px;font-size:var(--fs-sm)}
+
+  .contact-card{
+    margin-top:22px;padding:14px;border-radius:var(--r);
+    background:var(--cream);border:1px solid var(--line);
+  }
+  .contact-card__k{
+    font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;
+    font-weight:800;color:var(--t-muted);
+  }
+  .contact-card__v{
+    display:inline-block;margin-top:4px;font-weight:800;font-size:var(--fs-base);
+    color:var(--berry);text-decoration:none;word-break:break-word;
+  }
+  .contact-card__v:hover{text-decoration:underline}
+  .contact-card__addr{
+    margin-top:8px;font-size:var(--fs-sm);color:var(--t-muted);line-height:1.45;
+  }
+
+
+  /* the modal is a child of .phone, so it scopes to the frame, not the window */
+  .phone .overlay{position:absolute;z-index:70;padding:10px}
+  .phone .modal{max-height:calc(100% - 10px);border-radius:var(--r-lg)}
+
+
+  .phone .modal .close{
+    width:40px;height:40px;top:12px;right:12px;
+    z-index:6;touch-action:manipulation;
+  }
+  .phone .modal-head{padding-right:64px}
+  /* ---------- push overlay ---------- */
+  .stack{
+    position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+    background:var(--paper);
+  }
+  .stack[hidden]{display:none}
+  .stack.is-in{animation:pushIn .26s var(--ease) both}
+  .stack.is-out{animation:pushOut .2s ease both}
+  @keyframes pushIn{from{transform:translateX(16px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes pushOut{from{transform:none;opacity:1}to{transform:translateX(16px);opacity:0}}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    position:relative;z-index:50;flex:0 0 auto;
+    display:grid;grid-template-columns:repeat(5,1fr);
+    height:calc(var(--tabs) + env(safe-area-inset-bottom,0px));
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background:rgba(255,250,244,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+  }
+  .tab{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:8px 2px 0;border:none;background:none;cursor:pointer;
+    color:var(--t-muted);font-size:10px;font-weight:800;letter-spacing:.03em;
+  }
+  .tab svg{width:22px;height:22px;fill:currentColor}
+  .tab:hover{color:var(--ink)}
+  .tab.is-active{color:var(--berry)}
+  .tab--cta{
+    justify-content:flex-end;padding-bottom:8px;color:var(--t-muted);
+  }
+  .tab--cta:before{
+    content:"";position:absolute;top:-19px;left:50%;transform:translateX(-50%);
+    width:48px;height:48px;border-radius:50%;
+    background:var(--berry);border:4px solid var(--paper);
+    box-shadow:0 10px 20px -8px rgba(153,3,64,.8);
+    transition:transform .18s var(--ease),background .18s var(--ease);
+  }
+  .tab--cta .tab__knob{
+    position:relative;z-index:1;width:48px;height:48px;margin-top:-38px;
+    display:grid;place-items:center;color:#fff;
+  }
+  .tab--cta .tab__knob svg{width:20px;height:20px}
+  .tab--cta span{position:relative;z-index:1}
+  .tab--cta:hover:before,.tab--cta.is-active:before{background:var(--berry-dark);transform:translateX(-50%) scale(1.05)}
+  .tab--cta.is-active span{color:var(--berry)}
+
+  /* ---------- toast lives inside the phone, anchored to the top --------------
+     The rule in the page layer is position:fixed and centred on the window;
+     inside the shell it is re-anchored so it can never float outside the frame
+     or collide with the tab bar. */
+  .phone .toast{
+    position:absolute;left:50%;top:calc(var(--bar) + 10px);bottom:auto;z-index:60;
+    transform:translate(-50%,-12px);max-width:calc(100% - 24px);text-align:center;
+  }
+  .phone .toast.show{transform:translate(-50%,0)}
+
+  /* ---------- the journey, now a push overlay ---------- */
+  .journey-view{
+    position:absolute;inset:0;z-index:40;
+    border-radius:0;background:var(--paper);
+  }
+  .journey-topbar{display:none}
+  .journey-scroll{padding:0!important}
+  .journey-shell{
+    border:none;border-radius:0;box-shadow:none;
+    padding:14px var(--pad) calc(var(--tabs) - 18px)!important;
+    max-width:none;background:transparent;
+  }
+  .journey-shell::before{display:none}
+  .journey-rail{margin:0 0 14px}
+  /* Three step labels have to fit 390px, so the last one is a word, not a verb
+     phrase — the number already says where you are in the sequence. */
+  .rail-steps{gap:4px}
+  .rail-steps li{font-size:var(--fs-xs);letter-spacing:.02em;gap:5px;min-width:0}
+  .journey-close{display:none}
+  .page-grid{display:flex!important;flex-direction:column;gap:14px}
+  .page-art{margin:0;order:-1}
+  .art-loop{aspect-ratio:16/9!important;height:auto!important;border-radius:var(--r)!important}
+
+
+  /* ---------- form rhythm inside the phone ------------------------------
+     The form was designed for a 600px modal. On a 390px screen every row has
+     to hold its own, and the one primary action must read as primary. The
+     rule order matters: the single-column rows live below the phone breakpoint
+     so the desktop layout is untouched. */
+  .enroll-submit{
+    width:100%;justify-content:space-between!important;
+    padding:15px 18px!important;border-radius:var(--r)!important;
+    background:var(--berry)!important;color:#fff!important;
+    font-size:var(--fs-md)!important;font-weight:800!important;
+    box-shadow:0 14px 26px -14px rgba(153,3,64,.85)!important;
+    margin-top:14px;
+  }
+  .enroll-submit:hover{background:var(--berry-dark)!important}
+  .enroll-submit .i{width:18px;height:18px}
+  #enroll-screen-body .form label{margin-bottom:5px}
+  #enroll-screen-body .total-row{margin-top:12px}
+  #enroll-screen-body .total-value{font-size:var(--fs-xl)}
+
+  /* the plan block sits on the Enrol screen, between the form and its action */
+  .plan-block{margin:16px 0 0;padding:14px 14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--cream)}
+  .plan-block .plans-title{
+    font-size:var(--fs-xs);font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--t-muted);margin-bottom:10px;
+  }
+  @media (max-width:520px){
+    .plan-block .plan-row{grid-template-columns:1fr}
+  }
+  /* ---------- narrow / short frames ---------- */
+  @media (max-width:520px){
+    .app-shell{padding:0}
+    .phone{
+      max-width:none;height:100dvh;border:none;border-radius:0;
+      box-shadow:none;
+    }
+  }
+  @media (max-width:520px){
+    /* one field per row: two half-width inputs on a phone truncate both
+       the placeholder and the value */
+    #enroll-screen-body .form .row{grid-template-columns:1fr}
+  }
+  @media (max-width:360px){
+    :root{--pad:13px}
+    .hero-copy{padding:78px 13px 14px}
+    .hero-tag{font-size:10px;padding:3px 7px}
+    .count-card{padding:12px}
+    .count-card .countdown{gap:5px}
+    .stat-grid b{font-size:var(--fs-base)}
+  }
+  @media (max-height:680px) and (min-width:521px){
+    .phone{height:calc(100dvh - 24px)}
+    .hero-copy{padding-top:70px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .screen.is-entering,.stack.is-in,.stack.is-out{animation:none}
+    .tab--cta:before{transition:none}
+  }
+
+  :root{--ease:cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
@@ -1350,16 +1690,151 @@
 
 <div class="bg" aria-hidden="true"><div class="dots"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
-<div class="wrap">
-  <!-- Header -->
-  <header>
-    <p class="eyebrow reveal reveal-down" style="--d:.05s">Cordillera School of Digital Arts'</p>
-    <h1 class="reveal" style="--d:.15s"><span class="shine">Creative Digital<br>Arts Program</span></h1>
-    <p class="subtitle reveal" style="--d:.25s">A Full-Year Creative Skills Journey for Homeschoolers &nbsp;&bull;&nbsp; Grades 4&ndash;10</p>
+<noscript>
+  <style>
+    .splash,.app-shell{display:none!important}
+    body{min-height:0;background:var(--paper)}
+  </style>
+  <!-- Without JavaScript the app cannot route, so the shell is hidden and this
+       static document carries the essentials instead. -->
+  <div class="noscript-doc">
+    <p class="noscript-lead"><strong>Cordillera School of Digital Arts</strong> — Creative Digital Arts Program,
+       a full-year creative skills journey for homeschoolers in Grades 4&ndash;10.
+       Fridays 3:30&ndash;5:00 PM, online or on site in Baguio.</p>
+    <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
+       PHP 4,680 on site with the early-bird rate until Monday, December 28, 2026.</p>
+    <p class="noscript-lead">Enrolment is by email: write to
+       <a href="mailto:courseregistration.csda@gmail.com">courseregistration.csda@gmail.com</a>
+       with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
+  </div>
+</noscript>
+<div class="app-shell">
+<div class="phone">
+
+  <!-- ── top app bar: fixed, the only thing above the viewport ───────── -->
+  <header class="app-bar">
+    <button class="app-bar__back" id="app-back" hidden aria-label="Go back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4.6 3.4 12l7.4 7.4 1.5-1.5-4.8-4.8h12.9v-2.2H7.5l4.8-4.8z"/></svg>
+    </button>
+    <img class="app-bar__logo" src="data:image/webp;base64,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" aria-hidden="true" />
+    <div class="app-bar__title">
+      <strong id="bar-title">Creative Digital Arts</strong>
+    </div>
+    <span class="app-bar__pill" id="bar-pill">2027</span>
   </header>
 
-  <!-- Term panels -->
-  <section class="terms" aria-label="Program terms">
+  <!-- ── the only scrolling area ──────────────────────────────────────── -->
+  <main class="viewport">
+
+    <!-- ░░ HOME ░░ -->
+    <section class="screen" data-screen="home" aria-labelledby="homeTitle">
+      <div class="screen-pad">
+
+        <div class="hero">
+          <div class="hero-art t1" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span><div class="hero-veil"></div></div>
+          <div class="hero-copy">
+            <p class="hero-kicker">A full-year creative skills journey</p>
+            <h1 class="hero-title" id="homeTitle">Creative Digital<br>Arts Program</h1>
+            <p class="hero-date" id="next-term-line">Term 1 Starts January 8, 2027</p>
+            <p class="hero-sub">Homeschoolers, Grades 4&ndash;10</p>
+            <div class="hero-tags" aria-hidden="true">
+              <span class="hero-tag">Design it</span><span class="hero-tag">Illustrate it</span>
+              <span class="hero-tag">Bring it to life</span><span class="hero-tag">Tell a story</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="tagline">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
+
+        <section class="count-card" aria-label="Term 1 countdown">
+          <p class="count-card__eyebrow"><span id="count-label">Term 1 starts in</span></p>
+          <div class="countdown" id="countdown" aria-live="polite">
+            <div class="cell"><div class="num" id="cd-d">&mdash;</div><div class="lbl">Days</div></div>
+            <div class="cell"><div class="num" id="cd-h">&mdash;</div><div class="lbl">Hrs</div></div>
+            <div class="cell"><div class="num" id="cd-m">&mdash;</div><div class="lbl">Min</div></div>
+            <div class="cell"><div class="num" id="cd-s">&mdash;</div><div class="lbl">Sec</div></div>
+          </div>
+          <p class="count-card__foot"><strong>Graphic Design</strong> &middot; Fridays 3:30&ndash;5:00 PM &middot; online or on site</p>
+          <p class="count-next" id="count-next" hidden></p>
+        </section>
+
+        <div class="stat-grid">
+          <div><b>8</b><span>sessions per term</span></div>
+          <div><b>Fri &middot; 3:30&ndash;5:00</b><span>one afternoon a week</span></div>
+          <div><b>Grades 4&ndash;10</b><span>homeschoolers</span></div>
+          <div><b>2</b><span>ways to attend</span></div>
+        </div>
+
+<div class="cta-row">
+          <button class="cta-primary" data-journey><span>Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
+          <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener">Open the brochure <span class="btn-sub">10 pages &middot; print to PDF</span></a>
+        </div>
+        <div class="sec-head">
+          <h2>The year, term by term</h2>
+          <button class="link-more" data-screen-go="terms">All four</button>
+        </div>
+        <div class="term-list">
+          <button class="term-row" data-term="1"
+                  aria-label="Term 1, Graphic Design, now enrolling. Open details.">
+            <span class="term-row__art t1" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span></span>
+            <span class="term-row__body">
+              <span class="term-row__title">Term 1 &middot; Graphic Design</span>
+              <span class="term-row__meta">(Communicate)</span>
+              <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Brand Kit</span>
+            </span>
+            <span class="row-badge row-badge--open">Open</span>
+            <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
+          </button>
+          <button class="term-row" data-term="2"
+                  aria-label="Term 2, Digital Illustration, coming soon. Open details.">
+            <span class="term-row__art t2" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span></span>
+            <span class="term-row__body">
+              <span class="term-row__title">Term 2 &middot; Digital Illustration</span>
+              <span class="term-row__meta">(Create It!)</span>
+              <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Illustration Set</span>
+            </span>
+            <span class="row-badge">Soon</span>
+            <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
+          </button>
+          <button class="term-row" data-term="3"
+                  aria-label="Term 3, Motion Graphics, coming soon. Open details.">
+            <span class="term-row__art t3" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span></span>
+            <span class="term-row__body">
+              <span class="term-row__title">Term 3 &middot; Motion Graphics</span>
+              <span class="term-row__meta">(Bring It To Life!)</span>
+              <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Title Sequence</span>
+            </span>
+            <span class="row-badge">Soon</span>
+            <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
+          </button>
+          <button class="term-row" data-term="4"
+                  aria-label="Term 4, Video Editing, coming soon. Open details.">
+            <span class="term-row__art t4" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span></span>
+            <span class="term-row__body">
+              <span class="term-row__title">Term 4 &middot; Video Editing</span>
+              <span class="term-row__meta">(Tell The Story)</span>
+              <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Finished Video</span>
+            </span>
+            <span class="row-badge">Soon</span>
+            <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
+          </button>
+        </div>
+
+<footer class="reveal" style="--d:1.45s">
+    <p class="school">Cordillera School of Digital Arts</p>
+    <p class="addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+    <p class="hint">Tip: click or tap any term panel to open it &mdash; <kbd>Esc</kbd> closes popups</p>
+  </footer>
+      </div>
+    </section>
+
+    <!-- ░░ TERMS ░░ -->
+    <section class="screen" data-screen="terms" aria-labelledby="termsTitle" hidden>
+      <div class="screen-pad">
+        <h1 class="screen-title" id="termsTitle">The year, term by term</h1>
+        <p class="screen-lede">Four short terms. Each runs eight Fridays, with a break in between.</p>
+        <p class="panel-hint panel-hint--app">Tap a term to see what&rsquo;s inside &mdash; Term 1 is open now</p>
+        <div class="terms">
     <!-- TERM 1 - ACTIVE -->
     <div class="term-panel t1 active reveal" style="--d:.35s" role="button" tabindex="0" data-term="1" aria-label="Term 1: Graphic Design, now enrolling. Open details.">
       <div class="tab">Term 1</div>
@@ -1422,50 +1897,83 @@
         <span class="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Finished Video</span>
       </div>
     </div>
-  </section>
-
-  <!-- Tagline -->
-  <p class="panel-hint reveal" style="--d:.72s">Tap a term to see what&rsquo;s inside &mdash; Term 1 is open now</p>
-
-  <p class="tagline reveal" style="--d:.75s">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
-
-  <!-- Info bar -->
-  <section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
-    <div class="info-facts">
-      <div>
-        <p class="big">8 Sessions</p>
-        <p class="small"><strong id="next-term-line">Term 1 Starts January 8, 2027</strong></p>
+  
+        </div>
       </div>
-      <div class="info-sched">
-        <p class="big">Fridays 3:30&ndash;5:00pm</p>
-        <p class="small">Online / Face to Face</p>
+    </section>
+
+    <!-- ░░ FEES ░░ -->
+    <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
+      <div class="screen-pad">
+        <h1 class="screen-title" id="feesTitle">Fees</h1>
+        <p class="screen-lede">Per term of eight sessions. Early-bird rates are the ones you pay if you enrol by Monday, December 28, 2026.</p>
+        <div id="fees-screen-body"><!-- filled from PRICING --></div>
       </div>
+    </section>
+
+    <!-- ░░ ENROLL ░░ -->
+    <section class="screen" data-screen="enroll" aria-labelledby="enrollTitle" hidden>
+      <div class="screen-pad">
+        <div id="enroll-screen-body"><!-- the enrollment form mounts here --></div>
+      </div>
+    </section>
+
+    <!-- ░░ HELP ░░ -->
+    <section class="screen" data-screen="help" aria-labelledby="helpTitle" hidden>
+      <div class="screen-pad">
+        <h1 class="screen-title" id="helpTitle">Help</h1>
+        <p class="screen-lede">How enrolment works, and what to expect after you send it.</p>
+        <div id="help-screen-body"><!-- filled from templates.js wording --></div>
+        <div class="contact-card">
+          <p class="contact-card__k">Talk to a registrar</p>
+          <a class="contact-card__v" href="mailto:courseregistration.csda@gmail.com">courseregistration.csda@gmail.com</a>
+          <p class="contact-card__addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── modal: term outlines, fees, the receipt ────────────────────────── -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal" id="modal">
+      <button class="close" id="modal-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 4.8 12 10.6l5.8-5.8 1.4 1.4-5.8 5.8 5.8 5.8-1.4 1.4-5.8-5.8-5.8 5.8-1.4-1.4 5.8-5.8-5.8-5.8z"/></svg></button>
+      <div class="modal-head" id="modal-head"></div>
+      <div class="modal-body" id="modal-body"></div>
     </div>
-    <div class="count-wrap">
-      <p class="count-label" id="count-label">Term 1 starts in</p>
-      <div class="countdown" id="countdown" aria-live="polite">
-        <div class="cell"><div class="num" id="cd-d">&mdash;</div><div class="lbl">Days</div></div>
-        <div class="cell"><div class="num" id="cd-h">&mdash;</div><div class="lbl">Hrs</div></div>
-        <div class="cell"><div class="num" id="cd-m">&mdash;</div><div class="lbl">Min</div></div>
-        <div class="cell"><div class="num" id="cd-s">&mdash;</div><div class="lbl">Sec</div></div>
-      </div>
-      <p class="count-next" id="count-next" hidden></p>
-    </div>
-  </section>
-
-  <!-- Actions -->
-  <div class="actions reveal" style="--d:1.35s">
-    <button class="btn btn-primary" data-journey><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg> Enroll in Term 1 — Graphic Design</button>
-    <a class="btn btn-ghost" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html"
-       target="_blank" rel="noopener">Open the brochure <span class="btn-sub">10 pages &middot; print to PDF</span></a>
   </div>
 
-  <footer class="reveal" style="--d:1.45s">
-    <p class="school">Cordillera School of Digital Arts</p>
-    <p class="addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
-    <p class="hint">Tip: click or tap any term panel to open it &mdash; <kbd>Esc</kbd> closes popups</p>
-  </footer>
+  <!-- ── the push overlay: any detail screen rides above the tabs ──────── -->
+  <div class="stack" id="stack" hidden aria-hidden="true"></div>
+
+  <!-- ── bottom tabs ──────────────────────────────────────────────────── -->
+  <nav class="tabbar" role="tablist" aria-label="Main">
+    <button class="tab is-active" role="tab" aria-selected="true" aria-current="page" data-screen-go="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 9.6V21h5.4v-6h5.2v6H20V9.6z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-screen-go="terms">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>
+      <span>Terms</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-screen-go="fees">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6H3v9.4l9 9zM7 8.2A1.4 1.4 0 1 1 7 5.4a1.4 1.4 0 0 1 0 2.8z"/></svg>
+      <span>Fees</span>
+    </button>
+    <button class="tab tab--cta" role="tab" aria-selected="false" data-screen-go="enroll">
+      <span class="tab__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.6 5.2 16.4 15.8 5.8l3.4 3.4L8.6 19.8zM17.6 3.9 19 2.5l3.5 3.5-1.4 1.4z"/></svg></span>
+      <span>Enrol</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-screen-go="help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 1 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm1 14.2h-2v-1.5h2zm1.5-4.6-1 1v.9h-2v-1.6l1.4-1.4a1.5 1.5 0 1 0-2.6-1.1l-1.7-.7a3.3 3.3 0 1 1 5.9 2.9z"/></svg>
+      <span>Help</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
+</div>
+
 
   <!-- ══ TERM 1 JOURNEY ══ -->
 <!-- ══ TERM 1 — FULL SCREEN VIEW ══ -->
@@ -1487,7 +1995,7 @@
         <ol class="rail-steps">
           <li class="on" data-step="1"><span>1</span> The program</li>
           <li data-step="2"><span>2</span> Fees &amp; dates</li>
-          <li data-step="3"><span>3</span> Enroll</li>
+          <li data-step="3"><span>3</span> Enrol</li>
         </ol>
       </div>
 
@@ -1568,16 +2076,22 @@
               <p class="fee-note">Regular fees after the promo: PHP 4,000 online &middot; PHP 5,200 onsite per term.</p>
             </div>
 
-            <div class="plans" id="plans">
+            <!-- No ids here on purpose. The same block is mounted inside
+                 ENROLL_FORM_HTML, and duplicate ids make every
+                 getElementById() in renderPlans() resolve to whichever copy
+                 comes first in the document — the journey's — so a plan tap on
+                 the Enrol screen re-rendered the schedule nobody was looking
+                 at. This copy is display-only. -->
+            <div class="plans">
               <p class="plans-title">Payment plans</p>
-              <div class="plan-row" role="group" aria-label="Payment plans" id="plan-row">
+              <div class="plan-row journey-plan-row" role="group" aria-label="Payment plans">
                 <!-- filled by renderPlans() -->
               </div>
               <div class="plan-sched">
-                <p class="plan-sched-head" id="plan-sched-head">Payment dates</p>
-                <ol class="plan-steps" id="plan-steps"></ol>
+                <p class="plan-sched-head">Payment dates</p>
+                <ol class="plan-steps journey-plan-steps"></ol>
               </div>
-              <p class="plan-note" id="plan-note"></p>
+              <p class="plan-note journey-plan-note"></p>
             </div>
 
             <div class="perk-row">
@@ -1610,87 +2124,13 @@
       </div>
 
       <!-- ── PAGE 3 : Enroll ── -->
-      <div class="journey-page" data-page="3">
-        <div class="enroll-wrap">
-          <div class="enroll-head">
-            <p class="eyebrow-sm">Term 1 &middot; Now Enrolling</p>
-            <h2 class="page-title">Reserve your <span class="accent">seat</span></h2>
-            <p class="enroll-lede">
-              PHP 3,600 online or PHP 4,680 onsite with the early-bird rate until
-              <strong>December 28, 2026</strong>. Payment instructions follow by email &mdash;
-              nothing is charged here.
-            </p>
-            <p class="enroll-trust">
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> 8 sessions &middot; Fridays 3:30&ndash;5:00 PM &middot; starts January 8, 2027 &middot; TLE-ICT aligned
-            </p>
-          </div>
-          <div class="pay-summary" id="pay-summary">
-            <div class="pay-summary-head">
-              <p class="pay-summary-title" id="pay-title">Your payment plan</p>
-              <button class="pay-change" data-goto="2" type="button">Change</button>
-            </div>
-            <ul class="pay-lines" id="pay-lines"></ul>
-            <div class="pay-total">
-              <span>Total for the term</span>
-              <strong id="pay-total-value">&mdash;</strong>
-            </div>
-            <p class="pay-note" id="pay-note"></p>
-          </div>
-
-          <div class="enroll-slot">
-            <button class="btn btn-enroll-big" id="journey-enroll">Enroll in Term 1</button>
-            <p class="enroll-small">No payment now &mdash; we confirm your slot by email.</p>
-            <button class="btn-ghost-sm back-link" data-goto="2"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4.6 3.4 12l7.4 7.4 1.5-1.5-4.8-4.8h12.9v-2.2H7.5l4.8-4.8z"/></svg> Back to fees</button>
-          </div>
-
-          <div class="statement">
-            <p class="statement-title">Before you enroll</p>
-            <p>
-              The fees, dates and schedules on this page are accurate as of today.
-              <strong>This is a temporary enrollment form</strong> &mdash; it records your
-              intent to enroll; it is not the official CSDA registration document. The
-              official form will be sent to you by email.
-            </p>
-            <ul class="statement-list">
-              <li>
-                <strong>All transactions are handled by email.</strong> Nothing is charged
-                here and no card details are collected on this page.
-              </li>
-              <li>
-                <strong>Every payment is receipted.</strong> CSDA issues an official receipt
-                for each installment. Do not send money without a receipt to match it.
-              </li>
-              <li>
-                <strong>Online classes are confirmed before they begin.</strong> Your online
-                seat is confirmed by email, and the class link is sent before the first
-                session on January 8, 2027.
-              </li>
-              <li>
-                <strong>A registrar will call you.</strong> CSDA verifies enrollment and
-                the accuracy of your details by phone before the seat is final.
-              </li>
-            </ul>
-            <p class="statement-foot">
-              Until your details are verified and payment is receipted, your seat is
-              <strong>held, not confirmed</strong>.
-            </p>
-          </div>
-        </div>
-      </div>
+      
       </div>
     </div>
 </section>
 
 
 <!-- Modal -->
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal" id="modal">
-    <button class="close" id="modal-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 4.8 12 10.6l5.8-5.8 1.4 1.4-5.8 5.8 5.8 5.8-1.4 1.4-5.8-5.8-5.8 5.8-1.4-1.4 5.8-5.8-5.8-5.8z"/></svg></button>
-    <div class="modal-head" id="modal-head"></div>
-    <div class="modal-body" id="modal-body"></div>
-  </div>
-</div>
-<div class="toast" id="toast" role="status"></div>
 
 <script>
   // The brochure is a separate, self-contained HTML file in /assets, so it can be
@@ -1918,18 +2358,24 @@
   }
 
 
-  /** Render the three plan options and the due-date schedule for the chosen one. */
+  /** Render the three plan options and the due-date schedule for the chosen one.
+   *
+   *  There are TWO places the plans appear: page 2 of the walkthrough and the
+   *  plan block on the Enrol screen. Both are live — a family may pick a plan
+   *  before they ever open the form — so both are painted here and both get
+   *  click handlers. Only the Enrol copy carries ids (`plan-row`, `plan-steps`,
+   *  `plan-note`), because `getElementById` can only ever answer once and the
+   *  walkthrough copy comes first in the document. That is why this function
+   *  writes by class to the walkthrough and by id to the form.
+   */
   function renderPlans() {
-    const row = document.getElementById('plan-row');
-    if (!row) return;
-
     const modeSelect = document.getElementById('f-mode');
     const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
     const base = PRICING.base[mode] || PRICING.base.Online;
     const eb = earlyBirdState();
     const rate = eb.active ? base - Math.round(base * (PRICING.earlyBird.pct / 100)) : base;
 
-    row.innerHTML = PLAN_SCHEDULE.map(pl => {
+    const planHTML = PLAN_SCHEDULE.map(pl => {
       const first = Math.round(rate * (pl.pct[0] / 100));
       const label = pl.pct.length === 1 ? peso(rate)
         : pl.pct.map(p => p + '%').join(' / ');
@@ -1942,18 +2388,19 @@
         </button>`;
     }).join('');
 
-    row.querySelectorAll('.plan').forEach(btn => {
+    const rows = [...document.querySelectorAll('.plan-row')];
+    if (!rows.length) return;
+    rows.forEach(el => { el.innerHTML = planHTML; el.querySelectorAll('.plan').forEach(btn => {
       btn.addEventListener('click', () => {
         activePlan = btn.dataset.plan;
         renderPlans();
         renderPaySummary();
       });
-    });
+    }); });
 
     const pl = PLAN_SCHEDULE.find(p => p.id === activePlan) || PLAN_SCHEDULE[0];
     const dates = planDates(pl.pct.length);
-    const steps = document.getElementById('plan-steps');
-    steps.innerHTML = pl.pct.map((pct, i) => {
+    const stepsHTML = pl.pct.map((pct, i) => {
       const amount = Math.round(rate * (pct / 100));
       const when = dates[i];
       if (when.onConfirmation) {
@@ -1973,19 +2420,20 @@
           <span class="plan-step-amt">${peso(amount)}</span>
         </li>`;
     }).join('');
+    document.querySelectorAll('.plan-steps').forEach(el => { el.innerHTML = stepsHTML; });
 
-    document.getElementById('plan-sched-head').textContent =
-      pl.pct.length === 1 ? 'Payment date' : 'Payment dates';
+    const headText = pl.pct.length === 1 ? 'Payment date' : 'Payment dates';
+    document.querySelectorAll('.plan-sched-head').forEach(el => { el.textContent = headText; });
 
     const total = pl.pct.reduce((sum, pct) => sum + Math.round(rate * (pct / 100)), 0);
-    document.getElementById('plan-note').textContent =
+    const noteText =
       'Based on ' + peso(rate) + ' ' + (eb.active ? '(early-bird rate)' : '(regular rate)')
       + ' for one student · ' + peso(total) + ' total across ' + pl.pct.length
       + (pl.pct.length === 1 ? ' payment' : ' payments')
       + '. Nothing is due until a registrar has called and confirmed your seat. '
       + 'Receipt issued for every payment.';
+    document.querySelectorAll('.plan-note').forEach(el => { el.textContent = noteText; });
   }
-
 
   const PRICING = {
     base: { Online: 4000, 'Face to Face': 5200 },
@@ -2162,6 +2610,7 @@
 
   function openModal(htmlHead, htmlBody){
     lastFocus = document.activeElement;
+    overlay.hidden = false;
     modalHead.innerHTML = htmlHead;
     modalBody.innerHTML = htmlBody;
     overlay.classList.add('open');
@@ -2173,6 +2622,7 @@
   }
   function closeModal(){
     overlay.classList.remove('open');
+    overlay.hidden = true;
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
@@ -2446,7 +2896,7 @@
      1) the Term 1 poster, 2) program details & fees, 3) enroll.
      It expands in place (no modal) so the fees stay on screen while
      the visitor reads them. */
-  const JOURNEY_TOTAL = 3;
+  const JOURNEY_TOTAL = 2;
   const journey = document.getElementById('term1-journey');
   const railFill = document.getElementById('rail-fill');
   const railSteps = [...document.querySelectorAll('.rail-steps li')];
@@ -2472,9 +2922,9 @@
 
   function openJourney(page){
     journeyWasOpen = true;
+    openStack(journey, 'Term 1');
     journey.classList.add('open');
     journey.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('journey-active');
     journeyPage(page || 1);
     if (journeyScroll) journeyScroll.scrollTop = 0;
     if (page === 3) renderPaySummary();
@@ -2485,249 +2935,27 @@
     if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
-  function closeJourney(){
-    journeyWasOpen = false;
-    journey.classList.remove('open');
-    journey.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('journey-active');
-    const panel = document.querySelector('.term-panel[data-term="1"]');
-    if (panel) panel.focus({ preventScroll: true });
-  }
 
-  // page navigation buttons
-  journey.querySelectorAll('[data-goto]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = journeyPage(btn.dataset.goto);
-      if (next === 3) {
-        const big = document.getElementById('journey-enroll');
-        if (big) big.focus({ preventScroll: true });
-      }
-    });
-  });
 
-  document.getElementById('journey-close').addEventListener('click', closeJourney);
-  document.getElementById('journey-back').addEventListener('click', closeJourney);
-
-  // Step 3 button → the enrollment popup
-  document.getElementById('journey-enroll').addEventListener('click', showEnroll);
-
-  /* ══════════ APPLICABLE DISCOUNTS ══════════
-     Rendered each time the popup opens so availability always reflects
-     today's date. Early bird is hidden (not just disabled) once the
-     deadline passes; the trial pass is a mutually-exclusive alternative. */
-  let discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
-
-  /**
-   * The sibling promo is only valid if a second student is actually being
-   * enrolled, so ticking it reveals the 2nd child's name and grade. Unticking
-   * (or choosing a single-session option) hides and clears them.
-   */
-  function toggleSiblingFields() {
-    const wrap = document.getElementById('sibling-fields');
-    if (!wrap) return;
-    const show = discountState.sibling === true;
-    wrap.hidden = !show;
-    if (!show) {
-      const n = document.getElementById('f-sibling-name');
-      const g = document.getElementById('f-sibling-grade');
-      if (n) n.value = '';
-      if (g) g.value = '';
-    } else {
-      const n = document.getElementById('f-sibling-name');
-      if (n && !n.value) n.focus({ preventScroll: true });
-    }
-  }
-
-  function updateTotal() {
-    const valueEl = document.getElementById('total-value');
-    const noteEl = document.getElementById('total-note');
-    const modeSelect = document.getElementById('f-mode');
-    if (!valueEl || !noteEl) return;
-
-    const mode = modeSelect && modeSelect.value ? modeSelect.value : '';
-    if (!mode) {
-      valueEl.textContent = '\u2014';
-      noteEl.textContent = 'Choose a mode to see your total';
-      return;
-    }
-
-    const calc = computeTotal(mode, discountState);
-
-    if (calc.kind === 'sibling') {
-      valueEl.innerHTML = peso(calc.total) + ' <small>2 students</small>';
-      const lines = calc.parts.map(p => p.label + ' ' + peso(p.amount));
-      lines.push('<span class="strike">household</span> <span class="save">save '
-        + peso(calc.saving) + '</span>');
-      const eb = earlyBirdState();
-      const tail = eb.active ? '' : ' \u00b7 Early bird closed';
-      noteEl.innerHTML = lines.join(' + ') + tail;
-      return;
-    }
-
-    if (calc.kind === 'trial') {
-      valueEl.innerHTML = peso(calc.total) + ' <small>trial</small>';
-      noteEl.innerHTML = '<span class="warn">One session, not a term seat. '
-        + peso(calc.credit) + ' is deducted from the ' + peso(calc.creditAgainst)
-        + ' term fee if you continue.</span>';
-      return;
-    }
-
-    if (calc.kind === 'friend') {
-      valueEl.innerHTML = peso(calc.total) + ' <small>two people</small>';
-      noteEl.innerHTML = calc.parts.map(p => p.label + ' ' + peso(p.amount)).join(' + ')
-        + ' <span class="warn">\u00b7 one shared session</span>';
-      return;
-    }
-
-    valueEl.innerHTML = peso(calc.total) + ' <small>total</small>';
-
-    const parts = [];
-    if (calc.saving > 0) {
-      parts.push(`<span class="strike">${peso(calc.regular)}</span> <span class="save">save ${peso(calc.saving)}</span>`);
-      parts.push(calc.applied.join(' + '));
-    } else {
-      parts.push('Regular rate');
-    }
-    const eb = earlyBirdState();
-    if (!eb.active) parts.push('Early bird closed');
-    noteEl.innerHTML = parts.join(' \u00b7 ');
-  }
-
-  function renderDiscounts() {
-    const box = document.getElementById('discount-options');
-    const totalRow = document.getElementById('total-row');
-    if (!box) return;
-
-    const eb = earlyBirdState();
-    const modeSelect = document.getElementById('f-mode');
-    const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
-    const base = PRICING.base[mode] || PRICING.base.Online;
-
-    if (!eb.active) discountState.earlyBird = false;
-    // single-session options cannot coexist with a term
-    const single = discountState.trial || discountState.friend;
-
-    const items = [];
-    const push = (html) => items.push(html);
-
-    if (eb.active) {
-      const chip = eb.endingSoon
-        ? `<span class="disc-chip urgent">${eb.daysLeft} day${eb.daysLeft === 1 ? '' : 's'} left</span>`
-        : `<span class="disc-chip">Until ${eb.deadlineLabel}</span>`;
-      const saving = Math.round(base * (PRICING.earlyBird.pct / 100));
-      push(`
-        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-earlybird">
-          <input type="checkbox" id="disc-earlybird" ${discountState.earlyBird ? 'checked' : ''} ${single ? 'disabled' : ''} />
-          <span class="disc-body">
-            <span class="disc-name">Early Bird ${chip}</span>
-            <span class="disc-note">${PRICING.earlyBird.note} · save ${peso(saving)} on ${mode}</span>
-          </span>
-          <span class="disc-value">&minus;${peso(saving)}</span>
-        </label>`);
-    }
-
-    // sibling bundle — a term discount, combines with early bird
-    {
-      const saving = Math.round(base * (PRICING.sibling.pct / 100));
-      push(`
-        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-sibling">
-          <input type="checkbox" id="disc-sibling" ${discountState.sibling ? 'checked' : ''} ${single ? 'disabled' : ''} />
-          <span class="disc-body">
-            <span class="disc-name">Sibling Bundle <span class="disc-chip muted">2nd child</span></span>
-            <span class="disc-note">${PRICING.sibling.note} · save ${peso(saving)} on ${mode}</span>
-          </span>
-          <span class="disc-value">&minus;${peso(saving)}</span>
-        </label>`);
-    }
-
-    // trial day — single session, credited back on continuing
-    {
-      const fee = PRICING.trial.price[mode] || PRICING.trial.price.Online;
-      push(`
-        <label class="disc-opt" for="disc-trial">
-          <input type="checkbox" id="disc-trial" ${discountState.trial ? 'checked' : ''} ${discountState.friend ? 'disabled' : ''} />
-          <span class="disc-body">
-            <span class="disc-name">Trial Day <span class="disc-chip muted">One session</span></span>
-            <span class="disc-note">${PRICING.trial.note}. ${mode} \u2014 normally ${peso(base)} for the term.</span>
-          </span>
-          <span class="disc-value free">${peso(fee)}</span>
-        </label>`);
-    }
-
-    // bring-a-friend walk-in — shared single day for two people
-    {
-      const { homeschooler, friend: guest } = PRICING.friend.price;
-      push(`
-        <label class="disc-opt" for="disc-friend">
-          <input type="checkbox" id="disc-friend" ${discountState.friend ? 'checked' : ''} ${discountState.trial ? 'disabled' : ''} />
-          <span class="disc-body">
-            <span class="disc-name">Bring-a-Friend <span class="disc-chip muted">Walk-in</span></span>
-            <span class="disc-note">One shared session: ${peso(homeschooler)} homeschooler + ${peso(guest)} non-homeschooler friend, same day.</span>
-          </span>
-          <span class="disc-value free">${peso(homeschooler + guest)}</span>
-        </label>`);
-    }
-
-    box.innerHTML = items.join('');
-
-    const ebInput = document.getElementById('disc-earlybird');
-    const sibInput = document.getElementById('disc-sibling');
-    const trialInput = document.getElementById('disc-trial');
-    const friendInput = document.getElementById('disc-friend');
-
-    if (ebInput) ebInput.addEventListener('change', () => {
-      discountState.earlyBird = ebInput.checked;
-      updateTotal();
-    });
-    if (sibInput) sibInput.addEventListener('change', () => {
-      discountState.sibling = sibInput.checked;
-      toggleSiblingFields();
-      updateTotal();
-    });
-    if (trialInput) trialInput.addEventListener('change', () => {
-      discountState.trial = trialInput.checked;
-      if (discountState.trial) {
-        discountState.friend = false;
-        discountState.sibling = false;
-        toggleSiblingFields();
-      }
-      renderDiscounts();
-    });
-    if (friendInput) friendInput.addEventListener('change', () => {
-      discountState.friend = friendInput.checked;
-      if (discountState.friend) {
-        discountState.trial = false;
-        discountState.sibling = false;
-        toggleSiblingFields();
-      }
-      renderDiscounts();
-    });
-
-    if (modeSelect) {
-      modeSelect.addEventListener('change', () => {
-        renderDiscounts();
-        renderPlans();
-        renderPaySummary();
-      });
-    }
-
-    if (!modeSelect || !modeSelect.value) {
-      totalRow.style.display = 'none';
-      if (!modeSelect) return;
-    } else {
-      totalRow.style.display = 'flex';
-    }
-    updateTotal();
-  }
-
-  function showEnroll(){
-    // The enrollment popup is a form, not a second pitch. The term title,
-    // blurb, syllabus and headline price already sat on the fees page the
-    // family just came from, so repeating them only pushes the fields down.
-    openModal(
-      `<p class="kicker" style="color:var(--t-green)">● Term 1 &middot; Now Enrolling</p>
-       <h2 id="modal-title" style="color:#221a3a">Enrollment form</h2>`,
-      `<p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
+  /* The enrollment form as markup. It lives on the Enrol screen, not in a
+     popup, so the tab, a deep link (#enroll) and the journey all open the
+     same form. Rebuilt on every visit because the prices depend on today. */
+  const ENROLL_FORM_HTML = `
+<h1 class="screen-title" id="enrollTitle">Reserve your seat</h1>
+      <p class="kicker" style="color:var(--t-green)">Term 1 &middot; Now Enrolling</p>
+<div class="pay-summary" id="pay-summary">
+            <div class="pay-summary-head">
+              <p class="pay-summary-title" id="pay-title">Your payment plan</p>
+              <button class="pay-change" data-screen-go="fees" type="button">Change</button>
+            </div>
+            <ul class="pay-lines" id="pay-lines"></ul>
+            <div class="pay-total">
+              <span>Total for the term</span>
+              <strong id="pay-total-value">&mdash;</strong>
+            </div>
+            <p class="pay-note" id="pay-note"></p>
+          </div>
+<p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
          Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10</p>
        <form class="form" id="enroll-form" novalidate>
          <div class="row">
@@ -2787,12 +3015,21 @@
          <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"
                 style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
          <div class="form-error" id="enroll-error" role="alert" hidden></div>
-         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;background:var(--t-money)">Reserve My Slot <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg></button>
+         <div class="plan-block">
+           <p class="plans-title">Payment plans</p>
+           <div class="plan-row" role="group" aria-label="Payment plans" id="plan-row"><!-- filled by renderPlans() --></div>
+           <div class="plan-sched">
+             <p class="plan-sched-head" id="plan-sched-head">Payment dates</p>
+             <ol class="plan-steps" id="plan-steps"></ol>
+           </div>
+           <p class="plan-note" id="plan-note"></p>
+         </div>
+         <button class="btn btn-primary enroll-submit" type="submit">Reserve My Slot <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg></button>
          <button class="btn-back-review" type="button" id="back-to-review">
            <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4.6 3.4 12l7.4 7.4 1.5-1.5-4.8-4.8h12.9v-2.2H7.5l4.8-4.8z"/></svg> Back to review dates &amp; fees
          </button>
          <p style="font-size:var(--fs-sm);color:var(--t-faint);text-align:center">
-           We'll email you a confirmation right away, then payment instructions.
+           A registrar calls to confirm your seat, then we email the payment instructions.
            All transactions are handled by email — nothing is charged here.
          </p>
        </form>
@@ -2821,8 +3058,41 @@
          <a class="fallback-link" id="enroll-mailto" href="#" hidden>
            Also send this by email
          </a>
-       </div>`
-    );
+       </div>
+<div class="statement statement--app">
+            <p class="statement-title">Before you enroll</p>
+            <p>
+              The fees, dates and schedules on this page are accurate as of today.
+              <strong>This is a temporary enrollment form</strong> &mdash; it records your
+              intent to enroll; it is not the official CSDA registration document. The
+              official form will be sent to you by email.
+            </p>
+            <ul class="statement-list">
+              <li>
+                <strong>All transactions are handled by email.</strong> Nothing is charged
+                here and no card details are collected on this page.
+              </li>
+              <li>
+                <strong>Every payment is receipted.</strong> CSDA issues an official receipt
+                for each installment. Do not send money without a receipt to match it.
+              </li>
+              <li>
+                <strong>Online classes are confirmed before they begin.</strong> Your online
+                seat is confirmed by email, and the class link is sent before the first
+                session on January 8, 2027.
+              </li>
+              <li>
+                <strong>A registrar will call you.</strong> CSDA verifies enrollment and
+                the accuracy of your details by phone before the seat is final.
+              </li>
+            </ul>
+            <p class="statement-foot">
+              Until your details are verified and payment is receipted, your seat is
+              <strong>held, not confirmed</strong>.
+            </p>
+          </div>       `;
+
+  function wireEnrollment(){
     const enrollForm = document.getElementById('enroll-form');
     const errorBox = document.getElementById('enroll-error');
 
@@ -2830,8 +3100,10 @@
     const backBtn = document.getElementById('back-to-review');
     if (backBtn) {
       backBtn.addEventListener('click', () => {
-        closeModal();
+        const box = document.getElementById('enroll-screen-body');
+        if (box) { box.dataset.mounted = ''; box.innerHTML = ''; }
         journeyPage(2);
+        openJourney(2);
       });
     }
 
@@ -3054,6 +3326,272 @@
     });
   }
 
+  /* Mounts the form once; later visits keep whatever state the visitor left
+     behind (a half-filled form, or the receipt after sending it). */
+  function mountEnrollment(){
+    const box = document.getElementById('enroll-screen-body');
+    if (!box || box.dataset.mounted) return;
+    box.dataset.mounted = '1';
+    box.innerHTML = ENROLL_FORM_HTML;
+    renderDiscounts();
+    renderPlans();
+    wireEnrollment();
+    // The summary prices a mode, so it is filled here as well as on the mode's
+    // change event — a family that deep-links straight to the form still sees
+    // the number before touching a field.
+    renderPaySummary();
+  }
+
+  function closeJourney(){
+    journeyWasOpen = false;
+    journey.classList.remove('open');
+    journey.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('journey-active');
+    closeStack();
+    const row = document.querySelector('[data-term="1"]');
+    if (row) row.focus({ preventScroll: true });
+  }
+
+  // page navigation buttons
+  journey.querySelectorAll('[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = journeyPage(btn.dataset.goto);
+      if (next === 3) {
+        const big = document.getElementById('journey-enroll');
+        if (big) big.focus({ preventScroll: true });
+      }
+    });
+  });
+
+  document.getElementById('journey-close').addEventListener('click', closeJourney);
+  document.getElementById('journey-back').addEventListener('click', closeJourney);
+
+  // Step 3 button → the enrollment popup
+  /* The journey stops at fees & dates. The form has its own home on the
+     Enrol tab, so this hand-off also closes the push overlay. */
+  const journeyEnrollBtn = document.getElementById('journey-enroll');
+  if (journeyEnrollBtn) journeyEnrollBtn.addEventListener('click', () => {
+    closeJourney();
+    showEnroll();
+  });
+
+  /* ══════════ APPLICABLE DISCOUNTS ══════════
+     Rendered each time the popup opens so availability always reflects
+     today's date. Early bird is hidden (not just disabled) once the
+     deadline passes; the trial pass is a mutually-exclusive alternative. */
+  let discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
+
+  /**
+   * The sibling promo is only valid if a second student is actually being
+   * enrolled, so ticking it reveals the 2nd child's name and grade. Unticking
+   * (or choosing a single-session option) hides and clears them.
+   */
+  function toggleSiblingFields() {
+    const wrap = document.getElementById('sibling-fields');
+    if (!wrap) return;
+    const show = discountState.sibling === true;
+    wrap.hidden = !show;
+    if (!show) {
+      const n = document.getElementById('f-sibling-name');
+      const g = document.getElementById('f-sibling-grade');
+      if (n) n.value = '';
+      if (g) g.value = '';
+    } else {
+      const n = document.getElementById('f-sibling-name');
+      if (n && !n.value) n.focus({ preventScroll: true });
+    }
+  }
+
+  function updateTotal() {
+    const valueEl = document.getElementById('total-value');
+    const noteEl = document.getElementById('total-note');
+    const modeSelect = document.getElementById('f-mode');
+    if (!valueEl || !noteEl) return;
+
+    const mode = modeSelect && modeSelect.value ? modeSelect.value : '';
+    if (!mode) {
+      valueEl.textContent = '\u2014';
+      noteEl.textContent = 'Choose a mode to see your total';
+      return;
+    }
+
+    const calc = computeTotal(mode, discountState);
+
+    if (calc.kind === 'sibling') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>2 students</small>';
+      const lines = calc.parts.map(p => p.label + ' ' + peso(p.amount));
+      lines.push('<span class="strike">household</span> <span class="save">save '
+        + peso(calc.saving) + '</span>');
+      const eb = earlyBirdState();
+      const tail = eb.active ? '' : ' \u00b7 Early bird closed';
+      noteEl.innerHTML = lines.join(' + ') + tail;
+      return;
+    }
+
+    if (calc.kind === 'trial') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>trial</small>';
+      noteEl.innerHTML = '<span class="warn">One session, not a term seat. '
+        + peso(calc.credit) + ' is deducted from the ' + peso(calc.creditAgainst)
+        + ' term fee if you continue.</span>';
+      return;
+    }
+
+    if (calc.kind === 'friend') {
+      valueEl.innerHTML = peso(calc.total) + ' <small>two people</small>';
+      noteEl.innerHTML = calc.parts.map(p => p.label + ' ' + peso(p.amount)).join(' + ')
+        + ' <span class="warn">\u00b7 one shared session</span>';
+      return;
+    }
+
+    valueEl.innerHTML = peso(calc.total) + ' <small>total</small>';
+
+    const parts = [];
+    if (calc.saving > 0) {
+      parts.push(`<span class="strike">${peso(calc.regular)}</span> <span class="save">save ${peso(calc.saving)}</span>`);
+      parts.push(calc.applied.join(' + '));
+    } else {
+      parts.push('Regular rate');
+    }
+    const eb = earlyBirdState();
+    if (!eb.active) parts.push('Early bird closed');
+    noteEl.innerHTML = parts.join(' \u00b7 ');
+  }
+
+  function renderDiscounts() {
+    const box = document.getElementById('discount-options');
+    const totalRow = document.getElementById('total-row');
+    if (!box) return;
+
+    const eb = earlyBirdState();
+    const modeSelect = document.getElementById('f-mode');
+    const mode = modeSelect && modeSelect.value ? modeSelect.value : 'Online';
+    const base = PRICING.base[mode] || PRICING.base.Online;
+
+    if (!eb.active) discountState.earlyBird = false;
+    // single-session options cannot coexist with a term
+    const single = discountState.trial || discountState.friend;
+
+    const items = [];
+    const push = (html) => items.push(html);
+
+    if (eb.active) {
+      const chip = eb.endingSoon
+        ? `<span class="disc-chip urgent">${eb.daysLeft} day${eb.daysLeft === 1 ? '' : 's'} left</span>`
+        : `<span class="disc-chip">Until ${eb.deadlineLabel}</span>`;
+      const saving = Math.round(base * (PRICING.earlyBird.pct / 100));
+      push(`
+        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-earlybird">
+          <input type="checkbox" id="disc-earlybird" ${discountState.earlyBird ? 'checked' : ''} ${single ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Early Bird ${chip}</span>
+            <span class="disc-note">${PRICING.earlyBird.note} · save ${peso(saving)} on ${mode}</span>
+          </span>
+          <span class="disc-value">&minus;${peso(saving)}</span>
+        </label>`);
+    }
+
+    // sibling bundle — a term discount, combines with early bird
+    {
+      const saving = Math.round(base * (PRICING.sibling.pct / 100));
+      push(`
+        <label class="disc-opt${single ? ' is-off' : ''}" for="disc-sibling">
+          <input type="checkbox" id="disc-sibling" ${discountState.sibling ? 'checked' : ''} ${single ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Sibling Bundle <span class="disc-chip muted">2nd child</span></span>
+            <span class="disc-note">${PRICING.sibling.note} · save ${peso(saving)} on ${mode}</span>
+          </span>
+          <span class="disc-value">&minus;${peso(saving)}</span>
+        </label>`);
+    }
+
+    // trial day — single session, credited back on continuing
+    {
+      const fee = PRICING.trial.price[mode] || PRICING.trial.price.Online;
+      push(`
+        <label class="disc-opt" for="disc-trial">
+          <input type="checkbox" id="disc-trial" ${discountState.trial ? 'checked' : ''} ${discountState.friend ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Trial Day <span class="disc-chip muted">One session</span></span>
+            <span class="disc-note">${PRICING.trial.note}. ${mode} \u2014 normally ${peso(base)} for the term.</span>
+          </span>
+          <span class="disc-value free">${peso(fee)}</span>
+        </label>`);
+    }
+
+    // bring-a-friend walk-in — shared single day for two people
+    {
+      const { homeschooler, friend: guest } = PRICING.friend.price;
+      push(`
+        <label class="disc-opt" for="disc-friend">
+          <input type="checkbox" id="disc-friend" ${discountState.friend ? 'checked' : ''} ${discountState.trial ? 'disabled' : ''} />
+          <span class="disc-body">
+            <span class="disc-name">Bring-a-Friend <span class="disc-chip muted">Walk-in</span></span>
+            <span class="disc-note">One shared session: ${peso(homeschooler)} homeschooler + ${peso(guest)} non-homeschooler friend, same day.</span>
+          </span>
+          <span class="disc-value free">${peso(homeschooler + guest)}</span>
+        </label>`);
+    }
+
+    box.innerHTML = items.join('');
+
+    const ebInput = document.getElementById('disc-earlybird');
+    const sibInput = document.getElementById('disc-sibling');
+    const trialInput = document.getElementById('disc-trial');
+    const friendInput = document.getElementById('disc-friend');
+
+    if (ebInput) ebInput.addEventListener('change', () => {
+      discountState.earlyBird = ebInput.checked;
+      updateTotal();
+    });
+    if (sibInput) sibInput.addEventListener('change', () => {
+      discountState.sibling = sibInput.checked;
+      toggleSiblingFields();
+      updateTotal();
+    });
+    if (trialInput) trialInput.addEventListener('change', () => {
+      discountState.trial = trialInput.checked;
+      if (discountState.trial) {
+        discountState.friend = false;
+        discountState.sibling = false;
+        toggleSiblingFields();
+      }
+      renderDiscounts();
+    });
+    if (friendInput) friendInput.addEventListener('change', () => {
+      discountState.friend = friendInput.checked;
+      if (discountState.friend) {
+        discountState.trial = false;
+        discountState.sibling = false;
+        toggleSiblingFields();
+      }
+      renderDiscounts();
+    });
+
+    if (modeSelect) {
+      modeSelect.addEventListener('change', () => {
+        renderDiscounts();
+        renderPlans();
+        renderPaySummary();
+      });
+    }
+
+    if (!modeSelect || !modeSelect.value) {
+      totalRow.style.display = 'none';
+      if (!modeSelect) return;
+    } else {
+      totalRow.style.display = 'flex';
+    }
+    updateTotal();
+  }
+
+  /* The form itself is markup on the Enrol screen; showEnroll only routes
+     there and fills it, so a tab tap, a deep link and the journey's button
+     all land on the same form. */
+  function showEnroll(){
+    mountEnrollment();
+    show('enroll', { hash: true });
+  }
+
   // Splash: hold the logo for 3 seconds, then lift it. The page is not
   // interactive underneath until it clears, and the body cannot scroll.
   // It plays once per device — a returning visitor is not made to watch the
@@ -3240,7 +3778,11 @@
   const toastEl = document.getElementById('toast');
   let toastTimer;
   function toast(msg){
-    toastEl.textContent = msg;
+    // Some callers pass an inline icon with the message. Treat anything that
+    // looks like markup as markup and everything else as text, so a term name
+    // with an ampersand in it can never be swallowed by the HTML parser.
+    if (/<svg[\s>]/.test(msg)) toastEl.innerHTML = msg;
+    else toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
@@ -3369,6 +3911,275 @@
   // A backgrounded tab throttles timers, so re-check the target on return.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { paintCountdown(); tick(); }
+  });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     SCREEN ROUTER
+     One screen is visible at a time. Screens are siblings inside .viewport;
+     the tab bar and any pushed detail are driven from the same hash, so a
+     deep link (#fees, #term-2), a back gesture and a tab tap all agree.
+     ══════════════════════════════════════════════════════════════════════ */
+  const SCREENS = ['home', 'terms', 'fees', 'enroll', 'help'];
+  const SCREEN_TITLES = {
+    home:   'Creative Digital Arts',
+    terms:  'Terms',
+    fees:    'Fees',
+    enroll:  'Enrol',
+    help:    'Help'
+  };
+  const screenEls = [...document.querySelectorAll('.screen[data-screen]')];
+  const tabEls = [...document.querySelectorAll('.tab[data-screen-go]')];
+  const barTitle = document.getElementById('bar-title');
+  const barBack = document.getElementById('app-back');
+  const stack = document.getElementById('stack');
+  let currentScreen = 'home';
+
+  function setBar(name){
+    const t = SCREEN_TITLES[name] || SCREEN_TITLES.home;
+    if (barTitle) barTitle.textContent = t;
+    if (barBack) barBack.hidden = name === 'home';
+  }
+
+  function show(name, opts){
+    opts = opts || {};
+    if (!SCREENS.includes(name)) name = 'home';
+    if (name === currentScreen && !opts.force) return name;
+    currentScreen = name;
+
+    screenEls.forEach((el) => {
+      const on = el.dataset.screen === name;
+      el.hidden = !on;
+      el.classList.remove('is-entering');
+      if (on) {
+        // restart the entry animation without forcing a reflow on every screen
+        void el.offsetWidth;
+        el.classList.add('is-entering');
+        if (!opts.keepScroll) el.scrollTop = 0;
+      }
+    });
+    tabEls.forEach((t) => {
+      const on = t.dataset.screenGo === name;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) t.setAttribute('aria-current', 'page');
+      else t.removeAttribute('aria-current');
+    });
+    setBar(name);
+    closeStack(true);
+    // The form is built the first time the screen is opened, not before:
+    // its prices depend on today's date, so a stale copy must never exist.
+    if (name === 'enroll' && typeof mountEnrollment === 'function') mountEnrollment();
+    if (opts.hash) history.replaceState(null, '', '#' + name);
+    return name;
+  }
+
+  /* ---------- the push overlay ---------- */
+  let stackOpen = false;
+  /* Closing empties the overlay, but the journey is a permanent part of the
+     document — clearing its children would throw it away and leave the second
+     open with nothing to push. Closed children are parked instead. */
+  const stackPark = document.createElement('div');
+  stackPark.hidden = true;
+  // It stays inside the phone, so a closed overlay is out of sight but still in
+  // the document — its nodes keep their ids, listeners and focus order.
+  (document.querySelector('.phone') || document.body).appendChild(stackPark);
+  function openStack(el){
+    while (stack.firstChild) stackPark.appendChild(stack.firstChild);
+    stack.appendChild(el);
+    stack.hidden = false;
+    stack.setAttribute('aria-hidden', 'false');
+    stack.classList.remove('is-out');
+    void stack.offsetWidth;
+    stack.classList.add('is-in');
+    stackOpen = true;
+    if (barBack) barBack.hidden = false;
+    return el;
+  }
+  function parkStack(){
+    while (stack.firstChild) stackPark.appendChild(stack.firstChild);
+    stack.hidden = true;
+    stack.setAttribute('aria-hidden', 'true');
+    stack.classList.remove('is-out');
+  }
+  function closeStack(instant){
+    if (!stackOpen) return;
+    stackOpen = false;
+    stack.classList.remove('is-in');
+    if (instant) parkStack();
+    else {
+      stack.classList.add('is-out');
+      setTimeout(() => { if (!stackOpen) parkStack(); }, 190);
+    }
+    setBar(currentScreen);
+  }
+
+  /* any element carrying data-screen-go moves the app */
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-screen-go]');
+    if (!go) return;
+    e.preventDefault();
+    show(go.dataset.screenGo, { hash: true });
+  });
+  if (barBack) barBack.addEventListener('click', () => {
+    if (stackOpen) { closeStack(); return; }
+    show('home', { hash: true });
+  });
+
+  /* ---------- fees, as accordions ---------- */
+  function pesoLite(n){ return 'PHP\u00a0' + Number(n).toLocaleString('en-US'); }
+
+  function buildFees(){
+    const body = document.getElementById('fees-screen-body');
+    if (!body || body.dataset.built) return;
+    body.dataset.built = '1';
+    const eb = earlyBirdState();
+    const online = PRICING.base.Online;
+    const onsite = PRICING.base['Face to Face'];
+    const ebRate = (v) => v - Math.round(v * (PRICING.earlyBird.pct / 100));
+
+    const acc = (id, title, html, open) => `
+      <div class="acc${open ? ' is-open' : ''}">
+        <button class="acc__btn" type="button" data-acc="${id}" aria-expanded="${open ? 'true' : 'false'}">
+          <span>${title}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
+        </button>
+        <div class="acc__body" id="acc-${id}"${open ? '' : ' hidden'}>${html}</div>
+      </div>`;
+
+    const line = (k, v, was) => `<li><span class="pl-k">${k}</span>
+      <span class="pl-v">${was ? '<s>' + pesoLite(was) + '</s>' : ''}${pesoLite(v)}</span></li>`;
+
+    body.innerHTML = `
+      <div class="acc-list">
+        ${acc('term', 'Term fee, one term of eight', `
+          <ul class="price-lines">
+            ${line('Online', eb.active ? ebRate(online) : online, eb.active ? online : 0)}
+            ${line('Face to face', eb.active ? ebRate(onsite) : onsite, eb.active ? onsite : 0)}
+          </ul>
+          <p>${eb.active
+            ? 'Early bird, ' + PRICING.earlyBird.note + ', until Monday, December 28, 2026.'
+            : 'The early-bird window has closed; these are the regular rates.'}</p>`, true)}
+        ${acc('year', 'The full year, four terms', `
+          <ul class="price-lines">
+            ${line('Online', ebRate(online) * 4, eb.active ? online * 4 : 0)}
+            ${line('Face to face', ebRate(onsite) * 4, eb.active ? onsite * 4 : 0)}
+          </ul>
+          <p>Four terms, thirty-two Fridays, four finished portfolio pieces. Enrol a term at a time.</p>`)}
+        ${acc('trial', 'Trial day', `
+          <ul class="price-lines">
+            ${line('Online', PRICING.trial.price.Online)}
+            ${line('Face to face', PRICING.trial.price['Face to Face'])}
+          </ul>
+          <p>One session to try the class. ${PRICING.trial.note}.</p>`)}
+        ${acc('plans', 'Payment plans', `
+          <p>Split the term fee three ways, or pay it in one. Every plan uses the same term fee — only the dates move.</p>
+          <ul class="price-lines">
+            ${PLAN_SCHEDULE.map(pl => `<li><span class="pl-k">${pl.name}<br><small>${pl.pct.length === 1 ? 'One payment' : pl.pct.join(' / ') + '%'}</small></span>
+              <span class="pl-v">${pl.pct.length === 1 ? pesoLite(eb.active ? ebRate(online) : online) : pesoLite(Math.round((eb.active ? ebRate(online) : online) * pl.pct[0] / 100)) + ' to start'}</span></li>`).join('')}
+          </ul>
+          <p>Nothing is charged here. Payment, receipt and confirmation happen by email once a registrar has called.</p>`)}
+        ${acc('promos', 'Siblings, friends and referrals', `
+          <ul class="price-lines">
+            <li><span class="pl-k">Sibling bundle<br><small>${PRICING.sibling.note}</small></span>
+              <span class="pl-v">${pesoLite(ebRate(Math.round(online * 0.9)))}</span></li>
+            <li><span class="pl-k">Bring a friend<br><small>Shared walk-in day</small></span>
+              <span class="pl-v">${pesoLite(PRICING.friend.price.homeschooler)} + ${pesoLite(PRICING.friend.price.friend)}</span></li>
+            <li><span class="pl-k">Per session<br><small>Drop-in rate</small></span>
+              <span class="pl-v">${pesoLite(500)} / ${pesoLite(650)}</span></li>
+          </ul>`)}
+        ${acc('pay', 'What you pay, and when', `
+          <p>A registrar calls to confirm your seat first. The first payment is due on that call, then the rest follows the plan you chose. We email a receipt listing every choice you made.</p>
+          <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
+      </div>`;
+  }
+
+  function wireFees(){
+    const body = document.getElementById('fees-screen-body');
+    if (!body) return;
+    body.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-acc]');
+      if (!btn) return;
+      const panel = document.getElementById('acc-' + btn.dataset.acc);
+      const wrap = btn.parentElement;
+      const open = wrap.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (panel) panel.hidden = !open;
+    });
+  }
+
+  /* ---------- help ---------- */
+  function buildHelp(){
+    const body = document.getElementById('help-screen-body');
+    if (!body || body.dataset.built) return;
+    body.dataset.built = '1';
+    body.innerHTML = `
+      <div class="acc-list">
+        <div class="acc is-open">
+          <button class="acc__btn" type="button" data-acc2="1" aria-expanded="true">
+            <span>How enrolment works</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
+          </button>
+          <div class="acc__body" id="acc2-1">
+            <p><strong>1.</strong> Fill in the form in Enrol: the student, the parent or guardian, and the mode you want.</p>
+            <p><strong>2.</strong> A registrar calls the number you leave to confirm the seat and answer questions.</p>
+            <p><strong>3.</strong> The first payment is due on that call. Every payment is receipted.</p>
+          </div>
+        </div>
+        <div class="acc">
+          <button class="acc__btn" type="button" data-acc2="2" aria-expanded="false">
+            <span>Who the program is for</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
+          </button>
+          <div class="acc__body" id="acc2-2" hidden>
+            <p>Homeschoolers in Grades 4&ndash;10.</p>
+            <p>Students attend online, live via Discord, or on site at the Baguio campus &mdash; one Friday afternoon a week, 3:30&ndash;5:00 PM.</p>
+          </div>
+        </div>
+        <div class="acc">
+          <button class="acc__btn" type="button" data-acc2="3" aria-expanded="false">
+            <span>What to bring</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
+          </button>
+          <div class="acc__body" id="acc2-3" hidden>
+            <p>Onsite students are provided with a laptop and a drawing tablet at the campus.</p>
+            <p>Online students join live via Discord, so they need their own device, a drawing tablet and an internet connection.</p>
+          </div>
+        </div>
+        <div class="acc">
+          <button class="acc__btn" type="button" data-acc2="4" aria-expanded="false">
+            <span>Terms, breaks and missed sessions</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
+          </button>
+          <div class="acc__body" id="acc2-4" hidden>
+            <p>Each term is eight Friday sessions, followed by a one-week break before the next term.</p>
+            <p>A session that falls on a public holiday is cancelled and the remaining dates move a week later, keeping eight sessions. The dates are on the Fees screen and in the brochure.</p>
+          </div>
+        </div>
+      </div>`;
+    body.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-acc2]');
+      if (!btn) return;
+      const wrap = btn.parentElement;
+      const panel = document.getElementById('acc2-' + btn.dataset.acc2);
+      const open = wrap.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (panel) panel.hidden = !open;
+    });
+  }
+
+  /* ---------- boot: build, then honour the hash ---------- */
+  buildFees();
+  wireFees();
+  buildHelp();
+  // The journey's plan block is display-only and has no ids; paint it once at
+  // boot and again on every plan change (see renderPlans).
+  renderPlans();
+  const bootScreen = (location.hash || '').replace('#', '');
+  show(SCREENS.includes(bootScreen) ? bootScreen : 'home', { force: true });
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#', '');
+    if (SCREENS.includes(h)) show(h, { keepScroll: false });
+    else if (/^term-\d$/.test(h)) { const n = h.split('-')[1]; show('home'); showTerm(n); }
   });
 </script>
 </body>

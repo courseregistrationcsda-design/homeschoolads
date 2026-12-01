@@ -35,19 +35,69 @@ handles** — search for those, not for lines.
 
 ## 1. The shell
 
-One file. No build step. `index.html` is 496 KB because it carries its images
+One file. No build step. `index.html` is 592 KB because it carries its images
 inline.
 
 ```
-index.html                        3,293 lines
+index.html                        4,186 lines
 |-- 1–17      <head>              meta, OG tags, inline SVG favicon, font links
-|-- 18–1264   <style>              1,247 lines — the entire stylesheet
-|-- 1266–1616 body markup          351 lines — every screen
-`-- 1617–3291 <script>             1,675 lines — data, rendering, behaviour
+|-- 18–1682   <style>              1,664 lines — the entire stylesheet
+|-- 1682–2135 body markup          453 lines — noscript, frame, screens, modal, journey
+`-- 2135–4184 <script>             2,049 lines — data, rendering, router, behaviour
 ```
 
 The three in-file sections are strictly layered: **markup contains no styles and
 almost no logic; the script owns all state; the stylesheet owns all appearance.**
+
+### It is an app, not a page
+
+The whole ad renders inside a single **phone frame**. On a 390px-wide screen the
+frame *is* the screen; on a desktop it is a 460×900 rounded device floating on the
+paper background. That decision is what makes a one-file ad feel like something
+you installed:
+
+```
+.app-shell            centres the frame, holds the ambient background
+`-- .phone            flex column, radius 34px, overflow hidden, isolates z
+    |-- .app-bar      fixed 60px: back / logo wordmark / screen name / year pill
+    |-- .viewport     flex:1, position:relative — the ONLY scrolling area
+    |   `-- .screen   5 siblings, position:absolute; inset:0; overflow-y:auto
+    |         .screen-pad   the one gutter every screen shares
+    |-- .stack        the push overlay — a detail screen rides above the tabs
+    |-- .overlay      modal, absolutely positioned inside the frame
+    |-- .tabbar       fixed 66px, 5 columns, raised centre action
+    `-- .toast        absolutely placed under the bar, role="status"
+```
+
+On the developer's rule: **nothing is `position:fixed` except the splash.** A
+fixed element is measured against the window, and inside a 460px frame that means
+it escapes the frame. Everything else is `absolute` against `.phone` (or
+`sticky` inside a scrolling `.screen`).
+
+### `index.html` is not the whole app
+
+| File | Role |
+|---|---|
+| `index.html` | The app. Ships alone; works with zero JavaScript dependencies. |
+| `server.js` | Local dev server (static files + `/api/*`). Port 8000. |
+| `api/enroll.js` | Vercel function: receives an enrolment, emails school + parent. |
+| `api/notify.js` | Vercel function: waitlist signup for a locked term. |
+| `lib/email.js` | Provider abstraction (Resend / SMTP), validation, escaping. |
+| `lib/templates.js` | HTML email bodies (school notification, parent receipt). |
+| `assets/CSDA-Creative-Digital-Arts-Brochure.html` | 10-page A4 brochure, self-contained. |
+| `tools/brochure/` | Generator for the brochure — see [§14](#14-known-constraints-and-traps). |
+
+Deploy target is Vercel; `vercel.json` sets `cleanUrls`, security headers and
+`must-revalidate` on `/assets/*`. Nothing in the ad needs a build step.
+
+**The ad degrades correctly without the backend.** If `/api/enroll` is
+unreachable the page saves the enrolment to `localStorage`, mints a local
+reference and offers a `mailto:` fallback — it never claims an email was sent.
+**And without JavaScript** the `<noscript>` document before the frame states the
+programme, the price, the dates and the email address in four sentences, because
+a router cannot route when there is no script to run it.
+
+---
 
 ### `index.html` is not the whole app
 
@@ -73,39 +123,56 @@ reference and offers a `mailto:` fallback — it never claims an email was sent.
 
 ## 2. Architecture
 
-Four nested contexts, each a full-screen "layer" of the experience:
+One shell, five screens, one push overlay, one modal. Everything below is a
+**sibling inside `.phone`** — never an overlay nested in an overlay.
 
 ```
-+-------- body --------------------------------------------+
-|  .splash        (once per device, 3 s)          z 900    |
-+-------- #app --------------------------------------------+
-|  .header   .terms (4 panels)   .tagline                  |  z auto
-|  .info-bar (schedule + countdown)                        |
-|  .actions  (enroll / brochure)   footer                  |
-+-------- #term1-journey ----------------------------------+
-|  3 x .journey-page  +  .journey-rail            z 90     |  walkthrough
-+-------- #overlay  (.overlay > .modal) -------------------+
-|  term popups                                    z 200    |
-+-------- #toast ------------------------------------------+
-|                                                 z 210    |
-+----------------------------------------------------------+
++-------- .phone --------------------------------------------------+
+|  .app-bar            60px, z 30, blur                        30  |
++------------------------------------------------------------------+
+|  .viewport           the scrolling area                          |
+|    .screen[home]     .screen[terms]  .screen[fees]               |
+|    .screen[enroll]   .screen[help]     one visible, four hidden  |
++------------------------------------------------------------------+
+|  .stack              a pushed detail rides above the tabs    40  |
+|  .overlay > .modal   term outline popups                     70  |
+|  .toast              top-anchored, role=status               60  |
++------------------------------------------------------------------+
+|  .tabbar             66px, 5 columns, raised centre action   50  |
++------------------------------------------------------------------+
 ```
 
-Read the z-index column as the rule: every overlay is a **sibling of `body`'s
-children**, never nested inside another overlay. See rule 1 below.
-
-Two rules govern the whole thing:
+Read the z-index column as the rule: `bar < viewport < stack < tabs`, and the two
+transient layers (modal, toast) sit above all of it.
 
 ### The visitor's path
 
 ```
-launch → splash (3 s, once) → the four term cards
-        |-- click Term 1 -----> walkthrough page 1  (program + outline)
-        |                        page 2  (fees, plans, promos)
-        |                        page 3  (payment summary → Enroll)
-        |                          `-- Enroll --> #overlay modal (form → receipt)
-        `-- click Term 2/3/4 --> #overlay modal (dates + outline + waitlist)
+launch → splash (3 s, once) → Home
+   |-- tab: Terms  → the four term cards
+   |                   |-- Term 1 → push overlay, 2 pages (program, fees & dates)
+   |                   |              `-- "Reserve a seat" → Enrol tab
+   |                   `-- Terms 2–4 → modal (outline, dates, waitlist)
+   |-- tab: Fees   → six accordions (term fee, year, trial, plans, promos, payment)
+   |-- tab: Enrol  → the form, the pinned total, plans, the statement, the receipt
+   `-- tab: Help   → how it works, who it is for, what to bring, contact block
 ```
+
+Every destination is one tap from the tab bar. That is the whole navigation
+budget: five tabs, each answering one question (what is it / what is in it / what
+does it cost / how do I join / I have a question).
+
+### Three rules that keep it honest
+
+1. **One screen visible.** Screens are `[hidden]` siblings; the router toggles
+   one attribute and one `aria-selected`. There is no route rendering, so a
+   screen can never be half-mounted.
+2. **The hash is the address.** `#fees`, `#enroll`, and `#term-2` all work on a
+   cold load (see §10.4). `history.replaceState` — never `pushState` — so a
+   tab tap does not fill the back stack with app history.
+3. **The frame owns the scroll.** Documents never scroll; `.screen` does. That
+   is why the phone never jumps when a screen swaps and why the tab bar cannot
+   be scrolled away from.
 
 ---
 
@@ -118,17 +185,22 @@ six rules the file follows; keep them.
 
 | Shape | Meaning | Example |
 |---|---|---|
-| `.block` | A component root | `.term-panel`, `.info-bar`, `.modal` |
-| `.block-child` | An element inside that component | `.journey-topbar`, `.pay-summary-head` |
-| `.is-state` / bare state | Runtime state added by JS | `.on`, `.open`, `.active`, `.locked`, `.gone` |
+| `.block` | A component root | `.term-panel`, `.count-card`, `.modal` |
+| `.block-child` | An element inside that component | `.count-card__foot`, `.pay-summary-head` |
+| `.block__child` | The same, where the child is structural not semantic | `.app-bar__logo`, `.term-row__body` |
+| `.is-state` / bare state | Runtime state added by JS | `.on`, `.open`, `.is-active`, `.is-in`, `.locked` |
+| `.block--variant` | A modifier of a block | `.tab--cta`, `.panel-hint--app` |
 | `.t1`–`.t4` | Per-instance theme hook (term colour) | `.term-panel.t1` |
 | `js-*` | *(not used here — see note)* | — |
 
+Two names are reserved by the shell and must not be reused for content:
+`.screen` (a routed view) and `.stack` (the push overlay).
+
 **Note for reuse:** this file attaches behaviour to data attributes rather than
 `js-` classes, which is why there is no `js-` prefix. That is a defensible
-choice: `[data-term]`, `[data-goto]`, `[data-plan]` and `[data-journey]` are the
-wiring, and restyling can never break it. If you prefer `js-` prefixes, apply
-them consistently; do not mix.
+choice: `[data-screen-go]`, `[data-term]`, `[data-goto]`, `[data-plan]` and
+`[data-journey]` are the wiring, and restyling can never break it. If you prefer
+`js-` prefixes, apply them consistently; do not mix.
 
 ### Ids
 
@@ -150,12 +222,20 @@ they make a `grep` for a screen's DOM a single command.
 
 | Attribute | Lives on | Read by | Effect |
 |---|---|---|---|
-| `data-term="1…4"` | `.term-panel`, `[data-term]` CTAs | click/keydown handler | `showTerm(n)` |
-| `data-journey` | enroll CTA in `.actions` | click handler | `openJourney(1)` |
-| `data-goto="1…3"` | buttons inside the walkthrough | click handler | `journeyPage(n)` |
-| `data-page="1…3"` | `.journey-page` | `journeyPage()` | which page is on |
+| `data-screen-go="home…help"` | `.tab`, `.link-more`, `.pay-change` | one delegated click on `document` | `show(name)` + hash |
+| `data-screen="home…help"` | `.screen` | `show()` | which view is visible |
+| `data-term="1…4"` | `.term-panel` and `.term-row` | click/keydown handler | `showTerm(n)` |
+| `data-journey` | the berry CTA on Home | click handler | `openJourney(1)` |
+| `data-goto="1…2"` | buttons inside the walkthrough | click handler | `journeyPage(n)` |
+| `data-page="1…2"` | `.journey-page` | `journeyPage()` | which page is on |
 | `data-step="1…3"` | `.rail-steps li` | `journeyPage()` | progress rail state |
 | `data-plan="full\|two\|three"` | `.plan` cards | `renderPlans()` click | sets `activePlan` |
+| `data-acc="term…pay"` | Fees accordion buttons | delegated click | open/close a panel |
+| `data-acc2="1…4"` | Help accordion buttons | delegated click | open/close a panel |
+
+`data-screen-go` is the one to copy when reusing this: a single delegated
+listener on `document` means **any** element — a button, an anchor, a whole
+card — can navigate, and no page of markup needs its own handler.
 
 ### JS naming
 
@@ -191,122 +271,207 @@ The fade is `transition:opacity .55s, visibility .55s` on `.splash`; `.gone` set
 `display:none` **after** the transition — without it the invisible layer still
 sits at `z-index:900` over the page.
 
-**The splash is JS-gated, not CSS-only.** If the script never runs, the splash
-stays up and `body.splashing` keeps the page unscrollable — so a `noscript`
-visitor sees the logo and nothing else. That is the accepted trade-off (the whole
-ad is script-driven anyway), but it is the one place to change if you ever need a
-no-JS fallback: move the initial state into CSS and let JS only add `.gone`.
+**The splash is JS-gated, not CSS-only**, so it only ever appears where a script
+can also dismiss it. With scripting off, `<noscript>` styles hide it (see §4.3)
+and the static document beneath it carries the programme, price, dates and the
+enrolment email address. Keep that pair in sync: if you change what the splash
+does, check `.noscript-doc` still says enough to enrol without the app.
 
-### 4.2 Header — `.header`
-
-Wordmark + the `#app` wrapper opening. No state.
-
-### 4.3 Term panels — `.terms` > `.term-panel`
-
-The heart of the ad. Four fixed frames; only the artwork inside pans.
+### 4.2 App bar — `.app-bar`
 
 ```html
-<div class="term-panel t1 active reveal"
-     style="--d:.35s"
-     role="button" tabindex="0"
-     data-term="1"
-     aria-label="Term 1: Graphic Design, now enrolling. Open details.">
-  <div class="tab">Term 1</div>                       <!-- the tab label -->
-  <div class="badge live"><span class="dot"></span> Now Enrolling</div>
-  <div class="visual" aria-hidden="true">
-    <div class="strip"><div class="strip-art"></div></div>   <!-- panning artwork -->
-    <div class="shine-sweep"></div>                          <!-- the light sweep -->
-  </div>
-  <div class="meta">                                   <!-- the fixed caption block -->
-    <h3>Graphic Design</h3>
-    <p>(Communicate)</p>
-    <span class="out">&#9733; Output: Brand Kit</span>
-  </div>
-</div>
+<header class="app-bar">
+  <button class="app-bar__back" id="app-back" hidden aria-label="Go back">…</button>
+  <div class="app-bar__title"><strong id="bar-title">Creative Digital Arts</strong></div>
+  <span class="app-bar__pill" id="bar-pill">2027</span>
+</header>
 ```
 
-| Modifier | Meaning |
+- **60px tall, `z 30`, blurred.** It never scrolls: it is a flex sibling of
+  `.viewport`, not a fixed bar over it.
+- `#bar-title` is written by `setBar(name)` from `SCREEN_TITLES` (§10.4). One
+  place names every screen, so the bar can never contradict the tab bar.
+- `#app-back` is `hidden` on Home and visible everywhere else — it is the only
+  affordance that says "there is a way out of this screen", which a five-tab
+  app still needs.
+- The wordmark is the splash logo. **Both `<img>` use the same `data:` URL**;
+  if you swap the logo, swap it in both places (grep `splash-logo`).
+
+### 4.3 Home — `.screen[data-screen="home"]`
+
+Vertical order, all inside one `.screen-pad`:
+
+| Block | Role |
 |---|---|
-| `.t1` … `.t4` | Colour theme + which artwork (`--pan` duration, `background-size`) |
-| `.active` | Term 1 only — the one that opens the walkthrough |
-| `.locked` | Terms 2–4 — opens the "coming soon" modal instead |
-| `.reveal` + `--d` | Staggered entrance; `--d` is the delay |
+| `.hero` | 16:9 artwork (`.t1` + `.strip`) under a `.hero-veil`; the `h1` sits *on* the art |
+| `.hero-kicker` `.hero-date` `.hero-sub` `.hero-tags` | the four lines that fit on a phone |
+| `.tagline` | the four verbs — sentence-scale, not masthead (§9.6) |
+| `.count-card` | the green countdown: label, injected date, 4 cells, foot, roll-over note |
+| `.stat-grid` | the 2×2 hairline bento (8 sessions / Friday / Grades / 2 modes) |
+| `.cta-row` | `.cta-primary` (berry → journey) + `.cta-brochure` (the 10-page brochure) |
+| `.sec-head` | "The year, term by term" + `.link-more` → Terms |
+| `.term-list` | four `.term-row`s — thumbnail, title, output, badge, chevron |
+| `footer` | school name, address, the Esc hint |
 
-**Hard constraint:** `.term-panel` must never move, resize or change shape. The
-art drifts inside `.strip-art` via `background-position`; the frame is static.
-The stagger delay lives on the panel, not the artwork.
+**The hero is the h1.** That is a real constraint, not a style choice: the
+headline is the one thing that must survive any re-layout, so it is the art
+block's own text rather than a caption below it. Keep `.hero-title`'s
+`word-spacing` and `letter-spacing` at their tuned values (§14.13) and it holds
+two lines from 360px and three at 320px.
 
-### 4.4 Tagline — `.tagline`
+**The term rows and the term panels are two views of one dataset.** `.term-row`
+is built from the same `TERMS[n]` strings as the `.term-panel` cards on Terms;
+both carry `data-term`, both call `showTerm(n)`. When you add a term, add it to
+`TERMS` and it appears in both — there is no second copy to edit.
 
-Single line, four coloured words. Pure decoration.
+### 4.4 Terms — `.screen[data-screen="terms"]`
 
-### 4.5 Info bar — `.info-bar`
+The four real **`.term-panel` cards** — the same component the original landing
+page used, now stacked one per row instead of a 4-up grid:
 
-Two halves, both driven by data:
-
-```html
-<section class="info-bar reveal" style="--d:1.25s" aria-label="Schedule and countdown">
-  <div class="info-facts">                      <!-- two facts, two lines each -->
-    <div> 8 Sessions / Term 1 Starts January 8, 2027 </div>
-    <div class="info-sched"> Fridays 3:30–5:00pm / Online / Face to Face </div>
-  </div>
-  <div class="count-wrap">
-    <p class="count-label">Term 1 starts in</p>
-    <div class="countdown" id="countdown" aria-live="polite">
-      <div class="cell"><div class="num" id="cd-d">—</div><div class="lbl">Days</div></div>
-      <!-- … .cell × 4: cd-h, cd-m, cd-s -->
-    </div>
-    <p class="count-sub">then Term 2 …</p>
-  </div>
-</section>
+```
+.screen[terms]
+`-- .terms
+    |-- .term-panel.t1.active[data-term="1"]   ← 16:9 artwork header, then
+    |                                             .tab (top-left), .badge
+    |                                             (top-right), .meta on paper
+    `-- .term-panel.t2/t3/t4.locked            ← lock badge, dimmed art
 ```
 
-The countdown cells are `.cell` > `.num` + `.lbl`; the values are written into
-`#cd-d`, `#cd-h`, `#cd-m`, `#cd-s` by `paintCountdown()`.
+The card is restyled, not rebuilt: `.screen .term-panel` turns the tall poster
+into a list card (grid rows, artwork as an `aspect-ratio:16/9` header, `.meta`
+flipped from white-on-photo to ink-on-paper). The DOM is untouched, which is why
+every suite that reaches a card by `.term-panel[data-term="n"]` still works.
 
-The countdown is **predictive**: it points at the next term that has not yet
-started and rolls forward on its own. See [§10.6](#106-the-predictive-countdown).
+`.panel-hint--app` explains the affordance once. There is no screen title dupe:
+the app bar says "Terms".
 
-### 4.6 Actions — `.actions`
+### 4.5 Fees — `.screen[data-screen="fees"]`
 
-```html
-<button class="btn btn-primary" data-journey>Enroll in Term 1 — Graphic Design</button>
-<a class="btn btn-ghost" id="brochure-link"
-   href="/assets/CSDA-Creative-Digital-Arts-Brochure.html"
-   target="_blank" rel="noopener">Open the brochure <span class="btn-sub">10 pages · print to PDF</span></a>
+Six `.acc` accordions, **built by `buildFees()`** from `PRICING` and
+`PLAN_SCHEDULE` so a price is never typed twice:
+
+| `data-acc` | Answers |
+|---|---|
+| `term` | one term of eight, early-bird struck through (open by default) |
+| `year` | four terms, the year total |
+| `trial` | the trial day and the credit |
+| `plans` | the three plans with their first instalment |
+| `promos` | sibling, bring-a-friend, drop-in |
+| `pay` | what happens when: registrar call → first payment → receipt |
+
+`.acc` → `.acc__btn` (`aria-expanded`) + `.acc__body` (`hidden`). The `+` glyph
+rotates 45° to become `×`; there is no second icon to keep in sync. Prices are
+`.price-lines` rows — key left, amount right, `PHP` spelled out.
+
+### 4.6 Enrol — `.screen[data-screen="enroll"]`
+
+**The form lives here, not in a popup.** It is mounted on the first visit by
+`mountEnrollment()` from the `ENROLL_FORM_HTML` constant, and the mount is
+stamped `data-mounted` so a second visit keeps whatever state the family left
+(a half-filled form, or the receipt).
+
+Order — this is also the reading order the `panels` suite asserts:
+
+```
+#enroll-screen-body
+|-- h1.screen-title    "Reserve your seat"
+|-- .kicker            Term 1 · Now Enrolling
+|-- #pay-summary       plan, instalments, total, "Change" → Fees
+|-- form#enroll-form   fields → .discounts (+ #total-row) → .plan-block → submit
+|-- .statement         before you enrol (temporary form, email-only, registrar call)
+`-- #enroll-success    the receipt, hidden until sent
 ```
 
-The primary CTA opens the **walkthrough**, not the raw form — visitors must see
-fees and offers before committing. The brochure is a plain link; no JavaScript.
+- The **total is always visible**: `#total-row` inside `.discounts` recomputes on
+  every checkbox and mode change, and `#pay-summary` mirrors the chosen plan.
+- `.discounts` shows only what is available today (`earlyBirdState()`), so the
+  early-bird row removes itself after 28 Dec 2026 rather than greying out.
+- `.enroll-submit` is the one berry button on the screen. Everything else on the
+  form is a field or a secondary action.
+- **Back to review** tears the mount down and pushes the journey back open on
+  fees & dates — deliberately not carrying a half-filled form backwards.
 
-### 4.7 Footer
+### 4.7 Help — `.screen[data-screen="help"]`
 
-Address + a keyboard hint (`<kbd>Esc</kbd> closes popups`).
+Four `.acc2` accordions (how enrolment works / who it is for / what to bring /
+terms and missed sessions) plus a `.contact-card` with the registrar email and
+the school address. Built by `buildHelp()`; the copy is in the function.
+
+### 4.8 The push overlay — `.stack`
+
+Any detail that is *about* a screen rather than *a tab* is pushed over it:
+
+```js
+openStack(el)    // parks whatever was there, appends el, adds .is-in
+parkStack()      // moves the children into the park div, stack[hidden]
+closeStack()     // removes .is-in, adds .is-out, parks after 190 ms
+```
+
+**Closing parks, it does not destroy.** The first version cleared `stack.innerHTML`
+and the journey — which is permanent markup — was gone after one close. The park
+div keeps the nodes alive (ids, listeners, focus order) and out of sight.
+
+### 4.9 The tab bar — `.tabbar`
+
+```html
+<nav class="tabbar" role="tablist" aria-label="Main">
+  <button class="tab is-active" role="tab" aria-selected="true"
+          aria-current="page" data-screen-go="home">…</button>
+  …
+  <button class="tab tab--cta" role="tab" data-screen-go="enroll">
+    <span class="tab__knob"><svg…></span><span>Enrol</span>
+  </button>
+</nav>
+```
+
+- Five columns, 66px + `env(safe-area-inset-bottom)`.
+- The centre action is **promoted by a `:before` circle** (48px, `top:-19px`,
+  4px paper ring), and its icon sits in `.tab__knob` — a 48px box that is allowed
+  to overflow upward. Without that box the icon and label float independently and
+  the circle looks empty.
+- `aria-selected` + `aria-current="page"` are both written by `show()`.
+- The bar is a flex sibling of `.viewport`, so content scrolls **behind** it. The
+  screens carry bottom padding equal to the bar minus 18px, so the last block can
+  always be scrolled clear of the raised knob.
+
+### 4.10 Footer
+
+School name, the full address, and the `<kbd>Esc</kbd>` hint. It sits at the end
+of Home only; the address repeats in the Help contact card, which is where a
+visitor who is ready to enrol will look for it.
 
 ---
 
 ## 5. The four overlay layers
 
+Four things can cover the current screen. Inside `.phone` the ranking is
+**stack 40 < toast 60 < modal 70**; the splash is the one layer that is
+`position:fixed` over everything (900). Only the stack is a navigation surface —
+the rest are interruptions, and all three of them are anchored to the frame, not
+to the window.
+
 ### 5.1 The walkthrough — `#term1-journey`
 
-Three pages inside one shell, with a progress rail:
+**Two pages now, not three.** Page 3 existed to hold the payment summary and the
+Enrol CTA; both moved to the Enrol screen, where they are a destination rather
+than a step. Two pages is also what the rail can show honestly on a phone.
 
 ```
-.journey-view#term1-journey[aria-hidden]
-|-- .journey-topbar        ← back / brand / close
+.journey-view#term1-journey          (pushed into .stack)
+|-- .journey-topbar        back / "Term 1" / close
 `-- .journey-scroll#journey-scroll
     `-- .journey-shell
-        |-- .journey-rail               ← #rail-fill + .rail-steps li[data-step]
-        |-- .journey-page.on[data-page=1]   program + #term1-outline + quick facts
-        |-- .journey-page[data-page=2]      fees, plans #plan-row, promos
-        `-- .journey-page[data-page=3]      #pay-summary, .enroll-slot, .statement
+        |-- .journey-rail               #rail-fill + .rail-steps li[data-step]
+        |-- .journey-page.on[data-page="1"]   program + #term1-outline + quick facts
+        `-- .journey-page[data-page="2"]      fees, plans #plan-row, promos, CTA
 ```
 
-`journeyPage(n)` is the only thing that changes the page: it toggles `.on`, sets
-`aria-hidden`, updates the rail's `#rail-fill` width and moves focus to the new
-page's primary control.
+`journeyPage(n)` with `n ∈ {1,2}` is the only thing that changes the page: it
+toggles `.on`, sets `aria-hidden`, updates `#rail-fill` and moves focus to the
+new page's primary control.
 
-**Page 1/2 layout is `.page-grid`** — two panels that must end level:
+**Page 1 layout is `.page-grid`** — two panels that must end level:
 
 ```
 .page-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
@@ -317,6 +482,10 @@ page's primary control.
 
 The row stretches, so the text column sets the height and the picture panel
 fills it. No per-page numbers. See [§14.4](#144-the-artwork-strip-does-not-fit-a-tall-panel).
+
+**Where page 3 went:** `#pay-summary` is now part of `ENROLL_FORM_HTML` and the
+"change" link is a `data-screen-go="fees"` button. The `.statement` block moved
+with it, because both are about *committing*, not about *deciding*.
 
 ### 5.2 The modal — `#overlay` > `.modal`
 
@@ -329,9 +498,29 @@ Not on: mousedown-inside-then-mouseup-outside (that is a text selection), or a
 drag that ends on the backdrop. The `pressOnBackdrop` / `pressX` /
 `DRAG_TOLERANCE` trio exists purely to make that distinction.
 
+Inside the frame the close button is **40×40** (not 38) and the overlay is
+`position:absolute; z-index:70` — a modal that escapes the phone is the single
+most visible way to break the illusion, so the frame-layer rules win over the
+page-layer rules above them.
+
+`#modal` is opened with `openModal(head, body)`; the body is a string built from
+the term data, so Terms 2–4 get their dates, outline, price and a waitlist
+button from one template.
+
 ### 5.3 Toast — `#toast`
 
-`toast(html)` shows a status message for ~3 s. `role="status"` so it is announced.
+`toast(msg)` shows a status message for 3.2 s. `role="status"` so it is
+announced, and it is **not** a dialog: nothing waits on it.
+
+Two details worth copying:
+
+- **Markup only when markup is expected.** Three callers pass a message with an
+  inline `<svg>` icon; the rest pass plain text. The function tests
+  `/<svg[\s>]/` and writes `innerHTML` only then — otherwise `textContent`. A
+  term title containing `&` must never be parsed as HTML.
+- **Placed under the app bar, not at the bottom.** Inside the frame the toast is
+  re-anchored to `top: var(--bar) + 10px`; at the bottom it would sit on the tab
+  bar and hide the very thing the message is about.
 
 ### 5.4 Splash — see [§4.1](#41-splash--splash).
 
@@ -493,49 +682,87 @@ holiday table.
 
 ## 9. CSS architecture
 
-One `<style>` block, 1,247 lines, organised in this order. Preserve it; the file
-relies on source order in several places.
+One `<style>` block, 1,664 lines, in two halves separated by a loud banner:
+
+```
+1    – 1,176   THE PAGE LAYER      (the original landing page; scrolls the window)
+1,177– 1,664   THE APP LAYER       (the phone frame and everything inside it)
+```
+
+The split is not cosmetic. The page layer was written when the ad was a long
+document; the app layer was added on top and **re-anchors** the pieces it reuses
+(`position:fixed → absolute`, `.modal` 38px → 40px close button, dark ink on
+paper instead of white on photo). When the two disagree, the app layer is
+right — that is the half a visitor actually sees. Everything that only the page
+layer still used (the 4-up detail cards, the info bar, the wizard footer) has
+been deleted, which is why the page layer is now mostly **material**: term-panel
+artwork, the syllabus, the fee/plan cards, the receipt.
+
+### The section map
 
 | Lines | Section | Opens with |
 |---|---|---|
-| 19–48 | Tokens + reset | `:root` custom properties, `*{margin:0;padding:0}`, `body` font stack |
-| 64–80 | Launch animation | `.reveal`, `@keyframes rise`, `@media (prefers-reduced-motion)` |
-| **49–63** | Background ambience | `.bg` blobs, fixed, behind everything |
-| **81–112** | Splash | `.splash`, `.splash-bar`, `body.splashing` |
-| **113–137** | Header | `.header`, wordmark |
-| **138–250** | Term panels + card artwork | `.term-panel`, `.tab`, `.badge`, `.meta`, `.strip`, `.strip-art`, `@keyframes cardPan` |
-| **251–297** | Tagline | four coloured words |
-| **298–378** | Info bar + countdown | `.info-bar`, `.count-wrap`, `.countdown`, `.cell` |
-| **379–420** | Modal | `.overlay`, `.modal`, `.modal-body` |
-| **421–589** | Course outline | `.outline*`, `.outline-list` |
-| **590–1080** | *No banner* — one 490-line run | `.pay-summary`, `.receipt`, `dl.receipt`, `.journey-*`, `.page-grid`, `.art-loop`, `.fee-grid` |
-| **1081–1156** | Payment plans | `.plan`, `.plan-row` |
-| **1157–1227** | Enrol page | `.enroll-wrap`, `.enroll-slot`, `.statement` |
-| 1228–1263 | Responsive | six media blocks — see below |
+| 19–72 | Tokens + reset | `:root` (colour, text hierarchy, type scale, leading), `*`, `body` |
+| 84 | Background ambience | `.bg`, three blobs, `@keyframes drift` |
+| 97 | Launch animation | `body:not(.loaded) .reveal`, `@keyframes rise` |
+| 114 | Splash | `.splash`, `.splash-bar`, `body.splashing` |
+| 146 | Term panels | `.terms`, `.term-panel`, `.tab`, `.badge`, `.meta`, `.lock` |
+| 193 | Looping card artwork | `.strip-art` — four inline `data:` URIs, `@keyframes cardPan` |
+| 260 | Tagline | the four coloured verbs |
+| 312 | Modal | `.overlay`, `.modal`, `.modal-head`, `.modal-body` |
+| 356 | Course outline | `.outline*`, `.outline-list`, `.ol-*` |
+| 532 | Payment summary | `.pay-summary`, `.statement*`, form fields, `.discounts`, the receipt |
+| 978 | Payment plans | `.plan`, `.plan-row`, `.perk-*` |
+| 1125 | Responsive (page layer) | five media blocks — see below |
+| **1177** | **`[hidden]` must always win** | one global `!important` — see below |
+| 1189 | The frame | `.app-shell`, `.phone` |
+| 1206 | App bar | `.app-bar*` |
+| 1235 | Viewport + screens | `.viewport`, `.screen`, `.screen-pad`, `.screen-title` |
+| 1263 | Hero | `.hero*` |
+| 1297 | Countdown card | `.count-card*` |
+| 1347 | 2 × 2 bento | `.stat-grid` |
+| 1363 | Primary CTA row | `.cta-row`, `.cta-primary`, `.cta-brochure` |
+| 1389 | Section head | `.sec-head`, `.link-more` |
+| 1405 | Compact term rows | `.term-row*` |
+| 1441 | Term cards as list rows | `.screen .term-panel*` — the restyle, not a rebuild |
+| 1483 | Fees accordions + help | `.acc*`, `.price-lines`, `.contact-card` |
+| 1542 | Push overlay | `.stack`, `.is-in`, `.is-out`, `@keyframes pushIn` |
+| 1553 | Tab bar | `.tabbar`, `.tab`, `.tab--cta`, `.tab__knob` |
+| 1589 | Toast | `.phone .toast` |
+| 1599 | The journey, re-anchored | `.journey-view`, `.page-grid`, `.art-loop` |
+| 1623 | Form rhythm inside the phone | `.enroll-submit`, `.plan-block`, `#enroll-screen-body .form` |
+| 1651 | Narrow / short frames | `.phone` full-bleed under 520px, one field per row, 320px pad |
 
-The **bold** rows are `/* ---------- name ---------- */` banner comments, so
-`grep -n '^\s*/\* ----' index.html` regenerates the list in one command.
+`grep -n '^  /\* -\+ ' index.html` regenerates the banner list.
 
-Two honest caveats, because they will bite whoever edits this next:
+**One caveat, unchanged:** the 400-line run between 419 and 950 — inside the
+"course outline" and "payment summary" banners — holds the receipt, the
+instalment schedule and the session list. It grew by accretion; if you cannot
+find a component between the outline and the plans, look there.
 
-- **The banner list is incomplete.** Between line 590 and 1081 there is no banner
-  at all, yet that single run holds the payment summary, the receipt, the entire
-  three-page walkthrough and the fees block. It grew by accretion. If you are
-  looking for something between the outline and the plans, it is in there.
-- **Lines 19–48 (tokens) and 64–80 (launch animation) have no banner.** They are
-  identified by content only.
+### The one global `!important` that is deliberate
+
+```css
+[hidden]{display:none!important}
+```
+
+Ten components set `display:grid/flex` on their children. A class rule beats the
+UA's `[hidden]{display:none}`, so a row hidden by JS kept painting — an empty
+"2nd child" line appeared on **every** receipt. This is the one place a global
+`!important` is the correct answer: `hidden` is a state, not a style, and it must
+outrank layout. See §14.1.
 
 ### Tokens
 
-Colour, text hierarchy and type scale all live in one `:root` block.
+Colour, text hierarchy, type scale and leading all live in one `:root` block.
 
 ```css
 :root{
   /* surfaces */
   --ink:#221a3a; --ink-soft:#3a3358; --line:#e8e6df;
-  --cream:#fdfcf8; --paper:#fff;
+  --cream:#fdfcf8; --paper:#fffaf4;
   --slate:#2f3e4d; --red:#c1272d; --orange:#e67e22; --teal:#38a8c2;
-  --emerald:#0a6b4f; --green:#2f7d3a; --green-dark:#1f6b2e;
+  --emerald:#0a6b4f; --green:#025e46; --berry:#990340;
   --radius:18px; --shadow:0 20px 50px rgba(34,26,58,.12);
 
   /* text hierarchy — every `color:` in the file resolves to one of these */
@@ -550,67 +777,89 @@ Colour, text hierarchy and type scale all live in one `:root` block.
   --fs-xs:11px; --fs-sm:12px; --fs-base:13.5px; --fs-md:15px;
   --fs-lg:18px; --fs-xl:22px; --fs-2xl:30px;
 
-  /* leading — four values for the whole file */
+  /* leading — three values for the whole file */
   --lh-tight:1.1;  --lh-snug:1.3;  --lh-body:1.55;
+
+  /* the frame's own metrics */
+  --bar:60px; --tabs:66px; --pad:16px; --maxw:460px;
 }
 ```
 
+**Two palettes share these names, and the second one wins.** The app layer
+re-declares its own `:root` at the top of the shell section:
+
+| Token | Page layer | App layer | Why |
+|---|---|---|---|
+| `--paper` | `#ffffff` | `#fffaf4` | The frame is warm paper, never pure white |
+| `--cream` | `#fdfcf8` | `#fbf5ec` | A step warmer for tinted rows |
+| `--line` | `#e8e6df` | `#e9e0d4` | Warmer hairline under cream |
+| `--green` | `#2f7d3a` | `#025e46` | Deeper for white-on-green counters (7.7:1) |
+| `--berry` | — | `#990340` | New: the one saturated act colour |
+
+Both `:root` blocks are in the same sheet, so **whatever is in the later one is
+what the browser uses for every component**, page layer included. That is
+intentional: the reused components are re-skinned, not re-written. If you edit a
+colour, edit it in the app `:root` or it will be overridden.
+
 Term colours are applied per panel via `.t1`–`.t4`; everything else is neutral
-ink on paper.
+ink on paper. The app layer adds `--bar`/`--tabs`/`--pad`/`--maxw` so the frame
+has exactly four numbers to tune.
 
 **Why the tokens exist.** Before them the file had 30 font sizes (including
-9.5 / 10.5 / 11.5 / 12.5 / 13.5 / 14.5, half-pixel steps nobody can see), 14
-line-heights, five near-identical muted greys and four greens. That produced
-**40 text elements below WCAG AA** without anybody noticing, because there was
-no single place to check them. After the consolidation: 0 failures across 298
-text nodes on all six surfaces, lowest 4.57:1.
+9.5 / 10.5 / 11.5 / 12.5 / 13.5 / 14.5), 14 line-heights, five near-identical
+muted greys and four greens. That produced **40 text elements below WCAG AA**
+without anybody noticing. After the consolidation and the app pass: **0 failures
+across 393 text nodes** on eight surfaces, lowest 4.94:1.
 
 Rules for keeping it that way:
 
 1. A new text colour goes in `:root` as a `--t-*` token, not inline.
 2. A new size picks the nearest existing step. If none fits, the scale is wrong —
    say so rather than adding `--fs-sm-plus`.
-3. `--t-faint` is the floor. Do not use it for anything a visitor must read.
+3. `--t-faint` is the floor, and **11px is only allowed on the plain paper
+   ground** — on a tinted card the same colour measures 4.46:1.
+4. White on the green count-card gradient is fine down to `.hero-kicker` at
+   4.94:1. Do not "improve" that card to a flat lighter green; it creates
+   failures. See §14.5.
 
 ### The media queries
 
-Eleven blocks in total. They are **scattered through the stylesheet** rather than
-gathered at the bottom: each one sits immediately after the component it fixes,
-which is why there is no single responsive section to read. Four widths, one
-device query, plus print.
+They are **scattered through the stylesheet**, each immediately after the
+component it fixes — there is no single responsive section to read. Five widths
+plus four one-off queries.
 
-| Width | Blocks | What changes |
-|---|---|---|
-| **900 px** | 2 | `.page-grid` → one column with `.page-art` on its own `aspect-ratio`; `.journey-shell` padding; then `.terms`, `.term-panel`, `.details`, `.info-bar`, `.divider` |
-| **700 px** | 1 | `.plan-row` → one column |
-| **620 px** | 2 | `.actions` stack; then the journey top bar, `.art-loop` 3 rows → 2, `.learn-cols`, `.fee-grid`, `.perk-row`, `.quick-facts`, `.rail-steps`, `.facts` |
-| **560 px** | 3 | `.outline-head`; `.session-list`; then `.wrap`, `.terms`, `.term-panel` (tab, meta, badge, lock), `.details`, `.form .row` |
-| **640 px + portrait + `hover:none`** | 1 | `.term-panel` only — the one query keyed to the *device*, not the viewport |
+| Width | What changes |
+|---|---|
+| **900 px** | `.page-grid` → one column, `.page-art` on its own `aspect-ratio`; `.journey-shell`; `.terms`, `.term-panel` |
+| **700 px** | `.plan-row` → one column |
+| **620 px** | journey top bar; `.art-loop` 3 rows → 2; `.fee-grid`, `.perk-row`, `.quick-facts`, `.rail-steps`, `.facts` |
+| **560 / 520 px** | `.outline-head`; `.session-list`; `.terms`; `.term-panel` tab/meta/badge/lock; `.form .row` |
+| **360 px** | `--pad:13px`, hero copy, `.hero-tag` — the 320px floor |
+| **640 px + portrait + `hover:none`** | `.term-panel` only — keyed to the *device*, not the viewport |
+| **`max-height:680px` + `min-width:521px`** | the desktop frame, so a short laptop window still shows a whole phone |
 
-Plus `@media print` (hides `.bg`, `.actions`, `.toast`) and
-`@media (prefers-reduced-motion: reduce)` at the very top of the file, before any
-component rule, so it can override everything by source order.
+Plus `@media print` (not used by the ad — the brochure is the printable artefact)
+and `@media (prefers-reduced-motion: reduce)` at the top of the file, before any
+component rule, so it wins by source order.
 
-Two details worth knowing before you add a query:
+Two details before you add a query:
 
-- **The same width is spelled two ways.** `@media (max-width: 560px)` (with a
-  space) and `@media (max-width:560px)` both exist, in different blocks. They are
-  equivalent, so the later block wins on source order, not specificity. Match the
-  no-space spelling when adding new rules.
-- **A query can be about layout only.** The 620 px `.actions` block is 59
-  characters — one property change. Do not assume every breakpoint is a full
-  mobile pass; check what is actually inside before restructuring.
+- **The same width is spelled two ways** — `(max-width: 560px)` and
+  `(max-width:560px)` both exist. They are equivalent, so source order decides.
+  Match the no-space spelling.
+- **A query can be about layout only.** Several blocks change one property. Check
+  what is inside before restructuring around a breakpoint.
 
 ### Cascade rules learned the hard way
 
-1. **Do not use `!important` to beat specificity here.** Scope the selector one
-   level deeper instead (`.outline .outline-list li::before`, not
-   `li::before{...!important}`). The `!important`s in the file are confined to the
-   reduced-motion block and one receipt footnote — see §14.1.
+1. **Do not use `!important` to beat specificity.** Scope the selector one level
+   deeper (`.outline .outline-list li::before`, not `li::before{...!important}`).
+   The only `!important`s are reduced-motion, the global `[hidden]` above, the
+   enrol button's hover (which has to beat `.btn-primary`), and one receipt
+   footnote — see §14.1.
 2. **Generic element selectors inside a modal are dangerous.** `.modal-body li`
-   and `.modal-body li::before` exist for the bullet lists, and they reach
-   *every* list inside a popup. Any new list in a modal needs its own reset. See
-   §14.2.
+   and `.modal-body li::before` reach *every* list inside a popup. Any new list
+   in a modal needs its own reset. See §14.2.
 3. **`display:none` on a `::before` is not enough** when the pseudo-element's
    parent is a grid — the pseudo can still occupy a grid cell. Reset with
    `content:none` as well.
@@ -619,9 +868,9 @@ Two details worth knowing before you add a query:
 
 ## 10. JavaScript architecture
 
-1,675 lines in one `<script>` at the end of `<body>`. No modules, no bundler — it
-executes after the DOM exists, which is why there is no `DOMContentLoaded`
-wrapper for the bulk of it.
+~2,000 lines in one `<script>` at the end of `<body>`. No modules, no bundler —
+it executes after the DOM exists, which is why there is no `DOMContentLoaded`
+wrapper.
 
 ### 10.1 Load order
 
@@ -629,14 +878,25 @@ wrapper for the bulk of it.
 CONFIG → calendar (TERM_PLAN…CALENDARS) → TERM1/SESSIONS → plans → PRICING
       → MANILA/earlyBirdState/computeTotal → TERMS → modal plumbing
       → OUTLINES/outlineBlock/termDatesBlock → showTerm
-      → journey plumbing → discounts → showEnroll → storage → toast
-      → countdown → boot (render, wire, requestAnimationFrame → body.loaded)
+      → discounts → ENROLL_FORM_HTML/mountEnrollment/wireEnrollment → storage
+      → toast → countdown → SCREENS/SHOW (the router) → stack
+      → buildFees/wireFees → buildHelp → boot
 ```
+
+Two constants are declared **late on purpose** (`SCREENS`, `ENROLL_FORM_HTML`):
+they are only read at boot and on first navigation, so keeping them near the
+code that uses them is cheaper than threading them through the data block.
 
 ### 10.2 Rendering
 
 `innerHTML` templating with template literals. Every renderer is idempotent:
 call it twice, get the same DOM. Renderers read state, never DOM values.
+
+Only two surfaces are built at runtime — **Fees** (`buildFees()`) and **Help**
+(`buildHelp()`) — because both are pure renderings of `PRICING` and one copy
+block. Everything else is static markup in the file. That asymmetry is
+deliberate: the enrolment form is *mounted* (not re-rendered) so a family's
+half-typed answers survive a trip to Fees and back.
 
 ### 10.3 The discount engine
 
@@ -645,49 +905,106 @@ function earlyBirdState()   // { active, deadline } — computed from the clock
 function computeTotal()     // { total, lines[], discounts } — the one place money is added up
 function renderDiscounts()  // writes the checkboxes, hiding expired offers
 function updateTotal()      // paints #total-value, #total-note
+function renderPaySummary() // mirrors the chosen plan into #pay-summary
+function renderPlans()      // the three .plan cards + #plan-steps
 ```
 
 Expired offers are **removed from the DOM**, not merely disabled — a disabled
-checkbox still reads as an offer. `earlyBirdState()` is the gate.
+checkbox still reads as an offer. `earlyBirdState()` is the gate, and it is
+evaluated on every mount, which is why the form is mounted lazily: a page left
+open over the 28 Dec deadline must not keep offering the early-bird price.
 
-### 10.4 The enrollment form
+### 10.4 The router
 
-`showEnroll()` renders the form into the modal. Submit flow:
+```js
+const SCREENS = ['home','terms','fees','enroll','help'];
+const SCREEN_TITLES = { home:'Creative Digital Arts', terms:'Terms', … };
+
+show(name, {hash, force, keepScroll})   // the only way a screen changes
+setBar(name)                            // bar title + back arrow visibility
+```
+
+`show()` does six things in one pass, and they are deliberately inseparable:
+
+1. toggles `[hidden]` on the five `.screen`s,
+2. restarts `.is-entering` (one reflow, not a timeout),
+3. resets `scrollTop` unless `keepScroll`,
+4. writes `aria-selected` / `aria-current` on the five tabs,
+5. calls `setBar()`, closes any open stack,
+6. `history.replaceState` to `#name` **if** the change came from a tap.
+
+Navigation is one delegated listener:
+
+```js
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-screen-go]');
+  if (!go) return;
+  e.preventDefault();
+  show(go.dataset.screenGo, { hash: true });
+});
+```
+
+Boot honours the hash (`#fees`, `#enroll`, `#term-2` → `showTerm(2)`), and a
+`hashchange` listener keeps deep links working from the address bar. **Nothing
+ever calls `pushState`** — a five-tab app that fills the back stack is a trap on
+Android hardware keys.
+
+### 10.5 The enrolment form
+
+```js
+const ENROLL_FORM_HTML = `…`;      // one string: heading, pay summary, fields, plans, submit
+function mountEnrollment()         // writes the string once, stamps data-mounted, calls wireEnrollment()
+function wireEnrollment()          // all listeners, after the innerHTML
+```
+
+Submit flow:
 
 ```
-validate → POST CONFIG.endpoints.enroll
-        |-- ok      → render receipt + reference, reset button
+validate (#f-* fields, per-field .form-error[role=alert])
+   → computeTotal() again (the price shown must be the price sent)
+   → POST CONFIG.endpoints.enroll
+        |-- ok      → #enroll-receipt + reference, reset button
         |-- 400     → paint per-field errors from body.fields
         `-- network → saveLocally(), mint local reference, offer mailto:
 ```
 
 The receipt is built from the *response*, not from the form, so what the visitor
-reads back is what the server actually received.
+reads back is what the server actually received. **The page never claims a
+payment was taken**: the first payment happens on the registrar's call, and both
+the receipt and the `.statement` say so.
 
-### 10.5 Modal plumbing
+### 10.6 Modal plumbing
 
 `openModal(head, body)` / `closeModal()`. `lastFocus` is captured on open and
 restored on close. Backdrop clicks are filtered through
 `pressOnBackdrop`/`pressX`/`DRAG_TOLERANCE` so a text selection cannot dismiss
-the form. `Escape` is handled once, globally, and closes the topmost layer only.
+the form. `Escape` is handled once, globally, and closes the topmost layer only
+(stack → modal → nothing).
 
-### 10.6 The predictive countdown
+**The modal is no longer the enrolment surface.** It now carries Terms 2–4 only
+(outline, dates, price, waitlist). The plain `click → closeModal` on `#modal-close`
+is load-bearing: three earlier attempts at press-tracking the ✕ broke the drag
+guard.
+
+### 10.7 The predictive countdown
 
 ```js
 COUNT_KEY = 'csda.countdown.term'
 classStart(n)      // Term n's first session, 15:30 Asia/Manila
 nextCountdown()    // the next term that has not started; wraps to next year's Term 1
-paintCountdown()   // days / hrs / min / sec
+paintCountdown()   // days / hrs / min / sec, plus the `#count-next` roll-over note
 tick()             // every 1 s
 ```
 
-All arithmetic is done in `Asia/Manila` via the `MANILA` formatter and
-`+08:00` offsets — never on the visitor's local clock, or the countdown rolls at
-the wrong moment for overseas families.
+All arithmetic is done in `Asia/Manila` via the `MANILA` formatter and `+08:00`
+offsets — never on the visitor's local clock, or the countdown rolls at the wrong
+moment for overseas families. `setInterval(tick, 1000)` is why every jsdom test of
+this file must be wrapped in `timeout` (§14.9).
 
-### 10.7 The toast
+### 10.8 The toast
 
-`toast(html)` + `toastTimer`. One at a time; a second call replaces the first.
+`toast(msg)` + `toastTimer`. One at a time; a second call replaces the first.
+See §5.3 for the markup-vs-text guard.
 
 ---
 
@@ -712,26 +1029,39 @@ unguarded `getItem` is a blank page. See §14.6.
 
 What the file actually does:
 
-- **Landmarks:** `header`, `section[aria-label]`, `footer`; the walkthrough is a
-  labelled `section`; the modal is `role="dialog" aria-modal="true"`.
+- **Landmarks:** `header.app-bar`, `main.viewport`, `section.screen[aria-labelledby]`,
+  `nav.tabbar[aria-label]`, `footer`; the walkthrough is a labelled `section`; the
+  modal is `role="dialog" aria-modal="true" aria-labelledby="modal-title"`.
+- **Tabs:** the five tabs are `role="tab"` with `aria-selected` and
+  `aria-current="page"` kept in sync by `show()`. The bar is `role="tablist"`.
 - **Focus:** moved into the modal on open, restored to `lastFocus` on close;
-  `journeyPage()` focuses the new page's primary control.
-- **Keyboard:** term panels are `role="button" tabindex="0"` with Enter/Space
-  handlers; `Escape` closes the topmost layer.
-- **Live regions:** `#toast` is `role="status"`, form errors are `role="alert"`.
-- **Images:** every decorative layer is `aria-hidden="true"`; artwork that
-  carries meaning uses `role="img"` + `aria-label`.
-- **Reduced motion:** a full `prefers-reduced-motion` block parks all animation
-  and pins the artwork to a deliberate still frame rather than frame one.
+  `journeyPage()` focuses the new page's primary control; `show()` leaves focus on
+  the tab that was tapped.
+- **Keyboard:** term panels *and* term rows are `role="button" tabindex="0"` with
+  Enter/Space handlers; `Escape` closes the topmost layer (stack → modal).
+- **Live regions:** `#toast` is `role="status"`, form errors are `role="alert"`,
+  the countdown is `aria-live="polite"`.
+- **Images:** every decorative layer is `aria-hidden="true"`; artwork that carries
+  meaning uses `role="img"` + `aria-label`. All icons are inline `<svg><path>`,
+  so nothing depends on a font having the glyph.
+- **Reduced motion:** a `prefers-reduced-motion` block parks all animation and
+  pins the artwork to a deliberate still frame rather than frame one.
+- **Contrast:** audited, not eyeballed — **393 text nodes across eight surfaces,
+  0 AA failures, lowest 4.94:1**. The audit tool reads the *computed* background,
+  which is why the count-card gradient is known-good and a flat lighter green is
+  known-bad (§14.5).
 
 What it does **not** do (worth knowing before you copy it):
 
 - The modal has no focus **trap** — Tab can leave it. Add one if you need strict
   conformance.
-- `.term-panel` uses `role="button"` on a `div` rather than a `<button>`; the
-  keyboard handlers make it workable, but a real `<button>` would be better.
-- Colour contrast was chosen to look right (green on cream); it has not been
-  audited against WCAG AA.
+- `.term-panel` / `.term-row` use `role="button"` on a `div` rather than a real
+  `<button>`; the keyboard handlers make it workable, but a `<button>` would be
+  better.
+- Focus is not restored when a **screen** changes, only when a modal closes. A
+  strict conformance pass would move focus to `.screen-title` on `show()`.
+- The tab bar has no roving tabindex: all five tabs are in the tab order, which
+  is fine for five and wrong for fifty.
 
 ---
 
@@ -749,7 +1079,8 @@ Everything you need to change is in the `<script>`, in this order:
 | 4 | `PLAN_SCHEDULE` | Only if the percentages change |
 | 5 | `TERMS` | Titles, tags, colours, one-line descriptions |
 | 6 | `OUTLINES` | 8 sessions × 4 terms; `[topic, one sentence]` |
-| 7 | Header/footer markup | School name, address, email |
+| 7 | Static markup: hero, `.stat-grid`, footer, `.contact-card`, `buildHelp()` copy, `<noscript>` | The facts the script cannot derive |
+| 8 | `SCREEN_TITLES` | The app bar's five names |
 
 Then rebuild anything derived:
 
@@ -764,18 +1095,21 @@ node tools/brochure/build.js
 |---|---|
 | Colours | `:root` in the `<style>` block, plus `.t1`–`.t4` |
 | Fonts | The `<link>` in `<head>`, then `body{font-family:…}` and the per-block stacks. There is **no** `--display` token — the CSS sets font families literally, so grep for `font-family` |
-| Logo | `.splash-logo` `src` (inline `data:`), the favicon, and `tools/brochure/build.js`'s `K.logo` |
-| Artwork | `.t1`–`.t4` `background-image`, and `.art-poster` / `.art-details` |
+| Logo | `.splash-logo` **and** `.app-bar__logo` `src` (the same inline `data:`), the favicon, and `tools/brochure/build.js`'s `K.logo` |
+| Artwork | `.t1`–`.t4` `background-image`, `.art-poster` / `.art-details`, `.term-row__art` |
+| Frame metrics | `--bar`, `--tabs`, `--pad`, `--maxw` — the four numbers that size the phone |
 
 ### Step 3 — decide what to keep
 
 | Keep it | Drop it if |
 |---|---|
-| The four-layer z-index model | You only need one screen |
+| The phone frame + tab bar | You want a long page after all — but then every screen has to be a section, not a route |
+| The router (`show()` + hash) | You only need one screen |
 | The derived-calendar pipeline | Your schedule is not "N sessions on a fixed weekday" |
 | `computeTotal()` as the only money code | — always keep this |
 | The guarded `localStorage` helpers | — always keep these |
 | The receipt-from-response pattern | — always keep this |
+| The lazy `mountEnrollment()` | Your form has no time-dependent prices |
 | The predictive countdown | You have one start date and no rolling terms |
 | The walkthrough (`.journey-*`) | You do not need a staged pitch |
 | The brochure generator | You do not want a print artefact |
@@ -788,13 +1122,17 @@ Things that are *not* cleanly separable, so plan for them:
    no build). Splitting it into CSS/JS files is easy but then you lose the
    "open it from a USB stick" property — and the brochure already shows how far
    the single-file approach stretches.
-2. **The `<script>` is one 1,675-line scope.** All state is module-level. Adding
+2. **The `<script>` is one 2,000-line scope.** All state is module-level. Adding
    an IIFE is fine; converting to ES modules is not, without a build step.
-3. **The modal writes HTML strings.** If you move to a framework, this is the
-   part to rewrite first — everything else is portable.
+3. **The form and the fees are HTML strings.** `ENROLL_FORM_HTML` and
+   `buildFees()` write markup directly. If you move to a framework, rewrite those
+   two first — everything else is portable.
 4. **`tools/brochure` reads the page's global consts** through a headless browser
    dump — `PRICING`, `CALENDARS`, `TERMS`, `OUTLINES`, `PLAN_SCHEDULE`. Rename any
    of those and you must update `tools/brochure/dump.js` too.
+5. **The screens are `[hidden]` siblings, not a router library.** Anything that
+   assumes `location.pathname` changes will not work; the hash is the whole
+   address space.
 
 ---
 
@@ -806,17 +1144,21 @@ Fifteen of them, as of this revision.
 ### 14.1 `!important` is not the fix for a cascade problem
 
 Every time it was tried for layout or cascade reasons it was backed out. Scope the
-selector instead — see the note at `index.html:442`, where a rule that would have
-reached for `!important` is instead undone at higher specificity.
+selector instead.
 
-There are six live `!important`s in the file and every one is defensible:
+There are **36** live `!important`s in the file, and they fall into four groups —
+only the first two are the pattern to copy:
 
 | Where | Why it is legitimate |
 |---|---|
-| `@media (prefers-reduced-motion)` × 5 | A user preference must beat any animation or background rule. |
-| `.statement-foot` × 3 (`margin`, `font-size`, `color`) | The small legal print at the foot of the receipt, overriding the `p` rules it inherits. This is the one *content* use, and it is isolated to a footnote — do not copy the pattern. |
+| `@media (prefers-reduced-motion)` (5) | A user preference must beat any animation or background rule. |
+| `[hidden]{display:none!important}` (1) | `hidden` is a *state*. Ten components set `display:grid/flex` on children, and any class rule beats the UA `[hidden]` rule — which is how an empty "2nd child" row painted on every receipt. This one global wins on purpose. |
+| The app layer's term-card restyle (~24) | `.screen .term-panel …` re-skins a card that still has to lose every page-layer rule that targets the same element. The `!important`s are scoped under `.screen` and exist so the app layer wins *regardless of source order* — the alternative is moving 300 lines of page CSS. |
+| `.enroll-submit` (5) and `.statement-foot` (3) | One button that must beat `.btn-primary`; one footnote that must beat the `p` rules it inherits. |
 
-So the rule is: `!important` for **user preferences** and nothing else.
+So the rule is: `!important` for **user preferences, `[hidden]`, and a layer
+boundary** — nothing else. In particular, do not add one to win an ordinary
+specificity fight inside the page layer.
 
 ### 14.2 The `.modal-body li` trap
 
@@ -841,9 +1183,11 @@ deliberately; `SESSIONS[n]` with a string index silently returns `undefined`.
 
 ### 14.4 The artwork strip does not fit a tall panel
 
-The walkthrough panel is ~2.2:1 tall; the student-work strips are 4.2:1. One
-conveyor at panel height means a ~3× blow-up. The solution is **three stacked
-conveyors at the artwork's own scale**, each starting a third of the cycle later:
+The student-work strips are wide banner spreads (4.2:1 and 3.2:1). One conveyor
+stretched to a tall panel means a ~3× blow-up. The solution is **three stacked
+conveyors at the artwork's own scale**, each starting a third of the cycle later.
+On the phone the journey panel drops to two, because three rows of artwork pushed
+the syllabus below the fold:
 
 ```css
 .art-loop{display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -982,7 +1326,105 @@ c.font = '20px Archivo'; c.measureText('\u20B1').width;  // == a known-missing c
 
 or with `fontTools` on the `.woff2` itself (`0x20B1 in font.getBestCmap()`).
 
-### 14.15 Two probes that lied during development
+### 14.15 Deleting a component leaves its CSS behind — and that CSS lies
+
+When the app shell replaced the long page, ~200 lines of rules for components
+that no longer existed stayed in the file: the 4-up detail cards, the info bar,
+the wizard footer, `.learn-cols`, `.art-fallback`. They are not harmless. A
+styles sheet is read as documentation, so a `[hidden]`-less `.total-bar` reads
+as "there is a total bar somewhere" and the next editor builds one.
+
+The check that works is a **live-DOM audit**, not a grep:
+
+```js
+// click through every screen, every accordion, every stack, then collect
+document.querySelectorAll('*').forEach(el => el.classList.forEach(c => seen.add(c)));
+// diff `seen` against the classes the stylesheet mentions
+```
+
+Anything in the stylesheet that never appears in that set is dead — with one
+caveat: **state classes only exist in some states** (`.is-out`, `.show`,
+`.soon`, `.is-open`, `.rc-plan-head`, `.ps-*` inside a receipt). Run the audit
+after agreeing those are expected, not before.
+
+### 14.16 The raised tab knob needs clearance at the *other* end
+
+The centre Enrol button rises 19px above the tab bar. Two ways to stop content
+colliding with it, and only one works:
+
+- **A fade above the bar** (`::before` with a cream gradient) looks tidy in a
+  screenshot and is wrong: it is a 22px scrim that dims whatever is under it. In
+  the 1280 frame it sliced the "Reserve a seat" row.
+- **Bottom padding on the scrolling screen** equal to `var(--tabs) - 18px`, so the
+  last block can always be scrolled clear of the knob. Nothing is dimmed, and at
+  the top of the scroll the padding is invisible.
+
+If you change `--tabs` or the knob's `top`, the padding follows automatically —
+that is why it is written as a `calc()` and not `48px`.
+
+### 14.17 Duplicate ids silently shadow the copy you are looking at
+
+The plan block exists twice: page 2 of the walkthrough, and the plan block inside
+`ENROLL_FORM_HTML`. Both originally carried `id="plan-row"` / `plan-steps` /
+`plan-note`. The walkthrough comes first in the document, so **every
+`getElementById` in `renderPlans()` resolved to the hidden copy**: tapping a plan
+on the Enrol screen repainted a schedule nobody could see, while the visible one
+stayed on "Full payment".
+
+Two lessons, both cheap to apply:
+
+1. **Only one copy may own an id.** The walkthrough copy is now id-less and is
+   painted by class (`.journey-plan-row`, `.journey-plan-steps`); the Enrol copy
+   keeps the ids. `renderPlans()` writes both from one string so they cannot
+   disagree.
+2. **`getElementById` cannot report a duplicate.** Nothing warns you. Check for
+   them mechanically:
+
+   ```bash
+   python3 - <<'EOF'
+   import re, collections
+   ids = re.findall(r'\sid="([^"]+)"', open('index.html').read())
+   print({k: v for k, v in collections.Counter(ids).items() if v > 1})
+   EOF
+   ```
+
+   This file is now at zero duplicates. Keep it there.
+
+The same trap applies to `#pay-summary` and any component that graduates from a
+journey page to a screen.
+
+### 14.18 A global find-and-replace can empty a stylesheet without breaking the build
+
+`tools/brochure/style.css` once contained **62 declarations reading `color::;`**
+— the value had been replaced with nothing. `color::;` is not a parse error; the
+browser simply drops the declaration, so every paragraph fell back to inherited
+colour and every dark panel became **black text on a dark ground**. The brochure
+built, the page loaded, the file was the right size, and every automated check
+passed. Only looking at it caught it.
+
+The rule: **after any scripted edit to a stylesheet, assert no declaration has an
+empty value**, and look at the rendered page.
+
+```bash
+grep -nE ':[[:space:]]*;' tools/brochure/style.css      # empty values
+grep -c 'color::' tools/brochure/style.css               # the specific failure
+```
+
+The repair is not a re-replacement: take the file back to the last good commit
+and re-apply the *intended* changes one at a time, then diff the minus-side of
+the bad commit against the repaired file to prove nothing else moved:
+
+```bash
+git show <good>:tools/brochure/style.css > /tmp/style.css   # restore
+git diff <good> <bad> -- tools/brochure/style.css | grep '^-' | grep -v '^---'
+# every line in that list must either be present again, or be a line you meant
+# to change — there should be no third category
+```
+
+Then rebuild the artefact (`node tools/brochure/build.js`) so the generated HTML
+inherits the fix, and re-shoot the pages that were dark.
+
+### 14.19 Two probes that lied during development
 
 Worth knowing because the numbers they produce look authoritative:
 
@@ -998,28 +1440,31 @@ Worth knowing because the numbers they produce look authoritative:
 
 | Area | Ids |
 |---|---|
-| Splash / ambience | `splash` |
-| Walkthrough shell | `term1-journey`, `journey-scroll`, `journey-back`, `journey-close`, `rail-fill` |
-| Page 1 | `term1-outline` |
-| Page 2 | `plan-row`, `plans`, `plan-steps`, `plan-sched-head`, `total-row`, `total-value`, `total-note` |
-| Page 3 | `pay-summary`, `pay-title`, `pay-lines`, `pay-total-value`, `pay-note`, `journey-enroll` |
-| Modal | `overlay`, `modal`, `modal-head`, `modal-body`, `modal-close`, `modal-title` |
-| Form | `f-name`, `f-grade`, `f-mode`, `f-email`, `f-parent`, `f-parent-name`, `f-phone`, `f-notes`, `f-sibling-name`, `f-sibling-grade`, `f-website`, `sibling-fields`, `discounts`, `discount-options`, `enroll-error`, `back-to-review` |
+| Shell | `app-back`, `bar-title`, `bar-pill`, `stack`, `overlay`, `toast` |
+| Screens | `homeTitle`, `termsTitle`, `feesTitle`, `enrollTitle`, `helpTitle` |
+| Home | `countdown`, `cd-d`, `cd-h`, `cd-m`, `cd-s`, `count-label`, `count-next` |
+| Journey shell | `term1-journey`, `journey-scroll`, `journey-back`, `journey-close`, `rail-fill` |
+| Journey page 1 | `term1-outline` |
+| Journey page 2 | `plan-row`, `plans`, `plan-steps`, `plan-sched-head`, `plan-note` |
+| Enrol screen | `enroll-screen-body`, `pay-summary`, `pay-title`, `pay-lines`, `pay-total-value`, `pay-note`, `journey-enroll`, `back-to-review` |
+| Form | `enroll-form`, `f-name`, `f-grade`, `f-mode`, `f-email`, `f-parent`, `f-parent-name`, `f-phone`, `f-notes`, `f-sibling-name`, `f-sibling-grade`, `f-website`, `sibling-fields`, `discounts`, `discount-options`, `enroll-error`, `total-row`, `total-value`, `total-note` |
 | Receipt | `enroll-success`, `enroll-summary`, `enroll-receipt`, `enroll-note`, `enroll-ref`, `enroll-mailto`, `rc-student`, `rc-grade`, `rc-mode`, `rc-plan`, `rc-discount`, `rc-sibling`, `rc-sib-row`, `rc-session-list`, `rc-total`, `rc-total-label`, `rc-extra` |
-| Notify | `notify-form`, `notify-email`, `notify-error`, `notify-success` |
-| Global | `toast`, `next-term-line` |
+| Modal | `modal`, `modal-head`, `modal-body`, `modal-close`, `modal-title` |
+| Notify (Terms 2–4) | `notify-form`, `notify-email`, `notify-error`, `notify-success` |
 
 ## Appendix B — function index
 
 | Group | Functions |
 |---|---|
 | Calendar | `iso`, `parseISO`, `termCalendar`, `planDates`, `prettyDate` |
-| Money | `peso`, `earlyBirdState`, `computeTotal`, `renderPlans`, `renderPaySummary` |
-| Content | `outlineBlock`, `termDatesBlock`, `showTerm`, `renderTerm1Outline` |
+| Money | `pesoLite`, `earlyBirdState`, `computeTotal`, `renderPlans`, `renderPaySummary` |
+| Content | `outlineBlock`, `termDatesBlock`, `showTerm`, `renderTerm1Outline`, `buildFees`, `wireFees`, `buildHelp` |
+| Router | `show`, `setBar` |
+| Stack | `openStack`, `parkStack`, `closeStack` |
 | Journey | `journeyPage`, `openJourney`, `closeJourney` |
 | Modal | `openModal`, `closeModal` |
 | Discounts | `toggleSiblingFields`, `updateTotal`, `renderDiscounts` |
-| Enroll | `showEnroll` |
+| Enroll | `mountEnrollment`, `wireEnrollment` |
 | Storage | `makeLocalReference`, `saveLocally`, `buildMailto` |
 | Feedback | `toast` |
 | Countdown | `classStart`, `dayStart`, `firstSession`, `nextCountdown`, `paintCountdown`, `tick` |
@@ -1030,11 +1475,11 @@ Worth knowing because the numbers they produce look authoritative:
 
 | | |
 |---|---|
-| **Describes** | `index.html` @ `3293` lines / 496 KB, `main` after `42aa5da` |
+| **Describes** | `index.html` @ `4,186` lines / 593 KB, `arena/e17684e3-homeschoolads` after the phone-shell rewrite |
 | **Written** | 2026-11-28 |
 | **Scope** | The ad, its overlays, its data model, its backend contract, and the brochure generator |
 | **Not covered** | `DEPLOY.md`, `EMAIL-SETUP.md`, `GITHUB-GUIDE.md` — deployment and email setup live in those |
-| **Verified against** | 28 local suites (see `README.md`); every id, function, data attribute and CSS section named here was read from source, not recalled |
+| **Verified against** | 28 local suites (see `README.md`); every id, function, data attribute and CSS section named here was read from source, not recalled. Brochure re-checked by rendering all 10 A4 pages after the stylesheet repair. |
 
 ### If you pick this up cold
 
