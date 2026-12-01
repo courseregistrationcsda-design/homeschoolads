@@ -2,6 +2,7 @@
    the brochure cannot drift from the site. */
 module.exports = (D, K) => {
   const P = D.pricing, T = D.terms, O = D.outlines;
+  const C = D.contacts || [];
   /* Was '\u20B1' + amount. The peso sign is missing from both webfonts, so in
      print — where there is no second chance — it rendered as a tofu box.
      Spelling the currency out cannot fail. */
@@ -304,9 +305,11 @@ module.exports = (D, K) => {
 
   <div class="contact">
     <div>
-      <span>Call us</span>
-      <b>0925 787 4791</b>
-      <i>Look for Noelle Quitos or Jofel Valencia</i>
+      <span>Call a registrar</span>
+      <b>${C[0].phone}</b>
+      <i>${C[0].name}</i>
+      <b style="margin-top:6px">${C[1].phone}</b>
+      <i>${C[1].name}</i>
     </div>
     <div>
       <span>Enroll or ask a question</span>
@@ -349,7 +352,8 @@ module.exports = (D, K) => {
     <div class="back-cta">
       <span>Three ways to reach us</span>
       <ul>
-        <li><b>Call</b> 0925 787 4791 &mdash; Noelle Quitos or Jofel Valencia</li>
+        <li><b>Call</b> ${C[0].phone} &mdash; ${C[0].name}</li>
+        <li><b>Call</b> ${C[1].phone} &mdash; ${C[1].name}</li>
         <li><b>Email</b> horizonenrollments.csda@gmail.com</li>
         <li><b>Visit</b> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</li>
       </ul>
@@ -358,6 +362,11 @@ module.exports = (D, K) => {
       committed for the term. Any promotional discount is waived and the tuition is
       recomputed at the PHP 650 per-session rate before the 50% is applied. From the
       3rd session onward, no refund is due.</p>
+      <p class="back-refund"><b>How to pay</b> — call a registrar and confirm the amount
+      first, then deposit or transfer to <b>${D.payment.bank}</b>, account name
+      <b>${D.payment.accountName}</b>, account number
+      <b>${D.payment.accountNumber}</b>. Reply with your deposit slip so the payment can be
+      matched to the seat. CSDA will never ask you to deposit to a personal account.</p>
     </div>
 
     <figure class="shot tall">

@@ -69,8 +69,8 @@ Help, the receipt, the parent's confirmation email, and the printed brochure.
 > recomputed at the PHP 650 per-session rate before the 50% is applied. From
 > the 3rd session onward, no refund is due.
 >
-> To request a refund, call **0925 787 4791** and look for **Noelle Quitos** or
-> **Jofel Valencia**, message us on Messenger, or email
+> To request a refund, call **Noelle Quitos** on **0956 5977 279** or
+> **Jofel Valencia** on **0925 787 4791**, message us on Messenger, or email
 > horizonenrollments.csda@gmail.com.
 
 The Fees heading carries the headline while shut: *"Before the 3rd session ·
@@ -89,14 +89,33 @@ now reads **"Sibling bundle 10% off · friend PHP 500 + 650"** while shut, and
 the refund section reads **"Only before the fourth meeting"**. A saving hidden
 behind a tap nobody makes is a saving that does not exist.
 
-### Q6. Should the school's phone number be on the page? — **yes, and it leads Help**
+### Q6. Should the school's phone number be on the page? — **yes, one per registrar**
 
-The number is `0925 787 4791`, to be asked for Noelle Quitos or Jofel Valencia.
-Help now opens with a green contact card modelled on the school's own poster:
-a 52px tap-to-call block, both names, an email pill, a Messenger pill, and the
-address. Every text colour on it clears AA against the gradient (worst case
-4.80:1). The same number, names and Messenger route appear in the refund text,
-the receipt and the confirmation email.
+Help opens with a green contact card modelled on the school's own poster: a
+tap-to-call row per registrar, an email pill, a Messenger pill, and the address.
+Every text colour on it clears AA against the gradient (worst case 4.80:1).
+
+**A registrar is a record with their own number**, not a name in a sentence:
+
+| Registrar | Number | Dials as |
+|---|---|---|
+| Noelle Quitos | 0956 5977 279 | `+639565977279` |
+| Jofel Valencia | 0925 787 4791 | `+639257874791` |
+
+The card used to give one number and two names — *"call 0925 787 4791 and look
+for Noelle Quitos or Jofel Valencia"*. One number, two people. A parent who
+wanted Noelle dialled it, Jofel answered, the parent asked for Noelle, heard
+*"she is not here"*, and rang off, having done exactly what the page told them.
+The name did more harm than good. Jofel keeps the number the school has always
+published; Noelle's is new.
+
+The rows are stacked, not side by side: side-by-side buttons put both numbers on
+one line, and on a 360px phone that truncates one. Under 360px the card drops
+the **names** and keeps both numbers — measured at 320, each number renders
+148px of text into 148px of space, no truncation, no sideways scroll.
+
+Both numbers now appear in the refund text on Fees and Help, on the receipt, in
+the confirmation email (one line each, number beside name) and in the brochure.
 
 The app bar keeps the logo link to the Facebook Page and a Messenger button
 beside it, so a parent can reach a person from any screen without opening Help.
@@ -160,13 +179,24 @@ notice appears), early bird Jan 1–15, first session Mar 12.
 - **A Messenger button** beside it opens
   [m.me/CordilleraSchoolofDigitalArts](https://m.me/CordilleraSchoolofDigitalArts) —
   `m.me` opens a chat, `facebook.com` opens the Page, so both exist.
-- **0925 787 4791** · Noelle Quitos or Jofel Valencia.
+- **0956 5977 279** · Noelle Quitos · **0925 787 4791** · Jofel Valencia.
 
 ## What changed in this round
 
+- **A number per registrar.** Noelle Quitos now has her own line, 0956 5977 279;
+  Jofel Valencia keeps 0925 787 4791. Help shows a call row each, and the "look
+  for X or Y" sentence is gone from every surface.
+- **How to pay**, five steps in order, on Fees and in the confirmation email,
+  with the warning above the account and the account itself:
+  Security Bank Corporation, Cordillera School of Digital Arts, Inc.,
+  0000007820893.
+- **The confirmation's Reply-To is the school inbox**, so "reply with your
+  screenshot" actually reaches the school.
+- **The pool issues a `POOL-` reference**, shown to the parent, so a waitlist
+  request is identifiable without a name and a phone number.
+
 - **Refund policy** written into Fees, Help, the receipt and the parent email.
-- **Phone number** (0925 787 4791) and the two registrar names on Help and the
-  receipt, as `tel:` links.
+- **Phone numbers**, one per registrar, as `tel:` links on Help and the receipt.
 - **Logo → Facebook Page**, plus a Messenger button in the app bar. The
   self-containment check was updated: hyperlinks are places a tap can go, not
   assets the page loads, so `src` remains strictly inline while `href` may

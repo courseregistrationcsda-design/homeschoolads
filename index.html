@@ -1783,6 +1783,65 @@
   .contact-card__who{
     margin:0 0 12px;font-size:var(--fs-sm);color:#d7f0e5;font-weight:600;
   }
+
+  /* Two registrars, stacked as rows rather than side by side. Side-by-side
+     buttons put both numbers on one line, which on a 360px phone truncates a
+     number — and a truncated phone number is worse than no phone number. Rows
+     also keep both numbers above the fold without growing the card tall enough
+     to push the enrol button off a small screen. */
+  /* ---------- how to pay ---------- */
+  /* The warning is amber and above the steps on purpose: it is the one thing on
+     this screen that must be read before anything else is acted on. */
+  .pay-warn{
+    margin:0 0 12px;padding:11px 13px;border-radius:10px;
+    background:#fdf3e7;border-left:3px solid #d98324;
+    font-size:var(--fs-sm);line-height:1.5;color:#6b4318;font-weight:600;
+  }
+  .pay-steps{margin:0 0 14px;padding-left:22px}
+  .pay-steps li{
+    margin:0 0 8px;font-size:var(--fs-sm);line-height:1.5;
+  }
+  .pay-steps li:last-child{margin-bottom:0}
+  .pay-bank{margin:0 0 10px;border:1px solid #e4e0d6;border-radius:10px;overflow:hidden}
+  .pay-bank > div{
+    display:flex;justify-content:space-between;gap:12px;
+    padding:9px 12px;font-size:var(--fs-sm);
+  }
+  .pay-bank > div + div{border-top:1px solid #efebe2}
+  .pay-bank dt{color:var(--t-muted);font-weight:600;flex:0 0 auto}
+  .pay-bank dd{margin:0;font-weight:800;text-align:right;word-break:break-word}
+  /* A number a parent will read out over the phone: tabular, and roomy enough
+     that 0000007820893 is not mistaken for 0000007820839. */
+  .pay-acct{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
+    font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;
+  }
+  .pay-note-sm{margin:0;font-size:var(--fs-xs);line-height:1.5;color:var(--t-muted)}
+
+  .contact-card__lines{margin:10px 0 12px;display:flex;flex-direction:column;gap:8px}
+  .contact-card__line{
+    display:flex;align-items:center;gap:9px;min-height:46px;
+    padding:7px 13px;border-radius:11px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+    color:#fff;text-decoration:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .contact-card__line:hover{background:rgba(255,255,255,.22)}
+  .contact-card__line:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .contact-card__line .i{width:19px;height:19px;flex:0 0 auto;fill:#bfe6d6;align-self:center}
+  .contact-card__line-n{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
+    font-weight:900;font-size:var(--fs-lg);letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .contact-card__line-who{
+    font-size:var(--fs-sm);color:#d7f0e5;font-weight:600;line-height:1.3;
+  }
+  /* Under 360px the names go and both numbers stay. Measured at 320: each
+     number renders 122px of text into 122px of space, no truncation. */
+  @media (max-width:359px){
+    .contact-card__line-who{display:none}
+  }
   .contact-card__pill{
     display:flex;align-items:center;gap:9px;min-height:46px;margin-top:8px;
     padding:9px 14px;border-radius:999px;
@@ -2272,12 +2331,11 @@
              usually already worried about something; the three ways to reach a
              person are the answer before the questions are. -->
         <div class="contact-card">
-          <p class="contact-card__k">For inquiries, call</p>
-          <a class="contact-card__tel" href="tel:+639257874791">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.2h3.1l1.6 4-2 1.4a12 12 0 0 0 5.1 5.1l1.4-2 4 1.6v3.1a2.4 2.4 0 0 1-2.6 2.4A17.4 17.4 0 0 1 4.2 5.8a2.4 2.4 0 0 1 2.4-2.6z"/></svg>
-            0925 787 4791
-          </a>
-          <p class="contact-card__who">Look for Noelle Quitos or Jofel Valencia</p>
+          <p class="contact-card__k">For inquiries, call a registrar</p>
+          <!-- One button per registrar, each dialling that person. The old card
+               gave one number and two names, so a parent asking for Noelle
+               reached Jofel and hung up. -->
+          <div class="contact-card__lines" id="contact-lines"><!-- filled from CONFIG.contacts --></div>
           <a class="contact-card__pill" href="mailto:horizonenrollments.csda@gmail.com">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6h16.8a1.2 1.2 0 0 1 1.2 1.2v9.6a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2V7.2A1.2 1.2 0 0 1 3.6 6zm.4 2.1v8.3h16V8.1l-7.5 5.1a1 1 0 0 1-1 0z"/></svg>
             horizonenrollments.csda@gmail.com
@@ -2528,8 +2586,55 @@
     endpoints: {
       enroll: '/api/enroll',
       notify: '/api/notify'
+    },
+
+    /* A registrar is a record with their OWN number attached, not a name in a
+       sentence. The page used to say "call 0925 787 4791 and look for Noelle
+       Quitos or Jofel Valencia" — one number, two names, which fails the moment
+       Jofel answers and the parent wanted Noelle. Each number is now its own
+       tap target, and every surface prints the number beside the name. */
+    contacts: [
+      { name: 'Noelle Quitos',  role: 'Registrar',
+        phone: '0956 5977 279', dial: '+639565977279' },
+      { name: 'Jofel Valencia', role: 'Registrar',
+        phone: '0925 787 4791', dial: '+639257874791' }
+    ],
+
+    /* Money only moves after a registrar has confirmed the seat. The order in
+       `steps` is the policy, not a layout choice: call first, deposit second.
+       CSDA will never ask for a deposit to a personal account. */
+    payment: {
+      bank: 'Security Bank Corporation',
+      accountName: 'Cordillera School of Digital Arts, Inc.',
+      accountNumber: '0000007820893',
+      warning: 'Before you send money: do not send money before you have spoken '
+        + 'to a registrar. A seat is not verified until that call happens, and '
+        + 'CSDA will never ask you to deposit to a personal account.',
+      steps: [
+        'Call the registrar \u2014 {{registrars}}.',
+        'Confirm the student, the term and the exact amount with them.',
+        'Only then deposit or transfer to the CSDA account below.',
+        'Screenshot the deposit slip or the bank transfer receipt.',
+        'Email that screenshot to us, quoting your reference, so the payment can be matched to the seat.'
+      ]
     }
   };
+
+  /* The main line is a registrar's line — never a third number nobody answers. */
+  const MAIN_LINE = CONFIG.contacts[1];
+
+  /* Tap-to-call markup, so no surface ever hand-types a tel: link again — the
+     display number and the href are built from the same record and cannot drift
+     apart. */
+  function telLink(index, cls) {
+    const c = CONFIG.contacts[index];
+    return `<a${cls ? ' class="' + cls + '"' : ''} href="tel:${c.dial}">${c.phone}</a>`;
+  }
+  function registrarLine() {
+    return CONFIG.contacts
+      .map((c) => `${c.name} on ${c.phone}`)
+      .join(' or ');
+  }
 
   /* ── Pricing & discounts ────────────────────────────────────────────
      One source of truth. Availability is computed from the clock, so the
@@ -3529,6 +3634,7 @@
        <div class="success" id="notify-success">
          <div class="check">✓</div>
          <p><strong>You're in the pool!</strong><br>We'll call and email you when ${t.title} opens for enrollment.</p>
+         <p class="ref" id="notify-ref"></p>
        </div>
        <p style="margin-top:14px;font-size:var(--fs-base);color:var(--t-faint);text-align:center">
          Don't wait to get started —
@@ -3572,6 +3678,10 @@
         if (errorBox) { errorBox.textContent = result.error; errorBox.hidden = false; }
         return;
       }
+      // The pool now issues a reference, same as an enrollment. The server
+      // mints one; if the request never left the device, one is minted here so
+      // the parent still has something to quote on the phone.
+      const poolRef = result.reference || makeLocalReference('pool');
       if (result.mode !== 'sent') {
         saveLocally({
           studentName: nameInput.value.trim() || '—',
@@ -3579,9 +3689,11 @@
           parentPhone: phoneInput.value.trim(),
           parentEmail: emailInput.value.trim(),
           note: 'waitlist: Term ' + n
-        }, makeLocalReference());
+        }, poolRef);
       }
       notifyForm.style.display = 'none';
+      const poolRefBox = document.getElementById('notify-ref');
+      if (poolRefBox) poolRefBox.textContent = 'Reference: ' + poolRef;
       document.getElementById('notify-success').classList.add('show');
       toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Noted! We'll call you when ${t.title} opens.`);
     });
@@ -3797,8 +3909,8 @@
          <p class="rc-extra" id="rc-extra" hidden></p>
          <div class="rc-refund">
            <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
-           <p>Call <a href="tel:+639257874791">0925 787 4791</a> and look for
-              <strong>Noelle Quitos</strong> or <strong>Jofel Valencia</strong>.</p>
+           <p>Call ${CONFIG.contacts[0].name} on ${telLink(0)} or
+              ${CONFIG.contacts[1].name} on ${telLink(1)}.</p>
          </div>
          <p class="success-note" id="enroll-note"></p>
          <p class="ref" id="enroll-ref"></p>
@@ -4435,10 +4547,16 @@
      reference number. A parent never hits a dead end. */
   const STORAGE_KEY = 'csda_registrations';
 
-  function makeLocalReference() {
+  /* Mirrors lib/references.js. CSDA- for an enrollment, POOL- for a place in
+     the pool: a prefix tells whoever opens the inbox what they are holding
+     before they open it. CSDA- stays on enrollments because families already
+     have references in that shape. */
+  const REF_PREFIX = { enroll: 'CSDA', pool: 'POOL' };
+  function makeLocalReference(kind) {
+    const prefix = REF_PREFIX[kind] || REF_PREFIX.enroll;
     const stamp = Date.now().toString(36).toUpperCase().slice(-5);
     const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
-    return 'CSDA-' + stamp + '-' + rand;
+    return prefix + '-' + stamp + '-' + rand;
   }
 
   function saveLocally(payload, reference) {
@@ -4969,11 +5087,24 @@
         ${acc('pay', 'What you pay, and when', `
           <p>A registrar calls to confirm your seat first. The first payment is due on that call, then the rest follows the plan you chose. We email a receipt listing every choice you made.</p>
           <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
+        ${acc('howtopay', 'How to pay, step by step', `
+          <p class="pay-warn">${CONFIG.payment.warning}</p>
+          <ol class="pay-steps">
+            ${CONFIG.payment.steps.map((step) =>
+              `<li>${step.replace('{{registrars}}', registrarLine())}</li>`).join('')}
+          </ol>
+          <dl class="pay-bank">
+            <div><dt>Bank</dt><dd>${CONFIG.payment.bank}</dd></div>
+            <div><dt>Account name</dt><dd>${CONFIG.payment.accountName}</dd></div>
+            <div><dt>Account number</dt><dd class="pay-acct">${CONFIG.payment.accountNumber}</dd></div>
+          </dl>
+          <p class="pay-note-sm">Put your reference number on the deposit slip and in the
+            subject of your email, so a payment that arrives without context can
+            still be matched to a seat.</p>`, false, 'Bank transfer \u00b7 5 steps')}
         ${acc('refund', 'Refunds and cancellations', `
           <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
-          <p>To request a refund, call <a href="tel:+639257874791">0925 787 4791</a>
-             and look for <strong>Noelle Quitos</strong> or
-             <strong>Jofel Valencia</strong>, message us on
+          <p>To request a refund, call ${CONFIG.contacts[0].name} on ${telLink(0)}
+             or ${CONFIG.contacts[1].name} on ${telLink(1)}, message us on
              <a href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">Messenger</a>,
              or email <a href="mailto:${CONFIG.schoolEmail}">${CONFIG.schoolEmail}</a>.</p>`, false,
           'Before the 3rd session \u00b7 50% back')}
@@ -4992,6 +5123,22 @@
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (panel) panel.hidden = !open;
     });
+  }
+
+  /* ---------- contacts, from the one record ----------
+     Nothing below hand-types a number or a tel: link. If a registrar changes,
+     CONFIG.contacts changes and every surface follows. */
+  function renderContacts(){
+    const box = document.getElementById('contact-lines');
+    if (!box) return;
+    const phoneIcon = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.2h3.1l1.6 4-2 1.4a12 12 0 0 0 5.1 5.1l1.4-2 4 1.6v3.1a2.4 2.4 0 0 1-2.6 2.4A17.4 17.4 0 0 1 4.2 5.8a2.4 2.4 0 0 1 2.4-2.6z"/></svg>';
+    box.innerHTML = CONFIG.contacts.map((c) => `
+      <a class="contact-card__line" href="tel:${c.dial}"
+         aria-label="Call ${c.name}, ${c.role}, on ${c.phone}">
+        ${phoneIcon}
+        <span class="contact-card__line-n">${c.phone}</span>
+        <span class="contact-card__line-who">${c.name}</span>
+      </a>`).join('');
   }
 
   /* ---------- help ---------- */
@@ -5020,8 +5167,8 @@
           <div class="acc__body" id="acc2-5" hidden>
             <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
             <p>For a refund or a cancellation, call
-               <a href="tel:+639257874791">0925 787 4791</a> and look for
-               <strong>Noelle Quitos</strong> or <strong>Jofel Valencia</strong>.</p>
+               ${CONFIG.contacts[0].name} on ${telLink(0)} or
+               ${CONFIG.contacts[1].name} on ${telLink(1)}.</p>
           </div>
         </div>
         <div class="acc">
@@ -5071,6 +5218,7 @@
   buildFees();
   wireFees();
   buildHelp();
+  renderContacts();
   buildTermTable();
   // The journey's plan block is display-only and has no ids; paint it once at
   // boot and again on every plan change (see renderPlans).

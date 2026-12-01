@@ -15,6 +15,7 @@
 
 const { isValidEmail, isValidPhone, clean, getConfig, sendMail } = require('../lib/email');
 const { waitlistNotification } = require('../lib/templates');
+const { makeReference } = require('../lib/references');
 
 const hits = new Map();
 const WINDOW_MS = 60 * 1000;
@@ -125,7 +126,13 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // The pool issues its own reference now. Before this a waitlist request could
+  // only be identified by a name and a phone number, and two children in one
+  // family produced two requests nobody could tell apart.
+  const reference = makeReference('pool');
+
   const message = waitlistNotification({
+    reference,
     name,
     phone,
     email,
@@ -143,9 +150,9 @@ module.exports = async function handler(req, res) {
     console.warn('[notify] mail service unavailable — accepted without sending', {
       error: result.error
     });
-    res.status(200).json({ ok: true, queued: true });
+    res.status(200).json({ ok: true, queued: true, reference });
     return;
   }
 
-  res.status(200).json({ ok: true });
+  res.status(200).json({ ok: true, reference });
 };

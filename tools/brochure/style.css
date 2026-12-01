@@ -230,12 +230,12 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
   text-transform:uppercase;color:var(--lime);margin-bottom:2mm}
 .back-cta ul{margin:0;padding:0;list-style:none}
 .back-cta li{font-size:8.4pt;color:#d8d3e6;padding:1.4mm 0;border-bottom:.5pt solid rgba(255,255,255,.12);line-height:1.4}
-.back-refund{margin:3mm 0 0;font-size:7.6pt;line-height:1.45;color:#d8d3e6;
-  border-top:.5pt solid rgba(255,255,255,.12);padding-top:2.2mm}
+.back-refund{margin:2.4mm 0 0;font-size:7pt;line-height:1.4;color:#d8d3e6;
+  border-top:.5pt solid rgba(255,255,255,.12);padding-top:2mm}
 .back-refund b{color:#fff}
 .back-cta li b{color:#fff;display:inline-block;min-width:22mm;font-family:var(--display);font-weight:800;font-size:7pt;
   letter-spacing:.1em;text-transform:uppercase}
 .back .shot{margin:auto -18mm 0;padding-top:6mm}
-.back .shot img{height:122mm;border-radius:0}
+.back .shot img{height:96mm;border-radius:0}
 .back .shot figcaption{color:#8d88a6;margin:2mm 18mm 0}
 .back-fine{font-size:6.4pt;color:#8d88a6;line-height:1.6;margin:4.5mm 0 0;border-top:.5pt solid rgba(255,255,255,.12);padding-top:3mm}

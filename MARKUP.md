@@ -543,8 +543,9 @@ One paragraph, stated in five places (Fees accordion, Help, receipt,
 confirmation email, brochure): refunds apply **only before the 3rd session**,
 cover **50% of tuition paid**, and recompute tuition at the **PHP 650
 per-session rate** with any promotional discount waived. From the 3rd session
-onward nothing is refundable. Refund requests go to `0925 787 4791` — ask for
-Noelle Quitos or Jofel Valencia — or by Messenger or email.
+onward nothing is refundable. Refund requests go to Noelle Quitos on
+`0956 5977 279` or Jofel Valencia on `0925 787 4791` — each her or his own
+number — or by Messenger or email.
 
 The First-Session Test Drive is left out of this text on purpose: its price
 (PHP 1,000 with a PHP 350 slot fee, per one source) contradicts the page's
@@ -571,8 +572,15 @@ layer 70). Three rules make it dependable:
 The school is reachable three ways, and each is in the place the question is
 asked: the **logo** in the app bar opens the Facebook Page, a **Messenger**
 button beside it opens `m.me/CordilleraSchoolofDigitalArts`, and the Help
-screen's contact card leads with **0925 787 4791** (Noelle Quitos or Jofel
-Valencia) above the email address. The receipt repeats the number.
+screen's contact card leads with **a call row per registrar** — `0956 5977 279`
+(Noelle Quitos) and `0925 787 4791` (Jofel Valencia) — above the email address.
+The receipt repeats both.
+
+`#contact-lines` is rendered from `CONFIG.contacts` by `renderContacts()`. It
+must never be hand-written again: a registrar's display number and their `tel:`
+link are built from the same record, so they cannot drift apart. The rows stack
+because two numbers on one line truncate at 360px; under 359px the names are
+hidden and both numbers stay.
 
 Hyperlinks to those places are the only external `href`s. `src` stays strictly
 inline — the self-containment check now asserts that separately, because a
@@ -745,6 +753,45 @@ const OUTLINES = { 1:{ title, tag, output, sessions:[[topic, work] × 8] }, 2:�
 `OUTLINES` is the single source for the syllabus: `outlineBlock(n)` renders it
 into both the page-1 view and the locked-term modal, so the two can never
 disagree.
+
+### 7.4a Contacts and payment
+
+```js
+CONFIG.contacts = [
+  { name:'Noelle Quitos',  role:'Registrar', phone:'0956 5977 279', dial:'+639565977279' },
+  { name:'Jofel Valencia', role:'Registrar', phone:'0925 787 4791', dial:'+639257874791' }
+];
+const MAIN_LINE = CONFIG.contacts[1];   // the number the school has always published
+
+CONFIG.payment = {
+  bank:'Security Bank Corporation',
+  accountName:'Cordillera School of Digital Arts, Inc.',
+  accountNumber:'0000007820893',
+  warning:'Before you send money: …',
+  steps:[ '…five strings, call first, deposit third…' ]
+};
+```
+
+`telLink(i)` builds a tap-to-call `<a>` from one record, so a number and its
+`href` cannot disagree. `registrarLine()` renders *"Noelle Quitos on … or Jofel
+Valencia on …"* for prose. Step 1 of `payment.steps` contains the literal
+`{{registrars}}`, substituted at render time — the numbers are not retyped into
+the step text.
+
+The Node side keeps its own copies (`PROGRAM.registrars`, `PROGRAM.payment` in
+`lib/email.js`) because the emails ship separately from the page, and the
+brochure reads a third in `tools/brochure/data.json`. **All three must agree**;
+`contest.js` asserts they do.
+
+#### Reference prefixes
+
+`lib/references.js` is the only place a prefix is written. The page mirrors the
+table in `makeLocalReference()` so an offline submission still mints one.
+
+| Prefix | What it is |
+|---|---|
+| `CSDA-` | an enrollment — unchanged, because families hold references in this shape |
+| `POOL-` | a place in the pool for a term that has not opened |
 
 ### 7.5 The enrolment payload
 

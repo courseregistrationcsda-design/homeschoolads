@@ -19,6 +19,7 @@ Open to the general public, not only homeschooled students.
 | `TEMPLATE.md` | Rules, UX system and SOPs for reusing this app on a new programme. |
 | `api/enroll.js` | Serverless function: emails the school + the student on enrollment. |
 | `api/notify.js` | Serverless function: emails the school on Coming Soon waitlist signups. |
+| `lib/references.js` | Reference numbers: `CSDA-` for an enrollment, `POOL-` for the pool. |
 | `lib/email.js` | Resend + SMTP transports, validation, and escaping helpers. |
 | `lib/templates.js` | Branded HTML + plain-text email templates. |
 | `server.js` | Local dev server that mirrors Vercel (static + `/api/*`). |

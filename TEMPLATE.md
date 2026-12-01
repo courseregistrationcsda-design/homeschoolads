@@ -26,6 +26,8 @@
 | 5 | [Accessibility contract](#5-accessibility-contract) | styling anything |
 | 6 | [The data model](#6-the-data-model) | touching money or dates |
 | 7 | [SOP — change a price or date](#7-sop--change-a-price-or-date) | the most common edit |
+| 7a | [SOP — change a registrar or the bank account](#7a-sop--change-a-registrar-or-the-bank-account) | a staff change |
+| 7b | [SOP — when a deposit screenshot lands](#7b-sop--when-a-deposit-screenshot-lands-in-the-inbox) | every payment |
 | 8 | [SOP — rebuild the brochure](#8-sop--rebuild-the-brochure) | after any data change |
 | 9 | [SOP — add a screen](#9-sop--add-a-screen) | extending the app |
 | 10 | [SOP — email and deployment](#10-sop--email-and-deployment) | going live |
@@ -187,11 +189,31 @@ an unstoreable browser must simply see the splash again, not a broken page.
 | Route | Body | Notes |
 |---|---|---|
 | `POST /api/enroll` | student, grade, mode, plan, discounts, parent email/phone | validates, emails school + parent |
-| `POST /api/notify` | `{name, phone, email, interest, website}` | waitlist pool, stateless |
+| `POST /api/notify` | `{name, phone, email, interest, website}` | waitlist pool, returns a `POOL-` reference |
 
 Both share `lib/email.js` (`getConfig`, `sendMail`, `isValidEmail`,
 `isValidPhone`) and a 5-per-60s in-memory rate limit per IP. Both treat a
 non-empty `website` as a bot and return a fake success.
+
+References are minted by `lib/references.js`, which is the only place a prefix
+is written:
+
+| Prefix | What it is | Minted by |
+|---|---|---|
+| `CSDA-` | an enrollment | `POST /api/enroll` |
+| `POOL-` | a place in the pool for a term that has not opened | `POST /api/notify` |
+
+The prefix answers the first question a registrar asks of an inbox — *what am I
+holding?* — before the message is even open. `CSDA-` is kept for enrollments
+because families already have references in that shape. The page mirrors the
+same table in `makeLocalReference()` so an offline submission still mints a
+reference the school can read.
+
+**`Reply-To` is a policy, not a detail.** The parent confirmation's `Reply-To`
+is the **school inbox**, because the email's step 5 asks the parent to reply
+with a screenshot of their deposit. It used to point back at the parent, so the
+payment evidence went to the family and the school never saw it. The school's
+own copy still replies to the parent — that direction is correct.
 
 **Client rule:** `submitForm()` treats `400`/`429` as hard errors to show the
 parent, and **everything else** — offline, timeout, 500, no email provider — as
@@ -453,6 +475,79 @@ email); in both cases the fixture was wrong, not the app.
 
 ---
 
+## 7a. SOP — change a registrar or the bank account
+
+A registrar is a **record with their own number**, never a name in a sentence.
+
+```js
+// index.html → CONFIG.contacts   |   lib/email.js → PROGRAM.registrars
+{ name: 'Noelle Quitos', role: 'Registrar',
+  phone: '0956 5977 279', dial: '+639565977279' }
+```
+
+The page and the emails keep separate copies because they ship separately —
+`CONFIG` in the single HTML file, `PROGRAM` in the Node module. **Both must
+change together**, and the brochure reads the third copy in
+`tools/brochure/data.json`.
+
+1. Edit the record in all three places.
+2. `node tools/brochure/build.js` — the brochure prints numbers from `data.json`.
+3. Run `contest.js`. It refuses to pass if:
+   - a registrar's display number and their `tel:` link disagree under the
+     Philippine leading-zero rule (`0956 5977 279` → `+639565977279`);
+   - two registrars share a number;
+   - any surface still says *"look for X or Y"* against a single number.
+
+> **Why the rule exists.** The page used to say *"call 0925 787 4791 and look for
+> Noelle Quitos or Jofel Valencia."* One number, two names. A parent who wanted
+> Noelle dialled it, Jofel answered, the parent asked for Noelle, heard *"she is
+> not here"*, and rang off — having done exactly what the page told them to.
+
+**Bank details** live in `CONFIG.payment` (page), `PROGRAM.payment` (emails) and
+`data.json` (brochure). They appear on Fees, in the confirmation email, in its
+plain-text twin and in the brochure. `contest.js` asserts the account number is
+byte-identical in all four.
+
+---
+
+## 7b. SOP — when a deposit screenshot lands in the inbox
+
+Whoever reads `horizonenrollments.csda@gmail.com` runs this. It is a process, not
+a preference: each step exists because doing it in the other order has cost a
+family money.
+
+**1. Find the reference.** In the subject of the reply — it is already there if
+they replied to the confirmation — or on the deposit slip.
+
+| Prefix | What you are holding |
+|---|---|
+| `CSDA-` | an enrollment |
+| `POOL-` | a place in the pool for a term that has not opened |
+
+**2. Check the screenshot against the quoted amount.** Open the registrar's copy
+of the same reference; its subject carries the plan, the discount and the total.
+The slip should equal the **first installment**, not the term total, when the
+family chose a plan.
+
+**3. Confirm the seat by call, not by email.** The payment is evidence, not
+verification. Ring the parent on the number on the form, confirm the seat, and
+only then mark it.
+
+**4. If the amount is short or wrong**, reply to the same email — the `Reply-To`
+already points back at the parent — quoting the reference and the figure from the
+registrar's copy. **Do not ask a family to deposit a second time** until the
+first transfer is confirmed as received.
+
+**5. If no reference is visible**, reply and ask for it rather than guessing from
+a name. Two children in one family produce two references and two payments.
+
+> A payment to any account other than the CSDA account is **not a payment**. The
+> email promises CSDA will never ask for a deposit to a personal account. If a
+> parent reports such a request, treat it as fraud and reply from the school
+> address confirming the only correct account.
+
+---
+
 ## 8. SOP — rebuild the brochure
 
 The brochure contains **no hand-typed price**. It is generated from
@@ -539,7 +634,7 @@ yourself before announcing the URL.
 `index.html` directly (jsdom) or drive Chromium (puppeteer-core). Keep them
 outside the repo — they reference absolute paths.
 
-### The 25 suites — 639 assertions
+### The 26 suites — 670 assertions
 
 | Suite | Guards | N |
 |---|---|---|
@@ -547,6 +642,7 @@ outside the repo — they reference absolute paths.
 | `thissim` | every term panel opens with correct copy | 46 |
 | `cdown` | countdown maths, roll-over, no errors | 30 |
 | `phasesim` | all 5 phases at every boundary, prices, labels, no `${}` leaks | 66 |
+| `contest` | registrars, bank, Reply-To, reference prefixes, across page · emails · brochure | 43 |
 | `schedlayout` | session dates & layout | 23 |
 | `slotspace` | enroll block spacing (verified in-browser) | 20 |
 | `closesim` | form survives a drag-out | 3 |

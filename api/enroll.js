@@ -35,12 +35,9 @@ function rateLimited(ip) {
   return entry.count > MAX_PER_WINDOW;
 }
 
-/** CSDA-<base36 time>-<4 random> — short, readable over the phone. */
-function makeReference() {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-  const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
-  return `CSDA-${stamp}-${rand}`;
-}
+// Reference numbers live in one module (lib/references.js) so the page, the
+// enrollment endpoint and the pool endpoint cannot disagree about prefixes.
+const { makeReference } = require('../lib/references');
 
 function applyCors(req, res, config) {
   const origin = req.headers.origin || '';
@@ -170,12 +167,12 @@ module.exports = async function handler(req, res) {
 
   // Honeypot: a hidden field humans never fill in.
   if (clean(body.website, 100)) {
-    res.status(200).json({ ok: true, reference: makeReference(), emailSent: false });
+    res.status(200).json({ ok: true, reference: makeReference('enroll'), emailSent: false });
     return;
   }
 
   const registration = {
-    reference: makeReference(),
+    reference: makeReference('enroll'),
     studentName,
     grade,
     mode,
