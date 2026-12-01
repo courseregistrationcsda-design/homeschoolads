@@ -503,6 +503,12 @@
     cursor:pointer;transition:background .18s;margin-bottom:2px;
   }
   .disc-opt:hover{background:#f4f3ee}
+  /* the closed-heading summary: quiet, one line, sits under the title */
+  .acc__hint{
+    display:block;font-size:var(--fs-xs);font-weight:600;letter-spacing:0;
+    text-transform:none;color:var(--t-muted);margin-top:3px;line-height:1.35;
+  }
+  .acc.is-open .acc__hint{display:none}
   /* The box is 19px but the label row is the real hit area — give that row a
      44px floor so a thumb can land on it. The checkbox keeps its size. */
   .phone .disc-opt{min-height:44px;align-items:center}
@@ -2051,7 +2057,7 @@
     <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="feesTitle">Fees</h1>
-        <p class="screen-lede">Per term of eight sessions. Early-bird rates are the ones you pay if you enrol by Monday, December 28, 2026.</p>
+        <p class="screen-lede">Per term of eight sessions. Early-bird rates are the ones you pay if you enroll by Monday, December 28, 2026.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
       </div>
     </section>
@@ -4232,10 +4238,13 @@
     const onsite = PRICING.base['Face to Face'];
     const ebRate = (v) => v - Math.round(v * (PRICING.earlyBird.pct / 100));
 
-    const acc = (id, title, html, open) => `
+    // `hint` is the headline fact, shown only while the section is shut: six of
+    // the seven fee topics start collapsed, and "10% off a second child" behind
+    // a tap nobody makes is a saving that does not exist.
+    const acc = (id, title, html, open, hint) => `
       <div class="acc${open ? ' is-open' : ''}">
         <button class="acc__btn" type="button" data-acc="${id}" aria-expanded="${open ? 'true' : 'false'}">
-          <span>${title}</span>
+          <span>${title}${hint ? `<small class="acc__hint">${hint}</small>` : ''}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
         </button>
         <div class="acc__body" id="acc-${id}"${open ? '' : ' hidden'}>${html}</div>
@@ -4281,7 +4290,7 @@
               <span class="pl-v">${pesoLite(PRICING.friend.price.homeschooler)} + ${pesoLite(PRICING.friend.price.friend)}</span></li>
             <li><span class="pl-k">Per session<br><small>Drop-in rate</small></span>
               <span class="pl-v">${pesoLite(500)} / ${pesoLite(650)}</span></li>
-          </ul>`)}
+          </ul>`, false, 'Sibling bundle 10% off · friend PHP 500 + 650')}
         ${acc('pay', 'What you pay, and when', `
           <p>A registrar calls to confirm your seat first. The first payment is due on that call, then the rest follows the plan you chose. We email a receipt listing every choice you made.</p>
           <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
