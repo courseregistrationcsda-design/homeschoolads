@@ -503,6 +503,10 @@
     cursor:pointer;transition:background .18s;margin-bottom:2px;
   }
   .disc-opt:hover{background:#f4f3ee}
+  /* The box is 19px but the label row is the real hit area — give that row a
+     44px floor so a thumb can land on it. The checkbox keeps its size. */
+  .phone .disc-opt{min-height:44px;align-items:center}
+  .phone .disc-opt input{margin-top:0}
   .disc-opt input{
     appearance:none;-webkit-appearance:none;flex:0 0 auto;
     width:19px;height:19px;margin-top:1px;border:2px solid #c9c4b8;border-radius:5px;
@@ -810,7 +814,6 @@
   .journey-view.open{opacity:1;visibility:visible}
   /* while a popup is open, take the whole view out of the stacking context */
   body.modal-open .journey-view{visibility:hidden;opacity:0}
-  body.journey-active{overflow:hidden}
 
   .journey-topbar{
     flex:0 0 auto;display:flex;align-items:center;gap:14px;
@@ -1298,7 +1301,7 @@
   .screen[hidden]{display:none}
   .screen.is-entering{animation:screenIn .32s var(--ease) both}
   @keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  /* The tab bar is inside the frame, not overlaying it, but the raised Enrol knob
+  /* The tab bar is inside the frame, not overlaying it, but the raised Enroll knob
      hangs 19px above it — so the last block needs clearance to scroll clear of
      that knob, not just of the bar. */
   .screen-pad{padding:14px var(--pad) calc(var(--tabs) - 18px + env(safe-area-inset-bottom,0px))}
@@ -1347,6 +1350,51 @@
   }
   .hero-sub{font-size:var(--fs-base);font-weight:600;color:var(--t-body);margin-top:10px}
   .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  /* On the phone the fold is the whole product. This block used to run to
+     ~820px before the first button, so a parent who had already decided had
+     to scroll a full screen to find "Reserve a seat". */
+  .phone .hero-kicker{margin-top:14px}
+  .phone .hero-title{font-size:clamp(26px,7.8vw,32px)}
+  .phone .hero-sub{margin-top:8px}
+  .phone .hero-tags{display:none}
+  .phone .hero-date{margin-top:9px}
+  .phone .count-card{margin-top:14px}
+  /* The count card directly above already says 8 sessions, Fridays 3:30–5:00,
+     Grades 4–10 and 2 ways to attend. Repeating all four in a grid pushed the
+     one button this screen exists for below the fold, so on the phone the
+     grid goes and the card stays. */
+  .phone .stat-grid{display:none}
+  .phone .hero{aspect-ratio:2/1;max-height:22vh}
+  /* the countdown is the least-important number on the screen until it is
+     small; the four cells are for scanning, not reading */
+  .phone .countdown .num{font-size:clamp(24px,7.4vw,30px)}
+  .phone .count-card{padding:12px 14px}
+  .phone .count-card__foot{font-size:var(--fs-sm);line-height:1.35}
+  .phone .count-next{font-size:var(--fs-sm);line-height:1.35}
+  @media (max-height:700px){
+    .phone .hero{max-height:16vh}
+    .phone .hero-kicker{margin-top:10px}
+    .phone .count-card{padding:10px 12px}
+    .phone .count-card__foot,.phone .count-next{margin-top:6px}
+  }
+  /* The brochure is a secondary action: a full-width bordered card made it
+     look like a second primary button and cost the fold. As a plain link it
+     still reads, and "Reserve a seat" is unmistakably the one thing to press. */
+  .phone .cta-brochure{
+    display:inline-flex;justify-content:center;align-self:center;
+    padding:6px 4px;border:none;background:none;gap:6px;
+    font-size:var(--fs-sm);font-weight:700;color:var(--t-muted);
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  }
+  .phone .cta-brochure:hover{background:none;color:var(--ink)}
+  .phone .cta-brochure .btn-sub{
+    border-left:none;padding-left:0;font-size:var(--fs-sm);font-weight:600;
+  }
+  /* 44px minimum for anything a finger has to hit. "Change" was 13px tall and
+     "Back to review" 27px; both are navigation, so a miss is costly. */
+  .phone .pay-change{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+  .phone .btn-back-review{min-height:44px}
+  .phone .cta-brochure{min-height:44px}
   .hero-tag{
     font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;color:var(--ink);
     background:var(--paper);border:1px solid var(--line);
@@ -1589,8 +1637,18 @@
 
 
   /* the modal is a child of .phone, so it scopes to the frame, not the window */
-  .phone .overlay{position:absolute;z-index:70;padding:10px}
-  .phone .modal{max-height:calc(100% - 10px);border-radius:var(--r-lg)}
+  /* On the phone the dimmed layer stops short of the tab bar instead of
+     covering it. A modal is a look-at-this moment, not a trap: the bar stays
+     crisp and tappable while the card above it is dimmed, and tapping a tab
+     closes the card and moves the app. On a desktop-width screen the overlay
+     stays inset to the body, bottom included. */
+  .phone .overlay{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    z-index:70;padding:10px;
+    transition:opacity .25s, bottom .28s var(--ease);
+  }
+  .phone .overlay.open{bottom:calc(var(--tabs) + env(safe-area-inset-bottom,0px))}
+  .phone .modal{max-height:100%;border-radius:var(--r-lg)}
 
 
   .phone .modal .close{
@@ -1603,7 +1661,7 @@
      the tab bar's height: it is inset to the bottom of the screen, so whatever
      it contains scrolls underneath the bar. That is the frosted bar doing its
      job — but it means any scroll box inside the stack has to stop short of the
-     bar's own height plus the 19px the raised Enrol knob overhangs above it,
+     bar's own height plus the 19px the raised Enroll knob overhangs above it,
      or its last control lands in the blur and looks half-eaten. */
   .stack{
     position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
@@ -1616,8 +1674,12 @@
   @keyframes pushOut{from{transform:none;opacity:1}to{transform:translateX(16px);opacity:0}}
 
   /* ---------- tab bar ---------- */
+  /* The bar is the only navigation the phone has, so it outranks every layer
+     that can cover the screen — the journey overlay (40), the push stack (40)
+     and the dimmed modal layer (30). A stuck visitor must always be able to
+     tap Home. */
   .tabbar{
-    position:relative;z-index:50;flex:0 0 auto;
+    position:relative;z-index:80;flex:0 0 auto;
     display:grid;grid-template-columns:repeat(5,1fr);
     height:calc(var(--tabs) + env(safe-area-inset-bottom,0px));
     padding-bottom:env(safe-area-inset-bottom,0px);
@@ -1678,7 +1740,21 @@
     max-width:none;background:transparent;
   }
   .journey-shell::before{display:none}
-  .journey-rail{margin:0 0 14px}
+  /* The desktop top bar (with its Back and ✕) is hidden inside the phone, so
+     the rail carries a close button of its own. It sits in the rail's own row
+     rather than over the copy: a floating ✕ over the poster's first line is
+     the classic phone-tour bug. */
+  .journey-railrow{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .journey-rail{margin:0;flex:1;min-width:0}
+  .journey-x{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    cursor:pointer;touch-action:manipulation;
+  }
+  .journey-x svg{width:16px;height:16px;fill:currentColor}
+  .journey-x:hover{background:#f3f4f6}
+  .journey-x:focus-visible{outline:3px solid var(--green);outline-offset:2px}
   /* Three step labels have to fit 390px, so the last one is a word, not a verb
      phrase — the number already says where you are in the sequence. */
   .rail-steps{gap:4px}
@@ -1694,6 +1770,16 @@
      to hold its own, and the one primary action must read as primary. The
      rule order matters: the single-column rows live below the phone breakpoint
      so the desktop layout is untouched. */
+  /* The price card is above the form by design — a family should see what
+     the term costs before typing into it. On a phone its note ran four lines
+     and pushed the first field most of a screen down, so the card tightens
+     here rather than moving anywhere. */
+  .phone .pay-summary{margin-top:14px}
+  .phone .pay-summary-head{padding:10px 14px}
+  .phone .pay-lines li{padding:8px 14px}
+  .phone .pay-total{padding:10px 14px}
+  .phone .pay-note{padding:0 14px 12px;font-size:var(--fs-sm);line-height:1.45;margin-top:8px}
+
   .enroll-submit{
     width:100%;justify-content:space-between!important;
     padding:15px 18px!important;border-radius:var(--r)!important;
@@ -1708,7 +1794,7 @@
   #enroll-screen-body .total-row{margin-top:12px}
   #enroll-screen-body .total-value{font-size:var(--fs-xl)}
 
-  /* the plan block sits on the Enrol screen, between the form and its action */
+  /* the plan block sits on the Enroll screen, between the form and its action */
   .plan-block{margin:16px 0 0;padding:14px 14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--cream)}
   .plan-block .plans-title{
     font-size:var(--fs-xs);font-weight:800;letter-spacing:.12em;text-transform:uppercase;
@@ -1763,7 +1849,7 @@
        Fridays 3:30&ndash;5:00 PM, online or on site in Baguio.</p>
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
        PHP 4,680 on site with the early-bird rate until Monday, December 28, 2026.</p>
-    <p class="noscript-lead">Enrolment is by email: write to
+    <p class="noscript-lead">Enrollment is by email: write to
        <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
        with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
   </div>
@@ -1981,7 +2067,7 @@
     <section class="screen" data-screen="help" aria-labelledby="helpTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="helpTitle">Help</h1>
-        <p class="screen-lede">How enrolment works, and what to expect after you send it.</p>
+        <p class="screen-lede">How enrollment works, and what to expect after you send it.</p>
         <div id="help-screen-body"><!-- filled from templates.js wording --></div>
         <div class="contact-card">
           <p class="contact-card__k">Talk to a registrar</p>
@@ -2020,8 +2106,8 @@
       <span>Fees</span>
     </button>
     <button class="tab tab--cta" role="tab" aria-selected="false" data-screen-go="enroll">
-      <span class="tab__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.6 5.2 16.4 15.8 5.8l3.4 3.4L8.6 19.8zM17.6 3.9 19 2.5l3.5 3.5-1.4 1.4z"/></svg></span>
-      <span>Enrol</span>
+      <span class="tab__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 17.4h7.2l-2.1 2.1H3.2zM3.2 20.6h3.4v-1.5H3.2zM14.7 4.1l5.2 5.2-9 9-5.2-5.2zm1.1-1.1 1.6-1.6a1.6 1.6 0 0 1 2.2 0l3.1 3.1a1.6 1.6 0 0 1 0 2.2l-1.6 1.6z"/></svg></span>
+      <span>Enroll</span>
     </button>
     <button class="tab" role="tab" aria-selected="false" data-screen-go="help">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 1 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm1 14.2h-2v-1.5h2zm1.5-4.6-1 1v.9h-2v-1.6l1.4-1.4a1.5 1.5 0 1 0-2.6-1.1l-1.7-.7a3.3 3.3 0 1 1 5.9 2.9z"/></svg>
@@ -2049,13 +2135,20 @@
     <div class="journey-shell">
 
       <!-- progress rail -->
-      <div class="journey-rail" aria-hidden="true">
-        <span class="rail-line"><span class="rail-fill" id="rail-fill"></span></span>
-        <ol class="rail-steps">
-          <li class="on" data-step="1"><span>1</span> The program</li>
-          <li data-step="2"><span>2</span> Fees &amp; dates</li>
-          <li data-step="3"><span>3</span> Enrol</li>
-        </ol>
+      <div class="journey-railrow">
+        <div class="journey-rail" aria-hidden="true">
+          <span class="rail-line"><span class="rail-fill" id="rail-fill"></span></span>
+          <ol class="rail-steps">
+            <li class="on" data-step="1"><span>1</span> The program</li>
+            <li data-step="2"><span>2</span> Fees &amp; dates</li>
+            <li data-step="3"><span>3</span> Enroll</li>
+          </ol>
+        </div>
+        <!-- The phone hides the desktop top bar, so without this there is no
+             visible way back out of the program. -->
+        <button class="journey-x" id="journey-x" aria-label="Close program details">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 4.8 12 10.6l5.8-5.8 1.4 1.4-5.8 5.8 5.8 5.8-1.4 1.4-5.8-5.8-5.8 5.8-1.4-1.4 5.8-5.8-5.8-5.8z"/></svg>
+        </button>
       </div>
 
       <!-- ── PAGE 1 : Term 1 poster ── -->
@@ -2139,7 +2232,7 @@
                  ENROLL_FORM_HTML, and duplicate ids make every
                  getElementById() in renderPlans() resolve to whichever copy
                  comes first in the document — the journey's — so a plan tap on
-                 the Enrol screen re-rendered the schedule nobody was looking
+                 the Enroll screen re-rendered the schedule nobody was looking
                  at. This copy is display-only. -->
             <div class="plans">
               <p class="plans-title">Payment plans</p>
@@ -2182,8 +2275,6 @@
         </div>
       </div>
 
-      <!-- ── PAGE 3 : Enroll ── -->
-      
       </div>
     </div>
 </section>
@@ -2412,17 +2503,16 @@
     document.getElementById('pay-note').textContent =
       'Split ' + pl.pct.join(' / ') + '% across ' + pl.pct.length
       + (pl.pct.length === 1 ? ' payment' : ' payments')
-      + '. Nothing is charged on this page \u2014 payment, receipt and confirmation '
-      + 'all happen by email once a registrar has called.';
+      + '. Nothing is charged on this page.';
   }
 
 
   /** Render the three plan options and the due-date schedule for the chosen one.
    *
    *  There are TWO places the plans appear: page 2 of the walkthrough and the
-   *  plan block on the Enrol screen. Both are live — a family may pick a plan
+   *  plan block on the Enroll screen. Both are live — a family may pick a plan
    *  before they ever open the form — so both are painted here and both get
-   *  click handlers. Only the Enrol copy carries ids (`plan-row`, `plan-steps`,
+   *  click handlers. Only the Enroll copy carries ids (`plan-row`, `plan-steps`,
    *  `plan-note`), because `getElementById` can only ever answer once and the
    *  walkthrough copy comes first in the document. That is why this function
    *  writes by class to the walkthrough and by id to the form.
@@ -2976,8 +3066,17 @@
       document.getElementById('notify-success').classList.add('show');
       toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Noted! We'll call you when ${t.title} opens.`);
     });
+    /* "enroll in Term 1 first" is the one link out of an unopened term, so it
+       has to do the whole job itself: close this card, get out of the
+       walkthrough if that is where we came from, and land on the form. It
+       used to call showEnroll() alone, which left the modal sitting on top —
+       the tap looked like it did nothing at all. */
     const cross = document.getElementById('cross-enroll');
-    if (cross) cross.addEventListener('click', showEnroll);
+    if (cross) cross.addEventListener('click', () => {
+      closeModal();
+      if (journeyWasOpen) closeJourney();
+      showEnroll();
+    });
   }
 
   /* ══════════ TERM 1 JOURNEY ══════════
@@ -2985,6 +3084,10 @@
      1) the Term 1 poster, 2) program details & fees, 3) enroll.
      It expands in place (no modal) so the fees stay on screen while
      the visitor reads them. */
+  /* Two steps, not three. The rail keeps its third label because that is
+     where the program actually goes next — but "Enroll" is the app's own
+     screen, not a journal page, and there used to be an empty third page here
+     with a button the code tried to focus. */
   const JOURNEY_TOTAL = 2;
   const journey = document.getElementById('term1-journey');
   const railFill = document.getElementById('rail-fill');
@@ -3016,17 +3119,13 @@
     journey.setAttribute('aria-hidden', 'false');
     journeyPage(page || 1);
     if (journeyScroll) journeyScroll.scrollTop = 0;
-    if (page === 3) renderPaySummary();
-    const focusTarget =
-      page === 3
-        ? document.getElementById('journey-enroll')
-        : journey.querySelector('.journey-page.on .btn-journey');
+    const focusTarget = journey.querySelector('.journey-page.on .btn-journey');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
 
 
-  /* The enrollment form as markup. It lives on the Enrol screen, not in a
+  /* The enrollment form as markup. It lives on the Enroll screen, not in a
      popup, so the tab, a deep link (#enroll) and the journey all open the
      same form. Rebuilt on every visit because the prices depend on today. */
   const ENROLL_FORM_HTML = `
@@ -3046,7 +3145,7 @@
           </div>
 <p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
          Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10</p>
-       <form class="form" id="enroll-form" novalidate>
+<form class="form" id="enroll-form" novalidate>
          <div class="row">
            <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
            <div><label for="f-grade">Grade</label>
@@ -3122,7 +3221,7 @@
            All transactions are handled by email — nothing is charged here.
          </p>
        </form>
-       <div class="success" id="enroll-success">
+<div class="success" id="enroll-success">
          <div class="check">✓</div>
          <p class="success-title">Enrollment received!</p>
          <p class="success-msg" id="enroll-summary"></p>
@@ -3435,34 +3534,29 @@
     journeyWasOpen = false;
     journey.classList.remove('open');
     journey.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('journey-active');
     closeStack();
     const row = document.querySelector('[data-term="1"]');
     if (row) row.focus({ preventScroll: true });
   }
 
-  // page navigation buttons
+  // Page navigation. The last step leaves the walkthrough altogether: it
+  // closes the overlay and lands on the Enroll screen, form in view, which is
+  // what "Continue to enrollment" promises. It used to set page 3 — an empty
+  // div — so the tap did nothing visible.
   journey.querySelectorAll('[data-goto]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = journeyPage(btn.dataset.goto);
-      if (next === 3) {
-        const big = document.getElementById('journey-enroll');
-        if (big) big.focus({ preventScroll: true });
+      if (Number(btn.dataset.goto) === 3) {
+        closeJourney();
+        showEnroll();
+        return;
       }
+      journeyPage(btn.dataset.goto);
     });
   });
 
   document.getElementById('journey-close').addEventListener('click', closeJourney);
   document.getElementById('journey-back').addEventListener('click', closeJourney);
-
-  // Step 3 button → the enrollment popup
-  /* The journey stops at fees & dates. The form has its own home on the
-     Enrol tab, so this hand-off also closes the push overlay. */
-  const journeyEnrollBtn = document.getElementById('journey-enroll');
-  if (journeyEnrollBtn) journeyEnrollBtn.addEventListener('click', () => {
-    closeJourney();
-    showEnroll();
-  });
+  document.getElementById('journey-x').addEventListener('click', closeJourney);
 
   /* ══════════ APPLICABLE DISCOUNTS ══════════
      Rendered each time the popup opens so availability always reflects
@@ -3673,7 +3767,7 @@
     updateTotal();
   }
 
-  /* The form itself is markup on the Enrol screen; showEnroll only routes
+  /* The form itself is markup on the Enroll screen; showEnroll only routes
      there and fills it, so a tab tap, a deep link and the journey's button
      all land on the same form. */
   function showEnroll(){
@@ -4015,7 +4109,7 @@
     home:   'Creative Digital Arts',
     terms:  'Terms',
     fees:    'Fees',
-    enroll:  'Enrol',
+    enroll:  'Enroll',
     help:    'Help'
   };
   const screenEls = [...document.querySelectorAll('.screen[data-screen]')];
@@ -4034,7 +4128,14 @@
   function show(name, opts){
     opts = opts || {};
     if (!SCREENS.includes(name)) name = 'home';
-    if (name === currentScreen && !opts.force) return name;
+    if (name === currentScreen && !opts.force) {
+      // Tapping the tab you are already on still means "get back to it":
+      // dismiss any card and pop the overlay. Without this, a modal opened
+      // from Home left the Home tab looking broken.
+      if (overlay.classList.contains('open')) closeModal();
+      if (stackOpen) closeStack();
+      return name;
+    }
     currentScreen = name;
 
     screenEls.forEach((el) => {
@@ -4056,6 +4157,9 @@
       else t.removeAttribute('aria-current');
     });
     setBar(name);
+    // a tab tap is also a dismissal: whatever card is open belongs to the
+    // screen we are leaving, not the one we are going to
+    if (overlay.classList.contains('open')) closeModal();
     closeStack(true);
     // The form is built the first time the screen is opened, not before:
     // its prices depend on today's date, so a stale copy must never exist.
@@ -4155,7 +4259,7 @@
             ${line('Online', ebRate(online) * 4, eb.active ? online * 4 : 0)}
             ${line('Face to face', ebRate(onsite) * 4, eb.active ? onsite * 4 : 0)}
           </ul>
-          <p>Four terms, thirty-two Fridays, four finished portfolio pieces. Enrol a term at a time.</p>`)}
+          <p>Four terms, thirty-two Fridays, four finished portfolio pieces. Enroll a term at a time.</p>`)}
         ${acc('trial', 'Trial day', `
           <ul class="price-lines">
             ${line('Online', PRICING.trial.price.Online)}
@@ -4207,11 +4311,11 @@
       <div class="acc-list">
         <div class="acc is-open">
           <button class="acc__btn" type="button" data-acc2="1" aria-expanded="true">
-            <span>How enrolment works</span>
+            <span>How enrollment works</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
           </button>
           <div class="acc__body" id="acc2-1">
-            <p><strong>1.</strong> Fill in the form in Enrol: the student, the parent or guardian, and the mode you want.</p>
+            <p><strong>1.</strong> Fill in the form in Enroll: the student, the parent or guardian, and the mode you want.</p>
             <p><strong>2.</strong> A registrar calls the number you leave to confirm the seat and answer questions.</p>
             <p><strong>3.</strong> The first payment is due on that call. Every payment is receipted.</p>
           </div>

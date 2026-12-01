@@ -525,6 +525,22 @@ page-layer rules above them.
 the term data, so Terms 2–4 get their dates, outline, price and a waitlist
 button from one template.
 
+### Navigation contract
+
+The tab bar is the only navigation the phone has, so it outranks every layer
+that can cover the screen (journey overlay 40, push stack 40, dimmed modal
+layer 70). Three rules make it dependable:
+
+- **A tab tap is also a dismissal.** Tapping any tab closes an open card and
+  pops the push overlay before it moves. Tapping the tab you are already on
+  does the same — otherwise a modal opened from Home makes the Home tab look
+  broken.
+- **The dimmed layer stops at the bar** (`bottom: var(--tabs)`), so a modal
+  never covers navigation. The card is dim, the bar stays crisp.
+- **Every overlay has a visible exit.** The desktop journey has its own top
+  bar, which the phone hides, so the phone version carries a `.journey-x`
+  close button in the progress-rail row.
+
 The waitlist is a **pooling form**, not a bare email box: it collects the
 student's full name, a parent contact number and a parent email, validates all
 three (the error names whichever are missing), and posts
@@ -1508,6 +1524,8 @@ Worth knowing because the numbers they produce look authoritative:
 | Receipt | `enroll-success`, `enroll-summary`, `enroll-receipt`, `enroll-note`, `enroll-ref`, `enroll-mailto`, `rc-student`, `rc-grade`, `rc-mode`, `rc-plan`, `rc-discount`, `rc-sibling`, `rc-sib-row`, `rc-session-list`, `rc-total`, `rc-total-label`, `rc-extra` |
 | Modal | `modal`, `modal-head`, `modal-body`, `modal-close`, `modal-title` |
 | Notify (Terms 2–4) | `notify-form`, `notify-name`, `notify-phone`, `notify-email`, `notify-error`, `notify-success` |
+| Journey exit | `journey-x` |
+| Term cross-link | `cross-enroll` |
 
 ## Appendix B — function index
 
