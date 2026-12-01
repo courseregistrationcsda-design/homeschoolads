@@ -539,14 +539,14 @@ yourself before announcing the URL.
 `index.html` directly (jsdom) or drive Chromium (puppeteer-core). Keep them
 outside the repo — they reference absolute paths.
 
-### The 25 suites — 620 assertions
+### The 25 suites — 639 assertions
 
 | Suite | Guards | N |
 |---|---|---|
 | `selfcheck` | page parses, ids unique, no console errors | 26 |
 | `thissim` | every term panel opens with correct copy | 46 |
 | `cdown` | countdown maths, roll-over, no errors | 30 |
-| `phasesim` | all 5 phases at every boundary, plus prices and labels | 59 |
+| `phasesim` | all 5 phases at every boundary, prices, labels, no `${}` leaks | 66 |
 | `schedlayout` | session dates & layout | 23 |
 | `slotspace` | enroll block spacing (verified in-browser) | 20 |
 | `closesim` | form survives a drag-out | 3 |
@@ -650,6 +650,15 @@ missed it entirely.
 **`align-self:center` in a flex column shrinks a box to min-content.** This
 wrapped "Open the brochure" onto two lines and stranded "10 pages · print to PDF"
 mid-row. Use `align-self:stretch` + `justify-content:center`.
+
+### Static markup is not a template
+
+`${...}` inside plain HTML does not interpolate — it prints. Two Fees lines were
+written that way and shipped the literal text `${earlyBirdShort()}` to visitors;
+every harness passed because nothing looked at those two strings. If a line
+needs a value from the script, give it an `id`, type a sensible fallback into the
+markup, and paint it. `phasesim` now asserts that no `${` survives into
+`document.body` outside the script.
 
 ### Navigation
 

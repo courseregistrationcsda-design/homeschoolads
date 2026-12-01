@@ -100,7 +100,24 @@ let pass=0,fail=0; const chk=(n,c,got)=>{ c?pass++:(fail++,console.log('  FAIL',
    if(!wantOpen) chk(label+' hint drops Term 1', !/Term 1 is open/.test(v.hint), v.hint);
    await r.close();
  }
- // 4. the price follows the early-bird window, not the enrollment phase
+ // 4. no template-literal text may survive into static markup. Two Fees lines
+ //    shipped the literal "${earlyBirdShort()}" to visitors because they are
+ //    plain HTML, where interpolation never runs.
+ {
+   const r=await b.newPage(); await r.goto(U,{waitUntil:'networkidle0'}); await wait(800);
+   const leaks=await r.evaluate(()=>{
+     const body=document.body.innerHTML;
+     // the script tag itself is full of ${...}; strip it before looking
+     const clone=document.body.cloneNode(true);
+     clone.querySelectorAll('script').forEach(n=>n.remove());
+     const hits=[...clone.innerHTML.matchAll(/\$\{/g)].length;
+     return {hits};
+   });
+   chk('no ${...} leaks into static HTML', leaks.hits===0, leaks.hits);
+   await r.close();
+ }
+
+ // 5. the price follows the early-bird window, not the enrollment phase
  for(const [when,lbl,expectEB] of [
    ['2027-01-12T10:00:00+08:00','late, EB over',false],
    ['2027-01-03T10:00:00+08:00','notice, EB over',false],
@@ -109,10 +126,18 @@ let pass=0,fail=0; const chk=(n,c,got)=>{ c?pass++:(fail++,console.log('  FAIL',
    await r.evaluateOnNewDocument((t)=>{const f=new Date(t).getTime();const R=Date;
      class F extends R{constructor(...a){a.length?super(...a):super(f);}static now(){return f;}}window.Date=F;},when);
    await r.goto(U+'#enroll',{waitUntil:'networkidle0'}); await wait(1700);
-   const v=await r.evaluate(()=>({
+   const v=await r.evaluate(()=>{
+     const lede=document.getElementById('fees-lede');
+     const flag=document.getElementById('promo-flag');
+     return {
+     feesLede:lede?lede.textContent.replace(/\s+/g,' ').trim():'',
+     feesFlag:flag?flag.textContent.replace(/\s+/g,' ').trim():'',
      total:(document.getElementById('pay-total-value')||{}).textContent,
      title:(document.getElementById('pay-title')||{}).textContent
-   }));
+     };
+   });
+   chk('fees flag: no literal ${ '+lbl, !v.feesFlag.includes('${'), v.feesFlag);
+   chk('fees flag matches window '+lbl, /until/.test(v.feesFlag)===expectEB, v.feesFlag);
    const eb=/early bird/i.test(v.title);
    chk('price: '+lbl, eb===expectEB, eb);
    chk('total matches: '+lbl, v.total.includes(expectEB?'3,600':'4,000'), v.total);

@@ -538,6 +538,7 @@
   /* Closed must not look like Soon: one is a promise, the other is a door
      that has shut for the year. */
   .tt-badge.is-closed{background:#e5e7eb;color:#4b5563;text-decoration:none;opacity:.85}
+  .promo-flag.is-closed{background:#ece9e0;color:#5b5568;border-color:#d8d3c6}
   /* the big poster ribbon, once the term has shut */
   .badge.closed{background:#e5e7eb;color:#4b5563}
   .badge.closed .dot{background:#9ca3af}
@@ -2250,7 +2251,7 @@
     <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="feesTitle">Fees</h1>
-        <p class="screen-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by ${earlyBirdShort()}.</p>
+        <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by December 15, 2026.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
       </div>
     </section>
@@ -2431,7 +2432,7 @@
             </dl>
 
             <div class="fee-block">
-              <div class="promo-flag">Early bird &mdash; 10% off until ${earlyBirdShort()}</div>
+              <div class="promo-flag" id="promo-flag">Early bird &mdash; 10% off until December 15, 2026</div>
               <div class="fee-grid">
                 <article class="fee-card">
                   <h5>Online</h5>
@@ -2978,6 +2979,30 @@
       : phase === PHASE.CLOSED ? 'Enrollment Closed'
       : 'Coming Soon';
     return `Term ${n} \u2022 ${word}`;
+  }
+
+  /* Two lines of the Fees screen are static markup, so a template literal in
+     them never runs — the page was shipping the literal text
+     "${earlyBirdShort()}" to visitors. They are painted here instead, and the
+     typed date in the markup is only the no-JS fallback. */
+  function paintEarlyBirdCopy(nowMs) {
+    const eb = earlyBirdState(1);
+    const lede = document.getElementById('fees-lede');
+    if (lede) {
+      lede.textContent = eb.active
+        ? `Per term of eight sessions. Early-bird rates run for the first `
+          + `${EARLY_BIRD_DAYS} days each term opens \u2014 for Term 1 that means enrolling by `
+          + `${longDate(earlyBirdFor(1).end - 1)}.`
+        : `Per term of eight sessions. The Term 1 early bird closed on `
+          + `${longDate(earlyBirdFor(1).end - 1)}; these are the regular rates.`;
+    }
+    const flag = document.getElementById('promo-flag');
+    if (flag) {
+      flag.textContent = eb.active
+        ? `Early bird \u2014 ${PRICING.earlyBird.pct}% off until ${earlyBirdShort(1)}`
+        : 'Regular rates \u2014 the early bird has closed';
+      flag.classList.toggle('is-closed', !eb.active);
+    }
   }
 
   /* The journey's window line. Silence before publication; a plain date
@@ -4743,11 +4768,12 @@
   paintCountdown();
   paintBadges();
   paintWindowNote();
+  paintEarlyBirdCopy();
   tick();
   setInterval(tick, 1000);
   // A backgrounded tab throttles timers, so re-check the target on return.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { paintCountdown(); paintBadges(); paintWindowNote(); tick(); }
+    if (document.visibilityState === 'visible') { paintCountdown(); paintBadges(); paintWindowNote(); paintEarlyBirdCopy(); tick(); }
   });
 
   /* ══════════════════════════════════════════════════════════════════════
