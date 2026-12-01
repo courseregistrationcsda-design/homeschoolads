@@ -39,7 +39,7 @@ One file. No build step. `index.html` is 592 KB because it carries its images
 inline.
 
 ```
-index.html                        4,186 lines
+index.html                        4,187 lines
 |-- 1–17      <head>              meta, OG tags, inline SVG favicon, font links
 |-- 18–1682   <style>              1,664 lines — the entire stylesheet
 |-- 1682–2135 body markup          453 lines — noscript, frame, screens, modal, journey
@@ -51,28 +51,36 @@ almost no logic; the script owns all state; the stylesheet owns all appearance.*
 
 ### It is an app, not a page
 
-The whole ad renders inside a single **phone frame**. On a 390px-wide screen the
-frame *is* the screen; on a desktop it is a 460×900 rounded device floating on the
-paper background. That decision is what makes a one-file ad feel like something
-you installed:
+The whole ad is a **mobile layout** — five screens, a pinned bar, a pinned tab
+bar. There is no device bezel: on a 390px screen the layout is simply the whole
+window, and on a desktop it is a centred column of `--maxw` (480px) with a
+hairline on each side to mark the edge. Anything more than that hairline (a
+rounded corner, a shadow, a wallpaper) reads as a mock-up of a phone rather than
+an app someone is using.
 
 ```
-.app-shell            centres the frame, holds the ambient background
-`-- .phone            flex column, radius 34px, overflow hidden, isolates z
-    |-- .app-bar      fixed 60px: back / logo wordmark / screen name / year pill
+.app-shell            height:100dvh, flex, centres the column
+`-- .phone            width:100%, max-width:--maxw, height:100%,
+                      flex column, overflow hidden, isolates z
+    |-- .app-bar      60px: back / logo wordmark / screen name / year pill
     |-- .viewport     flex:1, position:relative — the ONLY scrolling area
     |   `-- .screen   5 siblings, position:absolute; inset:0; overflow-y:auto
     |         .screen-pad   the one gutter every screen shares
     |-- .stack        the push overlay — a detail screen rides above the tabs
-    |-- .overlay      modal, absolutely positioned inside the frame
-    |-- .tabbar       fixed 66px, 5 columns, raised centre action
+    |-- .overlay      modal, absolutely positioned inside the column
+    |-- .tabbar       66px, 5 columns, raised centre action
     `-- .toast        absolutely placed under the bar, role="status"
 ```
 
-On the developer's rule: **nothing is `position:fixed` except the splash.** A
-fixed element is measured against the window, and inside a 460px frame that means
-it escapes the frame. Everything else is `absolute` against `.phone` (or
-`sticky` inside a scrolling `.screen`).
+The rule that makes this work at every width: **the document never scrolls.**
+`.app-shell` is exactly `100dvh`, `.phone` is exactly 100% of that, and only
+`.screen` scrolls inside it. That is why the bar and the tabs are pinned on a
+laptop without a single `position:fixed` — and why the old 900px-tall frame could
+be deleted without touching the layout of the screens.
+
+**Nothing is `position:fixed` except the splash.** A fixed element is measured
+against the window, so inside a 480px column it escapes the column. Everything
+else is `absolute` against `.phone` (or `sticky` inside a scrolling `.screen`).
 
 ### `index.html` is not the whole app
 
@@ -127,7 +135,7 @@ One shell, five screens, one push overlay, one modal. Everything below is a
 **sibling inside `.phone`** — never an overlay nested in an overlay.
 
 ```
-+-------- .phone --------------------------------------------------+
++-------- .phone (centred column, 100% tall) ----------------------+
 |  .app-bar            60px, z 30, blur                        30  |
 +------------------------------------------------------------------+
 |  .viewport           the scrolling area                          |
@@ -303,21 +311,31 @@ Vertical order, all inside one `.screen-pad`:
 
 | Block | Role |
 |---|---|
-| `.hero` | 16:9 artwork (`.t1` + `.strip`) under a `.hero-veil`; the `h1` sits *on* the art |
-| `.hero-kicker` `.hero-date` `.hero-sub` `.hero-tags` | the four lines that fit on a phone |
-| `.tagline` | the four verbs — sentence-scale, not masthead (§9.6) |
-| `.count-card` | the green countdown: label, injected date, 4 cells, foot, roll-over note |
+| `.hero` | full-bleed 16:9 artwork band — `.hero-art.t1` > `.strip` > `.strip-art`, no copy on it |
+| `.hero-kicker` `.hero-title` `.hero-date` `.hero-sub` `.hero-tags` | the lockup, all on paper under the band |
+| `.count-card` | the green countdown: label, course, 4 cells, foot, roll-over note |
 | `.stat-grid` | the 2×2 hairline bento (8 sessions / Friday / Grades / 2 modes) |
 | `.cta-row` | `.cta-primary` (berry → journey) + `.cta-brochure` (the 10-page brochure) |
 | `.sec-head` | "The year, term by term" + `.link-more` → Terms |
 | `.term-list` | four `.term-row`s — thumbnail, title, output, badge, chevron |
 | `footer` | school name, address, the Esc hint |
 
-**The hero is the h1.** That is a real constraint, not a style choice: the
-headline is the one thing that must survive any re-layout, so it is the art
-block's own text rather than a caption below it. Keep `.hero-title`'s
-`word-spacing` and `letter-spacing` at their tuned values (§14.13) and it holds
-two lines from 360px and three at 320px.
+**The artwork is a band, not a background.** It runs edge to edge (negative
+margins equal to `--pad`) at 16:9 and holds no text at all; every word of the
+lockup sits on paper underneath it. The earlier version put the `h1` *on* the
+photograph behind a dark veil — readable in a screenshot, unreadable on a phone
+in daylight, and it forced the title into a cramped 26px.
+
+Two constraints keep the title at two lines:
+
+- **`clamp(28px, 8.8vw, 36px)`.** Below 340px the explicit `<br>` plus natural
+  wrapping produced three lines at any size above ~28px; 28 is the floor.
+- **Negative tracking needs positive word-spacing.** `-.022em` closes up the gap
+  between `CREATIVE` and `DIGITAL`; `+.04em` word-spacing puts it back. Do not fix
+  the crowding by loosening tracking (§14.13).
+
+The four verbs are `.hero-tag` chips, not a separate `.tagline` line: at 390px
+the tagline wrapped to two rows and pushed the price off the first screen.
 
 **The term rows and the term panels are two views of one dataset.** `.term-row`
 is built from the same `TERMS[n]` strings as the `.term-panel` cards on Terms;
@@ -1362,7 +1380,39 @@ colliding with it, and only one works:
 If you change `--tabs` or the knob's `top`, the padding follows automatically —
 that is why it is written as a `calc()` and not `48px`.
 
-### 14.17 Duplicate ids silently shadow the copy you are looking at
+### 14.17 A bezel is a layout decision, not decoration
+
+The app was originally a 460×900 rounded frame floating on a wallpaper. Removing
+the frame was not a matter of deleting three CSS lines: the frame's fixed height
+**was** the layout. `.phone` was a flex column of `bar / viewport / tabbar` and
+`.viewport{flex:1}` only knew how tall "1" was because the parent had an explicit
+height. Drop the frame naively and the column collapses to its content height,
+the tab bar rises into the middle of the page, and each `.screen` — which is
+`position:absolute; inset:0` — has nothing to inset against.
+
+The rule that replaced it:
+
+```css
+.app-shell{height:100dvh}      /* the one measurement */
+.phone{height:100%}            /* not min-height */
+.viewport{flex:1;min-height:0} /* min-height:0 or the child overflows */
+```
+
+**`min-height:0` on the flex child is load-bearing.** A flex item's default
+`min-height:auto` refuses to shrink below its content, so a long screen would
+push the tab bar off the bottom of the window instead of scrolling inside
+`.viewport`. If the tab bar ever disappears on a long screen, this is the line.
+
+Two consequences worth keeping:
+
+- **Nothing may grow the document.** If `.app-shell` is 100dvh and the document
+  scrolls, the bar and tabs scroll away with it. Test it as
+  `document.documentElement.scrollHeight - clientHeight === 0`.
+- **Screen-level padding, not element-level margins, absorbs the tab bar.** The
+  clearance under the raised Enrol knob lives in `.screen-pad` (§14.16); a margin
+  on the last block would collapse through the scroll container.
+
+### 14.18 Duplicate ids silently shadow the copy you are looking at
 
 The plan block exists twice: page 2 of the walkthrough, and the plan block inside
 `ENROLL_FORM_HTML`. Both originally carried `id="plan-row"` / `plan-steps` /
@@ -1393,7 +1443,7 @@ Two lessons, both cheap to apply:
 The same trap applies to `#pay-summary` and any component that graduates from a
 journey page to a screen.
 
-### 14.18 A global find-and-replace can empty a stylesheet without breaking the build
+### 14.19 A global find-and-replace can empty a stylesheet without breaking the build
 
 `tools/brochure/style.css` once contained **62 declarations reading `color::;`**
 — the value had been replaced with nothing. `color::;` is not a parse error; the
@@ -1424,7 +1474,7 @@ git diff <good> <bad> -- tools/brochure/style.css | grep '^-' | grep -v '^---'
 Then rebuild the artefact (`node tools/brochure/build.js`) so the generated HTML
 inherits the fix, and re-shoot the pages that were dark.
 
-### 14.19 Two probes that lied during development
+### 14.20 Two probes that lied during development
 
 Worth knowing because the numbers they produce look authoritative:
 
@@ -1475,7 +1525,7 @@ Worth knowing because the numbers they produce look authoritative:
 
 | | |
 |---|---|
-| **Describes** | `index.html` @ `4,186` lines / 593 KB, `arena/e17684e3-homeschoolads` after the phone-shell rewrite |
+| **Describes** | `index.html` @ `4,187` lines / 593 KB, `arena/e17684e3-homeschoolads` after the phone-shell rewrite |
 | **Written** | 2026-11-28 |
 | **Scope** | The ad, its overlays, its data model, its backend contract, and the brochure generator |
 | **Not covered** | `DEPLOY.md`, `EMAIL-SETUP.md`, `GITHUB-GUIDE.md` — deployment and email setup live in those |

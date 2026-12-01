@@ -257,21 +257,18 @@
     letter-spacing:.03em;margin:2px 0 0;
   }
 
-  /* ---------- tagline ---------- */
-  .tagline{
-    text-align:center;margin:28px 0 6px;
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;letter-spacing:.06em;
-    font-size:clamp(16px,2.6vw,24px);color:var(--emerald);text-transform:uppercase;
+  /* ---------- the output pill ----------
+     Used by every term popup (Terms 2–4), written straight into the modal body
+     by showTerm(): a full-width chip carrying the term's final output, tinted
+     with that term's colour. It has no page-layer parent any more, so it is
+     defined on its own rather than inside the deleted detail-card block. */
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;color:#fff;
+    font-size:var(--fs-sm);font-weight:700;padding:8px 12px;border-radius:999px;
+    width:100%;justify-content:center;
   }
-  .tagline .story{color:var(--red)}
-  /* In the phone the tagline is the line under the hero, not a masthead: it
-     drops to sentence-scale so it does not compete with the H1 above it. */
-  .screen .tagline{
-    font-size:var(--fs-sm);letter-spacing:.13em;font-weight:800;
-    color:var(--t-green);margin:14px 2px 4px;line-height:1.6;
-  }
-  .screen .tagline .story{color:var(--ember)}
-  .tagline .sep{opacity:.5;margin:0 6px}
+  .pill .star{display:inline-flex;align-items:center;font-size:var(--fs-xs)}
+  .pill .star .i{width:.95em;height:.95em}
 
   .btn{
     border:none;cursor:pointer;font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
@@ -1157,7 +1154,7 @@
     --bar:60px;              /* app bar height                                  */
     --tabs:66px;             /* tab bar, before the safe-area inset             */
     --pad:16px;              /* the one horizontal gutter every screen shares   */
-    --maxw:460px;            /* the phone's widest comfortable measure          */
+    --maxw:480px;            /* the column's widest comfortable measure         */
     --berry:#990340;         /* act, pay, now — the one saturated surface       */
     --berry-dark:#7a0233;
     --green:#025e46;         /* open, save, success                             */
@@ -1186,21 +1183,30 @@
     font-size:var(--fs-base);line-height:var(--lh-body);color:var(--t-body)}
   .noscript-doc p+p{margin-top:12px}
   .noscript-doc a{color:var(--berry);font-weight:700;word-break:break-word}
-  /* ---------- the frame ---------- */
+  /* ---------- the frame ----------
+     There is no device bezel. The app is a mobile layout that happens to be
+     visited from a desktop too, so it fills the screen when the screen is phone
+     sized and sits as a centred column of --maxw when it is not. Nothing is
+     rounded, nothing casts a shadow, and the document itself never scrolls: the
+     column is exactly one viewport tall and each .screen scrolls inside it.
+     That is what keeps the bar and the tabs pinned on a laptop without a single
+     position:fixed. */
   .app-shell{
-    min-height:100dvh;display:grid;place-items:center;
-    padding:24px 16px;overflow:hidden;
+    height:100dvh;display:flex;justify-content:center;
+    background:var(--paper);
   }
   .phone{
     position:relative;width:100%;max-width:var(--maxw);
-    height:min(900px,calc(100dvh - 48px));
+    height:100%;
     display:flex;flex-direction:column;
     background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:34px;
     overflow:hidden;
-    box-shadow:0 40px 100px -30px rgba(34,26,58,.35), 0 2px 6px rgba(34,26,58,.06);
     isolation:isolate;
+  }
+  /* Wider than a phone is wide: the column needs an edge to be legible as one,
+     but only a hairline — a border and a shadow here read as a device again. */
+  @media (min-width:521px){
+    .phone{border-left:1px solid var(--line);border-right:1px solid var(--line)}
   }
 
   /* ---------- app bar ---------- */
@@ -1260,38 +1266,41 @@
     font-size:var(--fs-sm);color:var(--t-faint);margin-top:14px;text-align:center;
   }
 
-  /* ---------- hero ---------- */
+  /* ---------- hero ----------
+     The artwork is a full-bleed band that runs to the edges of the column, and
+     every word lives on paper underneath it. That is the whole difference from
+     the earlier version: white type on a photograph is unreadable on a phone in
+     daylight, and the photograph was never the thing being sold. The strip still
+     pans — it is the same .t1 conveyor the term cards use. */
   .hero{
-    position:relative;border-radius:var(--r-lg);overflow:hidden;
-    background:#2f3e4d;box-shadow:0 14px 30px -14px rgba(34,26,58,.55);
+    position:relative;overflow:hidden;background:#2f3e4d;
+    margin:-14px calc(var(--pad) * -1) 0;
+    aspect-ratio:16/9;
+    max-height:34vh;
   }
   .hero-art{position:absolute;inset:0}
-  .hero-veil{
-    position:absolute;inset:0;
-    background:linear-gradient(to top, rgba(12,10,26,.94) 2%, rgba(12,10,26,.72) 42%, rgba(12,10,26,.26) 72%, rgba(12,10,26,.10) 100%);
-  }
-  .hero-copy{position:relative;padding:96px 16px 16px;color:#fff}
   .hero-kicker{
+    margin-top:18px;letter-spacing:.15em;
     font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
-    font-weight:800;color:rgba(255,255,255,.82);
+    font-weight:800;color:var(--t-green);
   }
   .hero-title{
     font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
-    font-size:clamp(27px,8.2vw,34px);line-height:1.05;letter-spacing:-.015em;
+    font-size:clamp(28px,8.8vw,36px);line-height:1.03;letter-spacing:-.022em;
     word-spacing:.04em;text-transform:uppercase;
-    margin-top:6px;color:#fff;text-wrap:balance;
+    margin-top:7px;color:var(--green);text-wrap:balance;
   }
   .hero-date{
-    margin-top:10px;font-size:var(--fs-sm);font-weight:700;color:#fff;
-    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
-    border-radius:999px;padding:4px 10px;display:inline-block;
+    margin-top:11px;font-size:var(--fs-sm);font-weight:700;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;display:inline-block;
   }
-  .hero-sub{font-size:var(--fs-base);font-weight:600;color:rgba(255,255,255,.9);margin-top:8px}
+  .hero-sub{font-size:var(--fs-base);font-weight:600;color:var(--t-body);margin-top:10px}
   .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .hero-tag{
-    font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;color:#fff;
-    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
-    border-radius:999px;padding:4px 9px;backdrop-filter:blur(4px);
+    font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;
   }
 
   /* ---------- countdown card ---------- */
@@ -1648,14 +1657,6 @@
   @media (max-width:520px){
     .plan-block .plan-row{grid-template-columns:1fr}
   }
-  /* ---------- narrow / short frames ---------- */
-  @media (max-width:520px){
-    .app-shell{padding:0}
-    .phone{
-      max-width:none;height:100dvh;border:none;border-radius:0;
-      box-shadow:none;
-    }
-  }
   @media (max-width:520px){
     /* one field per row: two half-width inputs on a phone truncate both
        the placeholder and the value */
@@ -1663,15 +1664,14 @@
   }
   @media (max-width:360px){
     :root{--pad:13px}
-    .hero-copy{padding:78px 13px 14px}
     .hero-tag{font-size:10px;padding:3px 7px}
     .count-card{padding:12px}
     .count-card .countdown{gap:5px}
     .stat-grid b{font-size:var(--fs-base)}
   }
-  @media (max-height:680px) and (min-width:521px){
-    .phone{height:calc(100dvh - 24px)}
-    .hero-copy{padding-top:70px}
+  /* A short laptop window must still show a whole app, not a cropped one. */
+  @media (max-height:680px){
+    .hero{max-height:26vh;aspect-ratio:auto}
   }
   @media (prefers-reduced-motion:reduce){
     .screen.is-entering,.stack.is-in,.stack.is-out{animation:none}
@@ -1731,20 +1731,19 @@
       <div class="screen-pad">
 
         <div class="hero">
-          <div class="hero-art t1" aria-hidden="true"><span class="strip"><span class="strip-art"></span></span><div class="hero-veil"></div></div>
-          <div class="hero-copy">
-            <p class="hero-kicker">A full-year creative skills journey</p>
-            <h1 class="hero-title" id="homeTitle">Creative Digital<br>Arts Program</h1>
-            <p class="hero-date" id="next-term-line">Term 1 Starts January 8, 2027</p>
-            <p class="hero-sub">Homeschoolers, Grades 4&ndash;10</p>
-            <div class="hero-tags" aria-hidden="true">
-              <span class="hero-tag">Design it</span><span class="hero-tag">Illustrate it</span>
-              <span class="hero-tag">Bring it to life</span><span class="hero-tag">Tell a story</span>
-            </div>
+          <div class="hero-art t1" role="img" aria-label="Student work from the CSDA studio">
+            <span class="strip"><span class="strip-art"></span></span>
           </div>
         </div>
 
-        <p class="tagline">Design It <span class="sep">.</span> Illustrate It <span class="sep">.</span> Bring It To Life <span class="sep">.</span> Tell A <span class="story">Story</span>.</p>
+        <p class="hero-kicker">A full-year creative skills journey</p>
+        <h1 class="hero-title" id="homeTitle">Creative Digital<br>Arts Program</h1>
+        <p class="hero-date" id="next-term-line">Term 1 Starts January 8, 2027</p>
+        <p class="hero-sub">Homeschoolers, Grades 4&ndash;10</p>
+        <div class="hero-tags" aria-hidden="true">
+          <span class="hero-tag">Design it</span><span class="hero-tag">Illustrate it</span>
+          <span class="hero-tag">Bring it to life</span><span class="hero-tag">Tell a story</span>
+        </div>
 
         <section class="count-card" aria-label="Term 1 countdown">
           <p class="count-card__eyebrow"><span id="count-label">Term 1 starts in</span></p>
@@ -3848,9 +3847,11 @@
       const startsOn = parseISO(info.date).toLocaleDateString('en-PH', {
         timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
       });
+      // The date lives in the .hero-date pill on this screen, so the heading
+      // carries only the term and its course — repeating the date twice in one
+      // card was noise.
       countLabel.innerHTML = 'Term ' + info.n + ' starts in'
-        + '<span class="count-sub">'
-        + info.title + ' &middot; ' + startsOn + '</span>';
+        + '<span class="count-sub">' + info.title + '</span>';
 
       // The facts column above says which term is next; it must never
       // contradict the countdown sitting beside it.
