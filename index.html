@@ -1449,21 +1449,25 @@
      grid goes and the card stays. */
   .phone .stat-grid{display:none}
   .phone .hero{aspect-ratio:2/1;max-height:22vh}
-  /* the countdown is the least-important number on the screen until it is
-     small; the four cells are for scanning, not reading */
+  /* the four cells are for scanning, not reading — big enough to register at a
+     glance, small enough to leave the CTA on the first screen */
+  .phone .countdown .num{font-size:clamp(20px,6.6vw,26px);line-height:1}
+  .phone .countdown .lbl{font-size:9px;letter-spacing:.1em}
+  .phone .countdown{gap:5px;margin-top:9px}
+  .phone .countdown .cell{padding:7px 4px;border-radius:9px}
   .phone .count-card{padding:12px 14px}
   .phone .count-card__foot{font-size:var(--fs-sm);line-height:1.35}
   .phone .count-next{font-size:var(--fs-sm);line-height:1.35}
-  /* One line instead of four cells. A parent deciding today does not need
-     seconds, and the date pill right above already states the date in full —
-     "38 days" is the only new fact the card carries. The counter stays in the
-     DOM and keeps ticking; this hides the boxes, not the information. */
-  .phone .count-card .countdown{display:none}
+  /* The four cells stay on the phone. Ticking seconds is the whole point of the
+     card — a single "37 days to go" line told the visitor how long they had but
+     not that it was running out. The live line is still painted underneath for
+     screen readers and for the no-JS case, but it is hidden here because the
+     cells say it better. */
+  .phone .count-card .countdown{display:grid}
   .phone .count-card__eyebrow .count-sub{margin-top:2px;font-size:var(--fs-base)}
   .phone .count-line{
-    display:block;margin-top:6px;
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
-    font-weight:800;font-size:var(--fs-sm);color:#d7f0e5;line-height:1.3;
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
   @media (max-height:700px){
     .phone .hero{max-height:16vh}
@@ -1706,6 +1710,11 @@
   }
   .acc__body p+p{margin-top:8px}
   .acc__body[hidden]{display:none}
+  /* A link in an accordion had no rule of its own and fell through to the
+     browser's default blue, which is the one colour this palette never uses.
+     Money green, underlined, 6.3:1 on white. */
+  .acc__body a{color:#3f6b0f;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .acc__body a:hover{color:var(--green)}
   .price-lines{list-style:none;margin-top:4px}
   .price-lines li{
     display:flex;align-items:baseline;justify-content:space-between;gap:10px;
@@ -1719,25 +1728,48 @@
   }
   .price-lines .pl-v s{color:var(--t-faint);font-weight:700;margin-right:6px;font-size:var(--fs-sm)}
 
+  /* The green card the school uses for "who do I talk to". Two rules matter
+     here: every control is a full-width pill a thumb can hit, and nothing is
+     smaller than 13px on the green — white on #025e46 is 7.7:1, and the softer
+     mint used for the secondary lines still clears AA. */
   .contact-card{
-    margin-top:22px;padding:14px;border-radius:var(--r);
-    background:var(--cream);border:1px solid var(--line);
+    margin:0 0 20px;padding:18px 16px 16px;border-radius:var(--r);
+    background:linear-gradient(160deg,#046b51,#025e46);
+    border:1px solid #03744f;color:#fff;
+    box-shadow:0 14px 30px -18px rgba(2,94,70,.9);
   }
   .contact-card__k{
-    font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;
-    font-weight:800;color:var(--t-muted);
+    font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;
+    font-weight:800;color:#bfe6d6;
   }
-  .contact-card__v{
-    display:inline-block;margin-top:4px;font-weight:800;font-size:var(--fs-base);
-    color:var(--berry);text-decoration:none;word-break:break-word;
+  .contact-card__tel{
+    display:flex;align-items:center;gap:10px;min-height:52px;
+    margin:10px 0 2px;padding:10px 14px;border-radius:11px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+    color:#fff;text-decoration:none;
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
+    font-weight:900;font-size:var(--fs-xl);letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;
   }
-  .contact-card__v:hover{text-decoration:underline}
+  .contact-card__tel:hover{background:rgba(255,255,255,.22)}
+  .contact-card__tel .i{width:20px;height:20px;flex:0 0 auto;fill:#bfe6d6}
   .contact-card__who{
-    margin:2px 0 8px;font-size:var(--fs-sm);color:var(--t-body);font-weight:600;
+    margin:0 0 12px;font-size:var(--fs-sm);color:#d7f0e5;font-weight:600;
   }
+  .contact-card__pill{
+    display:flex;align-items:center;gap:9px;min-height:46px;margin-top:8px;
+    padding:9px 14px;border-radius:999px;
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);
+    color:#fff;text-decoration:none;font-weight:800;font-size:var(--fs-sm);
+    word-break:break-word;
+  }
+  .contact-card__pill:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+  .contact-card__pill .i{width:19px;height:19px;flex:0 0 auto;fill:#bfe6d6}
   .contact-card__addr{
-    margin-top:8px;font-size:var(--fs-sm);color:var(--t-muted);line-height:1.45;
+    margin-top:14px;font-size:var(--fs-sm);color:#c9e9db;line-height:1.5;
   }
+  .contact-card__tel:focus-visible,
+  .contact-card__pill:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 
   /* the modal is a child of .phone, so it scopes to the frame, not the window */
@@ -2206,14 +2238,27 @@
       <div class="screen-pad">
         <h1 class="screen-title" id="helpTitle">Help</h1>
         <p class="screen-lede">How enrollment works, and what to expect after you send it.</p>
-        <div id="help-screen-body"><!-- filled from templates.js wording --></div>
+        <!-- The card leads the screen, not trails it. Somebody opening Help is
+             usually already worried about something; the three ways to reach a
+             person are the answer before the questions are. -->
         <div class="contact-card">
-          <p class="contact-card__k">Talk to a registrar</p>
-          <a class="contact-card__v" href="tel:+639257874791">0925 787 4791</a>
+          <p class="contact-card__k">For inquiries, call</p>
+          <a class="contact-card__tel" href="tel:+639257874791">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.2h3.1l1.6 4-2 1.4a12 12 0 0 0 5.1 5.1l1.4-2 4 1.6v3.1a2.4 2.4 0 0 1-2.6 2.4A17.4 17.4 0 0 1 4.2 5.8a2.4 2.4 0 0 1 2.4-2.6z"/></svg>
+            0925 787 4791
+          </a>
           <p class="contact-card__who">Look for Noelle Quitos or Jofel Valencia</p>
-          <a class="contact-card__v" href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
+          <a class="contact-card__pill" href="mailto:horizonenrollments.csda@gmail.com">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6h16.8a1.2 1.2 0 0 1 1.2 1.2v9.6a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2V7.2A1.2 1.2 0 0 1 3.6 6zm.4 2.1v8.3h16V8.1l-7.5 5.1a1 1 0 0 1-1 0z"/></svg>
+            horizonenrollments.csda@gmail.com
+          </a>
+          <a class="contact-card__pill" href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 0 0 2.4 12a9.4 9.4 0 0 0 3.8 7.6v3l3.4-1.9a10.5 10.5 0 0 0 2.4.3A9.6 9.6 0 0 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm.9 12.9-2.5-2.6-4.7 2.6 5.2-5.5 2.5 2.6 4.6-2.6z"/></svg>
+            Message us on Messenger
+          </a>
           <p class="contact-card__addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
         </div>
+        <div id="help-screen-body"><!-- filled from templates.js wording --></div>
       </div>
     </section>
 
@@ -3430,8 +3475,7 @@
          </dl>
          <p class="rc-extra" id="rc-extra" hidden></p>
          <div class="rc-refund">
-           <p><strong>Refunds:</strong> applicable only before the fourth meeting.
-              After the fourth session the term fee is no longer refundable.</p>
+           <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
            <p>Call <a href="tel:+639257874791">0925 787 4791</a> and look for
               <strong>Noelle Quitos</strong> or <strong>Jofel Valencia</strong>.</p>
          </div>
@@ -4476,7 +4520,8 @@
             ${line('Online', PRICING.trial.price.Online)}
             ${line('Face to face', PRICING.trial.price['Face to Face'])}
           </ul>
-          <p>One session to try the class. ${PRICING.trial.note}.</p>`)}
+          <p>One session to try the class. ${PRICING.trial.note}.</p>`,
+          false, `${peso(PRICING.trial.price.Online)} online \u00b7 ${peso(PRICING.trial.price['Face to Face'])} on site`)}
         ${acc('plans', 'Payment plans', `
           <p>Split the term fee three ways, or pay it in one. Every plan uses the same term fee — only the dates move.</p>
           <ul class="price-lines">
@@ -4497,14 +4542,13 @@
           <p>A registrar calls to confirm your seat first. The first payment is due on that call, then the rest follows the plan you chose. We email a receipt listing every choice you made.</p>
           <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
         ${acc('refund', 'Refunds and cancellations', `
-          <p><strong>Refunds are applicable only before the fourth meeting.</strong>
-             Once a term has reached its fourth session, the term fee is no longer
-             refundable.</p>
-          <p>To ask about a refund, call <a href="tel:+639257874791">0925 787 4791</a>
+          <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
+          <p>To request a refund, call <a href="tel:+639257874791">0925 787 4791</a>
              and look for <strong>Noelle Quitos</strong> or
-             <strong>Jofel Valencia</strong>, or email
-             <a href="mailto:${CONFIG.schoolEmail}">${CONFIG.schoolEmail}</a>.</p>`, false,
-          'Only before the fourth meeting')}
+             <strong>Jofel Valencia</strong>, message us on
+             <a href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">Messenger</a>,
+             or email <a href="mailto:${CONFIG.schoolEmail}">${CONFIG.schoolEmail}</a>.</p>`, false,
+          'Before the 3rd session \u00b7 50% back')}
       </div>`;
   }
 
@@ -4546,9 +4590,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
           </button>
           <div class="acc__body" id="acc2-5" hidden>
-            <p><strong>Refunds are applicable only before the fourth meeting.</strong>
-               Once a term has reached its fourth session, the term fee is no longer
-               refundable.</p>
+            <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
             <p>For a refund or a cancellation, call
                <a href="tel:+639257874791">0925 787 4791</a> and look for
                <strong>Noelle Quitos</strong> or <strong>Jofel Valencia</strong>.</p>

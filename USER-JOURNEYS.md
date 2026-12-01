@@ -48,29 +48,39 @@ cards. It is rendered from `CALENDARS`, the same source the term popups and
 the brochure use, so its dates cannot drift from theirs. Every term and its
 dates are readable on one screen.
 
-### Q3. Is the countdown the loudest thing on Home? — **no longer**
+### Q3. Is the countdown the loudest thing on Home? — **yes, deliberately**
 
-On a phone the four cells are gone; the card reads **"Graphic Design · Starts
-Jan 8, 2027"** with a one-line **"38 days to go"**. The counter is still in the
-DOM and still ticks (the `cdown` suite asserts it), and the line is painted by
-the same `tick()` from the same number, so the two can never disagree. The
-saved ~200px is what put the CTA above the fold.
+I had collapsed the counter to a single "37 days to go" line to buy back
+vertical space. **Reversed on review:** the ticking cells are the point. A
+parent who sees seconds falling is being told the deadline is real; a static
+line is just information. The four cells are back on the phone at a slightly
+smaller scale, the live text line stays in the DOM for screen readers, and the
+CTA still clears the fold at 844 and 740px.
 
-### Q4. Is there a refund policy? — **yes, now stated**
+### Q4. Is there a refund or cancellation policy? — **yes, and it is now stated**
 
-**Refunds are applicable only before the fourth meeting.** Once a term reaches
-its fourth session the term fee is no longer refundable. It appears in four
-places, because that is where the question gets asked:
+Confirmed with the school and written into five places: the Fees accordion,
+Help, the receipt, the parent's confirmation email, and the printed brochure.
 
-| Where | Why there |
-|---|---|
-| Fees → "Refunds and cancellations" | the screen about money |
-| Help → same section | the screen about how things work |
-| The receipt | immediately after someone commits |
-| The confirmation email | the record they keep |
+> **Refunds are applicable only before the 3rd session.** A refund covers 50%
+> of the tuition paid. The remaining 50% covers the costs already committed for
+> the term — trainers, materials and the classroom — which do not fall away
+> when a seat empties. Any promotional discount is waived and the tuition is
+> recomputed at the PHP 650 per-session rate before the 50% is applied. From
+> the 3rd session onward, no refund is due.
+>
+> To request a refund, call **0925 787 4791** and look for **Noelle Quitos** or
+> **Jofel Valencia**, message us on Messenger, or email
+> horizonenrollments.csda@gmail.com.
 
-Refund requests: call **0925 787 4791** and look for **Noelle Quitos** or
-**Jofel Valencia**.
+The Fees heading carries the headline while shut: *"Before the 3rd session ·
+50% back"*, so the shape of the policy is legible without opening anything.
+
+The First-Session Test Drive is deliberately **not** mentioned in the refund
+text: one source priced it at PHP 1,000 with a PHP 350 administrative slot fee,
+and the page sells it at PHP 400 online / PHP 500 on site. Rather than publish a
+contradiction, the trial's refund treatment is left unstated until the school
+settles the price.
 
 ### Q5. Should the Fees screen open more than one accordion? — **one-line hints**
 
@@ -79,10 +89,17 @@ now reads **"Sibling bundle 10% off · friend PHP 500 + 650"** while shut, and
 the refund section reads **"Only before the fourth meeting"**. A saving hidden
 behind a tap nobody makes is a saving that does not exist.
 
-### Q6. Should the school's number be on the page? — **yes**
+### Q6. Should the school's phone number be on the page? — **yes, and it leads Help**
 
-The contact card leads with **0925 787 4791** (a `tel:` link), the two names to
-ask for, and the email beneath. A business with no number looks temporary.
+The number is `0925 787 4791`, to be asked for Noelle Quitos or Jofel Valencia.
+Help now opens with a green contact card modelled on the school's own poster:
+a 52px tap-to-call block, both names, an email pill, a Messenger pill, and the
+address. Every text colour on it clears AA against the gradient (worst case
+4.80:1). The same number, names and Messenger route appear in the refund text,
+the receipt and the confirmation email.
+
+The app bar keeps the logo link to the Facebook Page and a Messenger button
+beside it, so a parent can reach a person from any screen without opening Help.
 
 ### Q7. What happens when a family taps an unopened term? — **the pool is at the top**
 

@@ -525,6 +525,19 @@ page-layer rules above them.
 the term data, so Terms 2–4 get their dates, outline, price and a waitlist
 button from one template.
 
+### Refund policy
+
+One paragraph, stated in five places (Fees accordion, Help, receipt,
+confirmation email, brochure): refunds apply **only before the 3rd session**,
+cover **50% of tuition paid**, and recompute tuition at the **PHP 650
+per-session rate** with any promotional discount waived. From the 3rd session
+onward nothing is refundable. Refund requests go to `0925 787 4791` — ask for
+Noelle Quitos or Jofel Valencia — or by Messenger or email.
+
+The First-Session Test Drive is left out of this text on purpose: its price
+(PHP 1,000 with a PHP 350 slot fee, per one source) contradicts the page's
+PHP 400/500 Trial Day, so nothing is claimed about its refund treatment.
+
 ### Navigation contract
 
 The tab bar is the only navigation the phone has, so it outranks every layer
@@ -1546,6 +1559,7 @@ Worth knowing because the numbers they produce look authoritative:
 | Notify (Terms 2–4) | `notify-form`, `notify-name`, `notify-phone`, `notify-email`, `notify-error`, `notify-success` |
 | Journey exit | `journey-x`, `journey-skip` |
 | Term cross-link | `cross-enroll`, `soon-jump` |
+| Contact card | `contact-card__tel`, `contact-card__pill`, `contact-card__who`, `contact-card__addr` |
 | Term schedule table | `term-table` (rows carry `data-term`) |
 | Contact | `bar-pill`, `.app-bar__logo-link`, `.app-bar__fb` |
 

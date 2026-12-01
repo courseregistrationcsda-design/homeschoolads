@@ -351,8 +351,11 @@ module.exports = (D, K) => {
         <li><b>Email</b> horizonenrollments.csda@gmail.com</li>
         <li><b>Visit</b> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</li>
       </ul>
-      <p class="back-refund"><b>Refunds</b> are applicable only before the fourth meeting.
-      After the fourth session the term fee is no longer refundable.</p>
+      <p class="back-refund"><b>Refunds</b> are applicable only before the 3rd session.
+      A refund covers 50% of the tuition paid; the remaining 50% covers costs already
+      committed for the term. Any promotional discount is waived and the tuition is
+      recomputed at the PHP 650 per-session rate before the 50% is applied. From the
+      3rd session onward, no refund is due.</p>
     </div>
 
     <figure class="shot tall">
