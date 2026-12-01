@@ -666,7 +666,8 @@ const CONFIG = {
 
 ```js
 const TERM_PLAN = [
-  { n:1, title:'Graphic Design',       first:'2027-01-08', open:true  },
+  { n:1, title:'Graphic Design',       first:'2027-01-08', open:true,
+    published:'2026-12-01' },
   { n:2, title:'Digital Illustration',                    open:false },
   { n:3, title:'Motion Graphics',                         open:false },
   { n:4, title:'Video Editing',                           open:false }
@@ -684,9 +685,10 @@ term's end plus the break. That is deliberate — see §7.3.
 ```js
 const PRICING = {
   base: { Online: 4000, 'Face to Face': 5200 },       // per term, 8 sessions
-  earlyBird: { label:'Early Bird', pct:10,
-               deadline:'2026-12-28T23:59:59+08:00',
-               note:'10% off the regular rate' },
+  // No deadline field. Each term's early bird runs EARLY_BIRD_DAYS from its
+  // own publication date — see §7.4. A single deadline here could only ever
+  // describe one term.
+  earlyBird: { label:'Early Bird', pct:10, note:'10% off the regular rate' },
   trial:  { label:'Trial Day', price:{ Online:400, 'Face to Face':500 } },
   sibling:{ label:'Sibling Bundle', pct:10 },
   friend: { label:'Bring-a-Friend', price:{ homeschooler:500, friend:650 } }
@@ -699,9 +701,39 @@ const PLAN_SCHEDULE = [
 ];
 ```
 
-**Never hardcode a date that can be derived.** The early-bird deadline is the one
-real exception (it is a business decision, not a calendar fact), and even it is
-evaluated against the clock at runtime by `earlyBirdState()`.
+**Never hardcode a date that can be derived.** The early bird answers to a policy,
+not a date: `{ pct:10 }` plus `EARLY_BIRD_DAYS`. The window is computed by
+`earlyBirdFor(term)` and evaluated against the clock by `earlyBirdState()`.
+
+### 7.3a The enrollment window
+
+Three constants and one typed date decide when any term can take a student:
+
+```js
+const NOTICE_DAYS     = 7;   // notice appears a week before the start date
+const LATE_SESSIONS   = 2;   // late enrollment through the first 2 sessions
+const EARLY_BIRD_DAYS = 15;  // early bird runs 15 days from publication
+```
+
+`PUBLISHED` maps each term to its publication date. Term 1 is typed
+(`published:'2026-12-01'`); every later term is published on the previous term's
+notice date, so the calendar cascades and there is only ever one date to edit.
+
+`enrollmentPhase(cal, now)` is the only thing that decides whether a term is
+enrolling. It returns `upcoming` → `open` → `notice` → `late` → `closed`, and
+`termStatus()` wraps it with the early-bird state and an `open` boolean.
+
+| Consumer | Reads |
+|---|---|
+| Term badges, `aria-label`s | `termStatus()`, painted on load and on visibility change |
+| Hero CTA label and its click target | `sellingTerm()` + the phase |
+| Journey eyebrow, window note | `sellingTerm()` |
+| Fees accordion, promo flag | `earlyBirdState()` |
+| Brochure deadline | `EARLY_BIRD_DAYS` from `data.json` |
+
+**All boundaries are Manila midnight** (`manilaMidnight()`). `parseISO()` returns
+UTC midnight, which is 8 AM in Baguio — using it for a boundary kept late
+enrollment open for the first eight hours of the closing day.
 
 ### 7.4 Course content
 

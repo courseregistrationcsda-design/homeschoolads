@@ -115,6 +115,41 @@ The walkthrough stays for cold visitors. Its first page now carries
 the fold, rather than after 1,500px of syllabus. Two taps saved for the ones
 most likely to convert.
 
+### Q9. When does enrollment actually open and close? — **one computed window**
+
+The school's rule, in their words: a term opens for late enrollment within the
+next 2 sessions, a notice goes up 7 days before the start date, then enrollment
+closes until the next round. The early bird runs for the first 15 days of
+publication.
+
+That is one rule, so it is one function. `enrollmentPhase()` returns one of five
+phases, and every surface reads it:
+
+| Phase | When | What a family sees |
+|---|---|---|
+| Upcoming | before publication | "Not open yet" + the pool form |
+| Open | from publication | Normal enrollment |
+| Notice | 7 days before start | Banner: starts on X, late enrollment through 2 sessions |
+| Late | after the start date | "Last call" badge, "join now and start at session N of 8" |
+| Closed | from session 3 onward | Grey "Closed" badge, CTA becomes the next term's pool |
+
+Three things this fixed that were quotes, not code:
+
+- **The early bird had one hard-coded deadline** (`2026-12-28`) repeated on five
+  surfaces. It could only ever describe Term 1. It now runs 15 days from each
+  term's own publication date.
+- **Every term badge said "Open" or "Soon" in static HTML.** A family reading
+  the page on Jan 25 was still offered a seat the school had closed five days
+  earlier. Badges, `aria-label`s and the hero button are all painted from the
+  phase now.
+- **The Home countdown named Term 1 forever.** It leads with the current term
+  until that term starts, then hands over to the next one — which is also when
+  the next term's early bird opens.
+
+Term 1 is published Dec 1, 2026, so: early bird Dec 1–15, notice Jan 1, late
+enrollment Jan 8–21, closed from Jan 22. Term 2 publishes Jan 1 (the day Term 1's
+notice appears), early bird Jan 1–15, first session Mar 12.
+
 ---
 
 ## Contact and identity
@@ -142,3 +177,6 @@ most likely to convert.
 - **Fees**: one-line hints on closed accordions, including the refund policy.
 - **Enrol**: the walkthrough offers "Skip to the enrollment form".
 - **Unopened terms**: the pooling banner is at the top, with a jump to the form.
+- **The enrollment window** (§Q9): five phases computed from three constants, not
+  from typed dates. The early bird, the badges, the hero button, the journey
+  eyebrow and the brochure deadline all follow it.

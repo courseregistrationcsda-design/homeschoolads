@@ -534,6 +534,13 @@
     padding:3px 8px;border-radius:999px;background:#ece9e0;color:var(--t-muted);
   }
   .tt-badge.is-open{background:#dff0c8;color:#3f6b0f}
+  .tt-badge.is-late{background:#fde3ec;color:#9c1c46}
+  /* Closed must not look like Soon: one is a promise, the other is a door
+     that has shut for the year. */
+  .tt-badge.is-closed{background:#e5e7eb;color:#4b5563;text-decoration:none;opacity:.85}
+  /* the big poster ribbon, once the term has shut */
+  .badge.closed{background:#e5e7eb;color:#4b5563}
+  .badge.closed .dot{background:#9ca3af}
   /* ---------- "not open yet" banner: the pool, at the top ---------- */
   .soon-banner{
     margin:0 0 16px;padding:12px 14px;border-radius:var(--r);
@@ -1656,6 +1663,16 @@
     border-radius:999px;padding:4px 8px;
   }
   .row-badge--open{color:#fff;background:var(--green);border-color:var(--green)}
+  /* "Closed" must not look like "Soon": one is coming, the other has gone. */
+  .row-badge--closed{color:#fff;background:#6b7280;border-color:#6b7280}
+  .row-badge--late{color:#fff;background:var(--berry);border-color:var(--berry)}
+  /* The window line sits under the primary CTA: quiet, but not fine print. */
+  .window-note{
+    margin:10px 0 0;padding:9px 11px;border-radius:10px;
+    background:#fdf3e7;border-left:3px solid #d98324;
+    font-size:var(--fs-xs);line-height:1.45;color:#6b4318;
+    font-weight:600;
+  }
   .term-row__chev{width:14px;height:14px;fill:#b9af9f}
 
 
@@ -2009,7 +2026,8 @@
        students in Grades 4&ndash;10 &mdash; open to the general public.
        Fridays 3:30&ndash;5:00 PM, online or on site in Baguio.</p>
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
-       PHP 4,680 on site with the early-bird rate until Monday, December 28, 2026.</p>
+       PHP 4,680 on site with the early-bird rate for the term's first 15 days —
+       for Term 1, December 1 to 15, 2026.</p>
     <p class="noscript-lead">Enrollment is by email: write to
        <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
        with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
@@ -2076,7 +2094,7 @@
             <div class="cell"><div class="num" id="cd-m">&mdash;</div><div class="lbl">Min</div></div>
             <div class="cell"><div class="num" id="cd-s">&mdash;</div><div class="lbl">Sec</div></div>
           </div>
-          <p class="count-card__foot"><strong>Graphic Design</strong> &middot; Fridays 3:30&ndash;5:00 PM &middot; online or on site</p>
+          <p class="count-card__foot"><strong id="count-foot-term">Graphic Design</strong> &middot; Fridays 3:30&ndash;5:00 PM &middot; online or on site</p>
           <p class="count-next" id="count-next" hidden></p>
         </section>
 
@@ -2088,7 +2106,7 @@
         </div>
 
 <div class="cta-row">
-          <button class="cta-primary" data-journey><span>Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
+          <button class="cta-primary" data-journey><span id="cta-label">Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
           <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener"><span class="cta-brochure__label">Open the brochure</span> <span class="btn-sub">10 pages &middot; print to PDF</span></a>
         </div>
         <div class="sec-head">
@@ -2104,7 +2122,7 @@
               <span class="term-row__meta">(Communicate)</span>
               <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Brand Kit</span>
             </span>
-            <span class="row-badge row-badge--open">Open</span>
+            <span class="row-badge row-badge--open" data-badge="1">Open</span>
             <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
           </button>
           <button class="term-row" data-term="2"
@@ -2115,7 +2133,7 @@
               <span class="term-row__meta">(Create It!)</span>
               <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Illustration Set</span>
             </span>
-            <span class="row-badge">Soon</span>
+            <span class="row-badge" data-badge="2">Soon</span>
             <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
           </button>
           <button class="term-row" data-term="3"
@@ -2126,7 +2144,7 @@
               <span class="term-row__meta">(Bring It To Life!)</span>
               <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Title Sequence</span>
             </span>
-            <span class="row-badge">Soon</span>
+            <span class="row-badge" data-badge="3">Soon</span>
             <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
           </button>
           <button class="term-row" data-term="4"
@@ -2137,7 +2155,7 @@
               <span class="term-row__meta">(Tell The Story)</span>
               <span class="term-row__out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Finished Video</span>
             </span>
-            <span class="row-badge">Soon</span>
+            <span class="row-badge" data-badge="4">Soon</span>
             <svg class="term-row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg>
           </button>
         </div>
@@ -2159,12 +2177,12 @@
              to scroll two artworks to find out. This answers the whole year in
              four rows; the cards below stay for people who want to browse. -->
         <div class="term-table" id="term-table" aria-label="The four terms and their dates"></div>
-        <p class="panel-hint panel-hint--app">Tap a term to see what&rsquo;s inside &mdash; Term 1 is open now</p>
+        <p class="panel-hint panel-hint--app" id="panel-hint">Tap a term to see what&rsquo;s inside</p>
         <div class="terms">
     <!-- TERM 1 - ACTIVE -->
     <div class="term-panel t1 active reveal" style="--d:.35s" role="button" tabindex="0" data-term="1" aria-label="Term 1: Graphic Design, now enrolling. Open details.">
       <div class="tab">Term 1</div>
-      <div class="badge live"><span class="dot"></span> Now Enrolling</div>
+      <div class="badge live" data-badge-big="1"><span class="dot"></span> Now Enrolling</div>
       <div class="visual" aria-hidden="true">
         <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
@@ -2179,7 +2197,7 @@
     <!-- TERM 2 - COMING SOON -->
     <div class="term-panel t2 locked reveal" style="--d:.45s" role="button" tabindex="0" data-term="2" aria-label="Term 2: Digital Illustration, coming soon. Open details.">
       <div class="tab">Term 2</div>
-      <div class="badge soon"><span class="dot"></span> Coming Soon</div>
+      <div class="badge soon" data-badge-big="2"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
         <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
@@ -2195,7 +2213,7 @@
     <!-- TERM 3 - COMING SOON -->
     <div class="term-panel t3 locked reveal" style="--d:.55s" role="button" tabindex="0" data-term="3" aria-label="Term 3: Motion Graphics, coming soon. Open details.">
       <div class="tab">Term 3</div>
-      <div class="badge soon"><span class="dot"></span> Coming Soon</div>
+      <div class="badge soon" data-badge-big="3"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
         <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
@@ -2211,7 +2229,7 @@
     <!-- TERM 4 - COMING SOON -->
     <div class="term-panel t4 locked reveal" style="--d:.65s" role="button" tabindex="0" data-term="4" aria-label="Term 4: Video Editing, coming soon. Open details.">
       <div class="tab">Term 4</div>
-      <div class="badge soon"><span class="dot"></span> Coming Soon</div>
+      <div class="badge soon" data-badge-big="4"><span class="dot"></span> Coming Soon</div>
       <div class="visual" aria-hidden="true">
         <div class="strip"><div class="strip-art"></div></div>
         <div class="shine-sweep"></div>
@@ -2232,7 +2250,7 @@
     <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="feesTitle">Fees</h1>
-        <p class="screen-lede">Per term of eight sessions. Early-bird rates are the ones you pay if you enroll by Monday, December 28, 2026.</p>
+        <p class="screen-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by ${earlyBirdShort()}.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
       </div>
     </section>
@@ -2359,9 +2377,12 @@
             </div>
           </figure>
           <div class="page-copy">
-            <p class="eyebrow-sm">Term 1 &middot; Now Enrolling</p>
+            <p class="eyebrow-sm" id="journey-eyebrow">Term 1 &middot; Now Enrolling</p>
             <h2 class="page-title">Graphic <span class="accent">Design</span></h2>
             <p class="page-sub">(Communicate)</p>
+            <!-- filled by paintWindowNote(): when enrollment closes, and which
+                 session a late joiner actually starts at -->
+            <div id="window-note" class="window-note" hidden></div>
             <!-- The walkthrough is right for a cold visitor and wrong for a
                  parent who already decided. High up, where they are — not after
                  1,500px of syllabus. -->
@@ -2410,7 +2431,7 @@
             </dl>
 
             <div class="fee-block">
-              <div class="promo-flag">Early bird &mdash; 10% off until Mon, Dec 28, 2026</div>
+              <div class="promo-flag">Early bird &mdash; 10% off until ${earlyBirdShort()}</div>
               <div class="fee-grid">
                 <article class="fee-card">
                   <h5>Online</h5>
@@ -2518,11 +2539,33 @@
   // remaining sessions shift a week later, so the term always keeps 8
   // sessions and always ends on a real class date.
   const TERM_PLAN = [
-    { n: 1, title: 'Graphic Design',       first: '2027-01-08', open: true },
+    { n: 1, title: 'Graphic Design',       first: '2027-01-08', open: true, published: '2026-12-01' },
     { n: 2, title: 'Digital Illustration', open: false },
     { n: 3, title: 'Motion Graphics',      open: false },
     { n: 4, title: 'Video Editing',        open: false }
   ];
+
+  /* ── Enrollment windows ────────────────────────────────────────────────
+     Three numbers govern every term, and they are the school's policy, not
+     ours:
+
+       NOTICE_DAYS      a heads-up appears this many days before the term's
+                        first session: "late enrolments open, but only for
+                        the next 2 sessions"
+       LATE_SESSIONS    enrollment stays open through this many class
+                        sessions. It then closes until the next round.
+       EARLY_BIRD_DAYS  each term's promo lives for the first N days after it
+                        is published. Publication is the day its enrollment
+                        opens: the term's `published` date for Term 1, and the
+                        day the previous term's notice appears for the rest.
+
+     Every date below is derived from these and from TERM_PLAN — nothing is
+     typed twice. Change a number here and the whole app, receipt, email and
+     brochure follow on the next build.
+     ──────────────────────────────────────────────────────────────────── */
+  const NOTICE_DAYS = 7;
+  const LATE_SESSIONS = 2;
+  const EARLY_BIRD_DAYS = 15;
 
   const SESSIONS_PER_TERM = 8;
   const BREAK_WEEKS = 1;
@@ -2574,6 +2617,9 @@
       n: term.n,
       title: term.title,
       open: term.open,
+      // carried through so enrollmentPhase() can tell a published term from
+      // one that has never gone live
+      published: term.published,
       dates,
       shifted,
       start,
@@ -2599,6 +2645,87 @@
     }
     return out;
   })();
+
+  /* ── Enrollment phases ─────────────────────────────────────────────────
+     Each term moves through four states. All of them are derived from the
+     term's own dates, so a calendar change moves the windows with it:
+
+       upcoming  nothing is offered yet — the pool is open
+       notice    starts NOTICE_DAYS before session 1. Late enrolment is open,
+                 but only through the first LATE_SESSIONS sessions.
+                 The NEXT term's countdown and early bird start here.
+       late      between session 1 and the cut-off: same offer, more urgent
+       closed    enrollment shut until the next round. Pool only.
+
+     `published` is the day a term's enrollment goes live, and therefore the
+     first day of its early-bird window. Term 1 is published explicitly; every
+     later term is published when the previous term enters `notice`.
+     ──────────────────────────────────────────────────────────────────── */
+  const DAY = 86400000;
+  /* Midnight in Baguio, not UTC. parseISO() reads a date as UTC midnight,
+     which is 8 AM the same morning in Manila — using it for a phase boundary
+     kept "late" open for the first eight hours of the closing day. Every
+     "starts today / closes today" decision uses this instead. */
+  const manilaMidnight = (isoDate) => new Date(isoDate + 'T00:00:00+08:00').getTime();
+  const PHASE = { UPCOMING: 'upcoming', OPEN: 'open', NOTICE: 'notice', LATE: 'late', CLOSED: 'closed' };
+
+  function enrollmentPhase(cal, nowMs, publishedMs) {
+    const startMs = manilaMidnight(cal.dates[0]);
+    // The cut-off is the START of the session after the last late one, so
+    // "through 2 sessions" means both of those sessions are still enrolable —
+    // a family can still walk in on the second Friday.
+    const cutoffMs = cal.dates[LATE_SESSIONS]
+      ? manilaMidnight(cal.dates[LATE_SESSIONS])
+      : startMs + LATE_SESSIONS * 7 * DAY;
+    const noticeMs = startMs - NOTICE_DAYS * DAY;
+
+    if (nowMs >= cutoffMs) return PHASE.CLOSED;
+    if (nowMs >= startMs) return PHASE.LATE;
+    if (nowMs >= noticeMs) return PHASE.NOTICE;
+    // Published but not yet inside the notice window: normal enrollment.
+    // Without this the page sold Term 1 while its badge said "Soon".
+    if (publishedMs !== undefined && nowMs >= publishedMs) return PHASE.OPEN;
+    return PHASE.UPCOMING;
+  }
+
+  // Publication date: explicit for Term 1, otherwise the previous term's
+  // notice date. Computed once, in order, because it cascades.
+  const PUBLISHED = (() => {
+    const map = {};
+    CALENDARS.forEach((cal, i) => {
+      if (cal.published) {
+        map[cal.term] = cal.published;
+      } else {
+        const prev = CALENDARS[i - 1];
+        map[cal.term] = iso(new Date(parseISO(prev.dates[0]).getTime() - NOTICE_DAYS * DAY));
+      }
+    });
+    return map;
+  })();
+
+  // Early bird for a term: a fixed window from its publication date. This
+  // replaces the old single hard-coded deadline, which could only ever
+  // describe one term.
+  function earlyBirdFor(termNo) {
+    const published = PUBLISHED[termNo];
+    const start = published ? new Date(published + 'T00:00:00+08:00').getTime() : NaN;
+    const end = start + EARLY_BIRD_DAYS * DAY;
+    return { start, end, published };
+  }
+
+  function termStatus(cal, nowMs) {
+    const now = nowMs || Date.now();
+    const pubMs = manilaMidnight(PUBLISHED[cal.term]);
+    const phase = enrollmentPhase(cal, now, pubMs);
+    const eb = earlyBirdFor(cal.term);
+    const open = phase === PHASE.OPEN || phase === PHASE.NOTICE || phase === PHASE.LATE;
+    return {
+      phase,
+      open,
+      published: PUBLISHED[cal.term],
+      earlyBird: { active: now >= eb.start && now < eb.end, end: eb.end }
+    };
+  }
 
   // Term 1 drives the live fees, plans and enrollment.
   const TERM1 = CALENDARS[0];
@@ -2791,8 +2918,9 @@
     earlyBird: {
       label: 'Early Bird',
       pct: 10,
-      // 11:59 PM Manila on Dec 28, 2026
-      deadline: '2026-12-28T23:59:59+08:00',
+      // No deadline here on purpose: each term's window runs from its own
+      // publication date. See earlyBirdFor(). A constant here was the bug —
+      // it could only ever describe Term 1.
       note: '10% off the regular rate'
     },
     // One session to try the class. The fee is credited against the term fee
@@ -2818,18 +2946,114 @@
 
   const MANILA = 'Asia/Manila';
 
-  function earlyBirdState() {
+  /* "Monday, December 15, 2026" — the long form used in prose, always in
+     Manila time so a visitor abroad still reads the school's date. */
+  function longDate(ms) {
+    return new Date(ms).toLocaleDateString('en-PH', {
+      timeZone: MANILA, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    });
+  }
+
+  /* "Mon, Dec 15, 2026" — compact form for chips and flags. */
+  function earlyBirdShort(termNo) {
+    // end is the exclusive boundary (midnight); the last day you can still
+    // enroll is the millisecond before it.
+    return new Date(earlyBirdFor(termNo || 1).end - 1).toLocaleDateString('en-PH', {
+      timeZone: MANILA, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+    });
+  }
+
+  /* Early bird is per term, from that term's publication date (see PUBLISHED).
+     The old version read one hard-coded deadline, which meant the promo could
+     only ever describe Term 1 — Term 2 would have inherited a date that had
+     already passed. */
+  /* "Term 1 • Now Enrolling" was typed once per term, so a closed term still
+     announced itself as enrolling in the modal header. Derived now. */
+  function termKicker(n, t) {
+    const cal = CALENDARS.find((c) => c.term === Number(n));
+    const phase = cal ? termStatus(cal).phase : PHASE.UPCOMING;
+    const word = phase === PHASE.OPEN ? 'Now Enrolling'
+      : phase === PHASE.NOTICE ? 'Last Week To Enroll'
+      : phase === PHASE.LATE ? 'Late Enrolments Open'
+      : phase === PHASE.CLOSED ? 'Enrollment Closed'
+      : 'Coming Soon';
+    return `Term ${n} \u2022 ${word}`;
+  }
+
+  /* The journey's window line. Silence before publication; a plain date
+     inside the early window; a countdown of sessions once the term is running.
+     It exists because "now enrolling" alone never told a family whether they
+     were early, late, or about to be shut out. */
+  function paintWindowNote(nowMs) {
+    const box = document.getElementById('window-note');
+    const now = nowMs || Date.now();
+    const cal = sellingTerm(now);
+    const st = termStatus(cal, now);
+
+    // The eyebrow above the title is the loudest claim on this page, and it
+    // was typed once as "Term 1 · Now Enrolling". During late enrollment that
+    // is the wrong sentence, so it is painted too.
+    const eyebrow = document.getElementById('journey-eyebrow');
+    if (eyebrow) {
+      const word = st.phase === PHASE.LATE ? 'Late Enrolments Open'
+        : st.phase === PHASE.NOTICE ? 'Last Week To Enroll'
+        : st.phase === PHASE.CLOSED ? 'Enrollment Closed'
+        : 'Now Enrolling';
+      eyebrow.textContent = `Term ${cal.term} \u00B7 ${word}`;
+    }
+    if (!box) return;
+    let text = '';
+    if (st.phase === PHASE.LATE) {
+      // Name the session a joiner actually lands on. "2 sessions left" goes
+      // wrong in the gap between session 2 and the cut-off, when the window is
+      // still open but both of those sessions are already gone.
+      const nextIdx = cal.dates.findIndex((d) => manilaMidnight(d) + DAY - 1 > now);
+      const joinAt = nextIdx < 0 ? cal.dates.length : nextIdx + 1;
+      text = `Late enrolments for ${cal.title}: join now and start at session `
+        + `${joinAt} of ${cal.dates.length}. Enrollment closes `
+        + `${prettyDate(parseISO(cal.dates[LATE_SESSIONS]))} at midnight.`;
+    } else if (st.phase === PHASE.NOTICE) {
+      // cal.start is already a timestamp
+      text = `${cal.title} starts ${prettyDate(cal.start)} \u2014 enrollment closes `
+        + `${prettyDate(parseISO(cal.dates[LATE_SESSIONS]))}, after the first ${LATE_SESSIONS} sessions.`;
+    }
+    box.textContent = text;
+    box.hidden = !text;
+  }
+
+  /* The term the enrollment form and its kicker are selling.
+     Late enrolments sell the term already running; at every other moment it
+     is the next term that has not started. One function, because the form
+     kicker, the promo chip and the pay summary must all agree. */
+  function sellingTerm(nowMs) {
+    const now = nowMs || Date.now();
+    const late = CALENDARS.find((c) => termStatus(c, now).phase === PHASE.LATE);
+    if (late) return CALENDARS.find((c) => c.term === late.term);
+    // c.dates[0] is the ISO string; c.start is a Date object, and handing
+    // manilaMidnight() a Date produced "Invalid Date" for every term — which
+    // silently fell through to CALENDARS[0] and made Term 1 the answer always.
+    return CALENDARS.find((c) => manilaMidnight(c.dates[0]) > now) || CALENDARS[0];
+  }
+
+  function earlyBirdState(termNo) {
+    const term = termNo || CALENDARS[0].term;
+    const { start, end } = earlyBirdFor(term);
     const now = Date.now();
-    const end = new Date(PRICING.earlyBird.deadline).getTime();
     const msLeft = end - now;
-    const daysLeft = Math.ceil(msLeft / 86400000);
+    const daysLeft = Math.ceil(msLeft / DAY);
+    const label = (ms) => new Date(ms).toLocaleDateString('en-PH', {
+      timeZone: MANILA, month: 'short', day: 'numeric', year: 'numeric'
+    });
     return {
-      active: msLeft > 0,
+      active: now >= start && msLeft > 0,
+      notYet: now < start,
       daysLeft: Math.max(0, daysLeft),
-      endingSoon: msLeft > 0 && daysLeft <= 7,
-      deadlineLabel: new Date(PRICING.earlyBird.deadline).toLocaleDateString('en-PH', {
-        timeZone: MANILA, month: 'short', day: 'numeric', year: 'numeric'
-      })
+      endingSoon: now >= start && msLeft > 0 && daysLeft <= 7,
+      opensLabel: label(start),
+      // "Until Dec 15" must name the last day the promo is live, not the
+      // midnight after it. end is exclusive, so subtract a millisecond.
+      deadlineLabel: label(end - 1),
+      deadline: new Date(end).toISOString()
     };
   }
 
@@ -2919,7 +3143,7 @@
       desc: 'Learn to communicate with design. Build a complete brand kit you can use for your own projects — from logo to poster.',
       points: ['Logo & Brand Identity','Typography & Layout','Poster & Media Graphics'],
       output: 'Output: Brand Kit',
-      active: true
+      active: 'auto'
     },
     2: {
       kicker: 'Term 2 • Coming Soon',
@@ -3195,7 +3419,15 @@
           <span class="tt-title">${cal.title}</span>
           <span class="tt-dates">${d(cal.dates[0])} &ndash; ${d(cal.dates[cal.dates.length - 1])}, 2027</span>
         </span>
-        <span class="tt-badge${cal.open ? ' is-open' : ''}">${cal.open ? 'Open' : 'Soon'}</span>
+        <span class="tt-badge${(() => {
+          const ph = termStatus(cal).phase;
+          return ph === PHASE.CLOSED ? ' is-closed' : ph === PHASE.LATE ? ' is-open is-late'
+            : termStatus(cal).open ? ' is-open' : '';
+        })()}">${(() => {
+          const ph = termStatus(cal).phase;
+          return ph === PHASE.CLOSED ? 'Closed' : ph === PHASE.LATE ? 'Last call'
+            : termStatus(cal).open ? 'Open' : 'Soon';
+        })()}</span>
       </button>`).join('')
       + '<p class="tt-foot">All four terms run Fridays, 3:30&ndash;5:00 PM &middot; eight sessions each</p>';
   }
@@ -3210,14 +3442,42 @@
     n = Number(n);
     const t = TERMS[n];
     if (!t) return;
-    if (t.active) { openJourney(); return; }
+    // A term is enrolable when the phase engine says so — late enrolments are
+    // still enrolments, and a closed term must fall through to the notice.
+    const cal = CALENDARS.find(c => c.term === n);
+    const st = cal ? termStatus(cal) : null;
+    if (st && st.open && st.phase !== PHASE.CLOSED) { openJourney(); return; }
     openModal(
-      `<p class="kicker" style="color:${t.color}">${t.kicker}</p>
+      `<p class="kicker" style="color:${t.color}">${termKicker(n, t)}</p>
        <h2 id="modal-title" style="color:${t.color}">${t.title}</h2>
        <p><strong>${t.tag}</strong></p>`,
       `${(() => {
          const cal = CALENDARS.find(c => c.term === n);
+         const st = cal ? termStatus(cal) : null;
          const when = cal ? prettyDate(cal.start) : '';
+         const session = (i) => cal ? prettyDate(parseISO(cal.dates[i])) : '';
+
+         /* Three notices, because they say three different things. Collapsing
+            them into one is how a closed term keeps looking open. */
+         if (st && st.phase === PHASE.CLOSED) {
+           const next = CALENDARS.find(c => c.term > n);
+           return `<div class="soon-banner soon-banner--closed">
+             <p class="soon-banner__k">Enrollment closed</p>
+             <p class="soon-banner__t">${t.title} has finished taking enrolments for
+               this round.${next ? ' ' + next.title + ' opens next — leave the student\u2019s details and the registrar will call you.' : ''}</p>
+             ${next ? `<button class="soon-banner__btn" type="button" id="pool-next" data-term="${next.term}">Join the ${next.title} pool</button>` : ''}
+           </div>`;
+         }
+         if (st && (st.phase === PHASE.NOTICE || st.phase === PHASE.LATE)) {
+           return `<div class="soon-banner soon-banner--late">
+             <p class="soon-banner__k">Late enrolments open</p>
+             <p class="soon-banner__t">${t.title} starts ${when}, but you can still join
+               &mdash; enrollment stays open only through the first ${LATE_SESSIONS} sessions
+               (${session(0)} and ${session(1)}). After ${session(LATE_SESSIONS)} it closes
+               until the next round.</p>
+             <button class="soon-banner__btn" type="button" id="late-enroll">Enrol for ${t.title} now</button>
+           </div>`;
+         }
          return `<div class="soon-banner">
          <p class="soon-banner__k">Not open yet</p>
          <p class="soon-banner__t">${t.title} starts ${when}. Leave the student's
@@ -3302,6 +3562,21 @@
     });
     /* The banner at the top of an unopened term exists so a parent who is
        ready to sign up does not scroll 1,800px of syllabus to reach the form. */
+    // Late banner: straight into the enrollment form — this student is a seat,
+    // not a lead. Closed banner: the pool form below is for the NEXT term, so
+    // re-open this card on that term rather than pooling into a dead one.
+    const lateEnroll = document.getElementById('late-enroll');
+    if (lateEnroll) lateEnroll.addEventListener('click', () => {
+      closeModal();
+      if (journeyWasOpen) closeJourney();
+      showEnroll();
+    });
+    const poolNext = document.getElementById('pool-next');
+    if (poolNext) poolNext.addEventListener('click', () => {
+      closeModal();
+      showTerm(Number(poolNext.dataset.term));
+    });
+
     const soonJump = document.getElementById('soon-jump');
     if (soonJump) soonJump.addEventListener('click', () => {
       const form = document.getElementById('notify-form');
@@ -3374,7 +3649,14 @@
      same form. Rebuilt on every visit because the prices depend on today. */
   const ENROLL_FORM_HTML = `
 <h1 class="screen-title" id="enrollTitle">Reserve your seat</h1>
-      <p class="kicker" style="color:var(--t-green)">Term 1 &middot; Now Enrolling</p>
+      <p class="kicker" style="color:var(--t-green)">${(() => {
+        const t = sellingTerm();
+        const st = termStatus(t);
+        const word = st.phase === PHASE.LATE ? 'Late enrolments open'
+          : st.phase === PHASE.NOTICE ? 'Last week to enroll'
+          : 'Now Enrolling';
+        return `Term ${t.term} &middot; ${t.title} &middot; ${word}`;
+      })()}</p>
 <div class="pay-summary" id="pay-summary">
             <div class="pay-summary-head">
               <p class="pay-summary-title" id="pay-title">Your payment plan</p>
@@ -3387,8 +3669,11 @@
             </div>
             <p class="pay-note" id="pay-note"></p>
           </div>
-<p class="enroll-lede">Term 1 &middot; Graphic Design &mdash;
-         Fridays 3:30&ndash;5:00 PM from January 8, 2027 &middot; Grades 4&ndash;10 &middot; open to the public</p>
+<p class="enroll-lede">${(() => {
+  const t = sellingTerm();
+  return `Term ${t.term} &middot; ${t.title} &mdash; Fridays 3:30&ndash;5:00 PM from `
+    + `${prettyDate(parseISO(t.dates[0]))} &middot; Grades 4&ndash;10 &middot; open to the public`;
+})()}</p>
 <form class="form" id="enroll-form" novalidate>
          <div class="row">
            <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
@@ -4101,6 +4386,15 @@
   document.querySelectorAll('[data-journey]').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      // The journey is Term 1's walkthrough, posters and all. Once Term 1 is
+      // closed it can only mislead, so the hero button goes to the form (or to
+      // the next term's card) instead of opening it.
+      const sold = sellingTerm();
+      if (sold.term !== 1) {
+        if (termStatus(sold).phase === PHASE.CLOSED) showTerm(sold.term);
+        else { show('enroll', { hash: true }); }
+        return;
+      }
       journeyPage(1);
       openJourney(1);
     });
@@ -4248,6 +4542,81 @@
    * Wrapping is deliberate: once Term 4 has started the year is over, so the
    * countdown wraps to next year's Term 1 rather than sitting on zero.
    */
+  /* Badges say what the phase engine says. Before this, "Open" was static
+     markup: on Jan 20 the page would still have offered Term 1 a seat the
+     school had already closed. Called on load and on every visibility change,
+     because a tab can sit open across a cut-off. */
+  const PHASE_WORD = {
+    [PHASE.UPCOMING]: 'coming soon',
+    [PHASE.OPEN]: 'now enrolling',
+    [PHASE.NOTICE]: 'now enrolling, last week before it starts',
+    [PHASE.LATE]: 'late enrolments open, first two sessions only',
+    [PHASE.CLOSED]: 'enrollment closed'
+  };
+
+  function paintBadges(nowMs) {
+    document.querySelectorAll('[data-badge]').forEach((el) => {
+      const n = Number(el.dataset.badge);
+      const cal = CALENDARS.find((c) => c.term === n);
+      if (!cal) return;
+      const st = termStatus(cal, nowMs);
+      const label = st.phase === PHASE.CLOSED ? 'Closed'
+        : st.phase === PHASE.LATE ? 'Last call'
+        : st.open ? 'Open' : 'Soon';
+      el.textContent = label;
+      el.classList.toggle('row-badge--open', st.open);
+      el.classList.toggle('row-badge--closed', st.phase === PHASE.CLOSED);
+      el.classList.toggle('row-badge--late', st.phase === PHASE.LATE);
+    });
+
+    // Spoken labels have to move with the badge. "Term 1 … now enrolling"
+    // read out over a closed term is the same lie as a green badge, just
+    // harder to see.
+    // The poster cards carry their own big "Now Enrolling" ribbon. Same lie,
+    // bigger type.
+    document.querySelectorAll('[data-badge-big]').forEach((el) => {
+      const cal = CALENDARS.find((c) => c.term === Number(el.dataset.badgeBig));
+      if (!cal) return;
+      const st = termStatus(cal, nowMs);
+      const label = st.phase === PHASE.CLOSED ? 'Closed'
+        : st.phase === PHASE.LATE ? 'Late Enrolments'
+        : st.phase === PHASE.NOTICE ? 'Last Week'
+        : st.open ? 'Now Enrolling' : 'Coming Soon';
+      el.innerHTML = '<span class="dot"></span> ' + label;
+      el.classList.toggle('live', st.open);
+      el.classList.toggle('soon', !st.open);
+      el.classList.toggle('closed', st.phase === PHASE.CLOSED);
+    });
+
+    // The hint under the table used to name Term 1 in plain text.
+    const hint = document.getElementById('panel-hint');
+    if (hint) {
+      const selling = CALENDARS.find((c) => termStatus(c, nowMs).open);
+      hint.textContent = selling
+        ? `Tap a term to see what\u2019s inside \u2014 Term ${selling.term} is open now`
+        : 'Tap a term to see what\u2019s inside';
+    }
+
+    // Only the list rows and poster panels, and only those whose label is
+    // already in this "Term N: Title, state. Open details." shape — the modal
+    // triggers behind them own their own text.
+    document.querySelectorAll('.term-row[data-term], .term-panel[data-term]').forEach((el) => {
+      const n = Number(el.dataset.term);
+      const cal = CALENDARS.find((c) => c.term === n);
+      const current = el.getAttribute('aria-label') || '';
+      if (!cal || !/^(Term|Graphic)/.test(current)) return;
+      const st = termStatus(cal, nowMs);
+      el.setAttribute('aria-label',
+        `Term ${n}: ${cal.title}, ${PHASE_WORD[st.phase]}. Open details.`);
+    });
+  }
+
+  /* Which term the Home countdown leads with.
+     The counter always names a term that has not started yet, so it never
+     reads "starts in 0 days" about a class already running. Once a term has
+     begun, its successor takes over the screen even while late enrolment for
+     the earlier one is still open — that is the hand-off the school asked
+     for: the next term's countdown goes live with the notice, 7 days out. */
   function nextCountdown(nowMs){
     const upcoming = CALENDARS.find(cal => classStart(firstSession(cal)) > nowMs);
     if (upcoming) {
@@ -4277,6 +4646,19 @@
     const info = nextCountdown(now);
     countTarget = info.startsAt;
 
+    // The CTA follows the phase, and the phase changes on a day boundary that
+    // the countdown target does not. Painting it here, outside the branch
+    // below, keeps "Reserve a seat in Term 1" from surviving the cut-off.
+    const cta = document.getElementById('cta-label');
+    if (cta) {
+      const sold = sellingTerm(now);
+      const soldPhase = termStatus(sold, now).phase;
+      const label = soldPhase === PHASE.CLOSED
+        ? `Join the Term ${sold.term} pool`
+        : `Reserve a seat in Term ${sold.term}`;
+      if (cta.textContent !== label) cta.textContent = label;
+    }
+
     // Only touch the DOM when the target changes, not on every tick.
     if (info.n !== countTerm) {
       countTerm = info.n;
@@ -4288,6 +4670,11 @@
       // card was noise.
       countLabel.innerHTML = 'Term ' + info.n + ' starts in'
         + '<span class="count-sub">' + info.title + '</span>';
+
+      // Same reason: the foot line named Graphic Design even after the card
+      // had rolled onto Term 2.
+      const footTerm = document.getElementById('count-foot-term');
+      if (footTerm) footTerm.textContent = info.title;
 
       // The facts column above says which term is next; it must never
       // contradict the countdown sitting beside it.
@@ -4324,7 +4711,7 @@
       try {
         const seen = window.localStorage.getItem(COUNT_KEY);
         if (seen && Number(seen) !== info.n) {
-          toast('Term ' + info.n + ' &mdash; ' + info.title + ' starts in '
+          toast('Term ' + info.n + ' \u2014 ' + info.title + ' starts in '
             + Math.max(1, Math.ceil((info.startsAt - now) / 86400000)) + ' days.');
         }
         window.localStorage.setItem(COUNT_KEY, String(info.n));
@@ -4354,11 +4741,13 @@
   }
 
   paintCountdown();
+  paintBadges();
+  paintWindowNote();
   tick();
   setInterval(tick, 1000);
   // A backgrounded tab throttles timers, so re-check the target on return.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { paintCountdown(); tick(); }
+    if (document.visibilityState === 'visible') { paintCountdown(); paintBadges(); paintWindowNote(); tick(); }
   });
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -4518,8 +4907,10 @@
             ${line('Face to face', eb.active ? ebRate(onsite) : onsite, eb.active ? onsite : 0)}
           </ul>
           <p>${eb.active
-            ? 'Early bird, ' + PRICING.earlyBird.note + ', until Monday, December 28, 2026.'
-            : 'The early-bird window has closed; these are the regular rates.'}</p>`, true)}
+            ? 'Early bird, ' + PRICING.earlyBird.note + ', until ' + longDate(earlyBirdFor(1).end - 1) + '.'
+            : eb.notYet
+              ? 'Early bird runs ' + eb.opensLabel + ' to ' + eb.deadlineLabel + ' for this term.'
+              : 'The early-bird window has closed; these are the regular rates.'}</p>`, true)}
         ${acc('year', 'The full year, four terms', `
           <ul class="price-lines">
             ${line('Online', ebRate(online) * 4, eb.active ? online * 4 : 0)}

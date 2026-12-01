@@ -7,7 +7,8 @@
   "earlyBird": {
    "label": "Early Bird",
    "pct": 10,
-   "deadline": "2026-12-28T23:59:59+08:00",
+   "days": 15,
+   "published": "2026-12-01",
    "note": "10% off the regular rate"
   },
   "trial": {

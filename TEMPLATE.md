@@ -359,11 +359,17 @@ Everything factual lives here. Change these before touching any surface.
 ```js
 PRICING = {
   base:       { Online: 4000, 'Face to Face': 5200 },
-  earlyBird:  { pct:10, deadline:'2026-12-28T23:59:59+08:00' },
+  earlyBird:  { pct:10, note:'10% off the regular rate' },  // no date: see below
   trial:      { price:{ Online:400, 'Face to Face':500 } },
   sibling:    { pct:10 },
   friend:     { price:{ homeschooler:500, friend:650 } }
 }
+
+// The enrollment window, one rule for every term
+NOTICE_DAYS      = 7   // notice appears 7 days before start
+LATE_SESSIONS    = 2   // late enrollment through the first 2 sessions
+EARLY_BIRD_DAYS  = 15  // early bird runs 15 days from publication
+TERM_PLAN[0].published = '2026-12-01'   // later terms inherit the prior notice date
 ```
 
 | Derived | Rule |
@@ -373,6 +379,33 @@ PRICING = {
 | Year | term × 4 (EB 14,400 / 18,720) |
 | Sibling | 10% off the 2nd child's term |
 | Plans | full · 50/50 · 50/30/20 |
+
+### The enrollment window
+
+One rule, five phases, computed — never typed. `enrollmentPhase(cal, now)` is the
+only place that decides whether a term can take a student:
+
+| Phase | Starts | What the page does |
+|---|---|---|
+| `upcoming` | before publication | "Not open yet" — pool form, registrar calls |
+| `open` | publication date | Normal enrollment |
+| `notice` | start − 7 days | Notice banner: starts on X, late enrollment for 2 sessions |
+| `late` | start date | "Last call" badge; enrollment continues |
+| `closed` | start of session 3 | Grey "Closed" badge, CTA becomes the next term's pool |
+
+Two consequences that are easy to get wrong:
+
+- **Publication cascades.** Term 1's date is explicit; every later term is
+  published on the previous term's notice date. So Term 2 opens Jan 1, 2027,
+  which is also the day Term 1's notice appears.
+- **Early bird follows publication, not the calendar.** `earlyBirdFor(term)`
+  returns `[published, published + 15 days)` — an exclusive end. Every label
+  subtracts a millisecond so "until Dec 15" names the last day the promo is
+  live rather than the midnight after it.
+
+**Never** put a deadline back in `PRICING.earlyBird`. The single hard-coded
+`2026-12-28` deadline it used to hold was quoted on five surfaces and could only
+ever describe Term 1; every later printing shipped a date in the past.
 
 **Schedule:** 8 Fridays per term, 1-week break between terms, holiday sessions
 skip a week (the term still ends with 8 real dates). Term 1 Jan 8 – Feb 26 2027,
@@ -396,15 +429,22 @@ Help, receipt, confirmation email, brochure.
 
 1. Edit the constant in `index.html` (`PRICING`, `CALENDARS`, `TERM_PLAN`).
 2. **Never** edit a price in the brochure, an email template, or a modal.
-3. Re-run the suites — several assert arithmetic, not just text:
+3. For a *date* change, check the phase engine first: `NOTICE_DAYS`,
+   `LATE_SESSIONS` and `EARLY_BIRD_DAYS` are the only window knobs, and
+   `TERM_PLAN[0].published` is the only typed publication date. Moving a term
+   moves its notice, its late window, its cut-off and every later term's
+   publication date with it. Grep for a literal date afterwards — if one turns
+   up outside a comment, it should have been derived.
+4. Re-run the suites — several assert arithmetic, not just text:
    ```bash
    node /tmp/promosim.js      # discounts & early bird
+   node /tmp/phasesim.js      # all five phases, every boundary
    node /tmp/schedsim.js      # every session date
    node /tmp/receiptsim.js    # receipt totals
    ```
-4. Re-dump + rebuild the brochure (§8).
-5. Update `MARKUP.md` §6 if the *rule* changed, then regenerate the docx.
-6. Re-run `personas.js` if the change affected the fold.
+5. Re-dump + rebuild the brochure (§8).
+6. Update `MARKUP.md` §6 if the *rule* changed, then regenerate the docx.
+7. Re-run `personas.js` if the change affected the fold.
 
 **If a suite's selector is stale relative to an intentional design change,
 update the fixture — do not bend the app back to satisfy a stale test.** That
@@ -499,13 +539,14 @@ yourself before announcing the URL.
 `index.html` directly (jsdom) or drive Chromium (puppeteer-core). Keep them
 outside the repo — they reference absolute paths.
 
-### The 24 suites — 561 assertions
+### The 25 suites — 620 assertions
 
 | Suite | Guards | N |
 |---|---|---|
 | `selfcheck` | page parses, ids unique, no console errors | 26 |
 | `thissim` | every term panel opens with correct copy | 46 |
 | `cdown` | countdown maths, roll-over, no errors | 30 |
+| `phasesim` | all 5 phases at every boundary, plus prices and labels | 59 |
 | `schedlayout` | session dates & layout | 23 |
 | `slotspace` | enroll block spacing (verified in-browser) | 20 |
 | `closesim` | form survives a drag-out | 3 |
@@ -526,6 +567,11 @@ outside the repo — they reference absolute paths.
 | `brochuresim` | brochure pages, prices, statements | 60 |
 | `outlines` | syllabus copy for all 4 terms | 46 |
 | `panels` | block reading order, no overflow | 18 |
+
+`phasesim` is the one suite that lives in the repo (`tools/tests/phasesim.js`)
+rather than in `/tmp`, because it is the fixture for the window rule and the rule
+will be edited. Copy the rest in the same way before treating them as tests
+rather than scratch harnesses.
 
 ### Browser suites
 

@@ -32,8 +32,17 @@ const K = {
 };
 
 const D = data;
-const deadline = new Date(D.pricing.earlyBird.deadline);
+// The early bird runs for a fixed number of days from the term's publication
+// date, not to a single hard-coded deadline — the deadline only ever suited
+// Term 1 and left every later printing quoting a date in the past.
+const eb = D.pricing.earlyBird;
+const published = new Date(eb.published + 'T00:00:00+08:00');
+// minus a millisecond: the boundary is midnight, and the last day you can
+// still enroll is the day before it.
+const deadline = new Date(published.getTime() + eb.days * 86400000 - 1);
 const fmt = (opts) => deadline.toLocaleDateString('en-PH', Object.assign({ timeZone: 'Asia/Manila' }, opts));
+K.ebWindow = fmt({ month: 'long', day: 'numeric' }) + ' (first ' + eb.days + ' days)';
+K.ebOpen = published.toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric' });
 K.deadlineFull = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 K.deadlineShort = fmt({ month: 'long', day: 'numeric', year: 'numeric' });
 K.today = new Date().toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', month: 'long', year: 'numeric' });
