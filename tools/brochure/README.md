@@ -24,11 +24,17 @@ The brochure does not contain a single hand-typed price. Everything comes from
 `CALENDARS`, `TERMS`, `OUTLINES`, `PLAN_SCHEDULE`).
 
 1. Change the price or date in `index.html` as usual.
-2. Re-dump the data:
+2. Start the repository's local server, then re-dump the data:
 
    ```bash
-   node tools/brochure/dump.js      # needs `npx serve` or the local server on :8000
+   npm run dev
+   # in a second terminal
+   node tools/brochure/dump.js
    ```
+
+   The dump tool uses Chromium's built-in headless DOM output and has no
+   Puppeteer dependency. Set `CHROME_PATH=/path/to/chrome` if Chromium is not
+   in a standard location.
 
 3. Rebuild:
 
@@ -54,10 +60,10 @@ site's own numbers.
 
 ## Checking it
 
-`/tmp/brochuresim.js` drives a real browser and checks the document as a
-document: ten pages, every one exactly A4 (794 × 1123 px), nothing overflowing,
-no page with an empty lower third, every picture embedded and described, and
-every price, session date, outline topic and plan split cross-checked against
-`data.json`. It also asserts the things that must be *said*: that this is not the
-registration form, that every payment is receipted, that online classes are
-confirmed before they begin, and that a registrar calls before a seat is final.
+After rebuilding, open the self-contained HTML in Chromium and review all ten
+A4 pages at print preview: no overflow, no empty lower third, all artwork
+embedded and described, and every published price/date/plan consistent with
+`data.json` and the page. Also confirm the brochure says it is not the official
+registration form, payment follows staff confirmation, and every payment is
+receipted. Historical `/tmp` brochure harnesses are not part of this repository
+and must not be presented as a current automated release gate.

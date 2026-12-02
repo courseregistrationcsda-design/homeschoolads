@@ -1,158 +1,91 @@
 'use strict';
 
-/**
- * POST /api/notify
- *
- * "Coming Soon" waitlist capture. Emails the school inbox so the team has a
- * real list when Terms 2–4 open. Nothing is stored server-side (stateless).
- *
- * Body: { name, phone, email, interest, website? }
- *
- * A pooled student needs all three: the registrar calls the number when the
- * term opens, and emails the address if the call does not land. The email alone
- * is no longer enough to act on.
- */
+const { getSubmissionConfig } = require('../lib/config');
+const { applyCors, readBody, clientIp, methodGuard } = require('../lib/http');
+const { validateNotify } = require('../lib/validation');
+const { sendToAppsScript, publicError } = require('../lib/apps-script');
 
-const { isValidEmail, isValidPhone, clean, getConfig, sendMail } = require('../lib/email');
-const { waitlistNotification } = require('../lib/templates');
-const { makeReference } = require('../lib/references');
-
-const hits = new Map();
-const WINDOW_MS = 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip) {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now - entry.start > WINDOW_MS) {
-    hits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_PER_WINDOW;
-}
-
-function applyCors(req, res, config) {
-  const origin = req.headers.origin || '';
-  const allowAll = !config.allowedOrigin;
-  const permitted = allowAll || origin === config.allowedOrigin;
-
-  if (permitted) {
-    res.setHeader('Access-Control-Allow-Origin', allowAll ? '*' : origin);
-    res.setHeader('Vary', 'Origin');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  return permitted;
-}
-
-function readBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string' && req.body.length) {
-    try {
-      return JSON.parse(req.body);
-    } catch (error) {
-      return {};
-    }
-  }
-  return {};
-}
-
-function nowManila() {
-  return new Date().toLocaleString('en-PH', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  });
+function statusFor(code) {
+  if (code === 'RATE_LIMITED') return 429;
+  if (code === 'IDEMPOTENCY_CONFLICT') return 409;
+  if (code === 'INVALID_REQUEST' || code === 'INVALID_CONSENT') return 400;
+  if (code === 'WEBHOOK_TIMEOUT') return 504;
+  if (
+    code === 'SUBMISSIONS_DISABLED' ||
+    code === 'SHEET_NOT_FOUND' ||
+    code === 'SCHEMA_MISMATCH' ||
+    code === 'SERVER_CONFIG_ERROR' ||
+    code === 'BUSY'
+  ) return 503;
+  return 502;
 }
 
 module.exports = async function handler(req, res) {
-  const config = getConfig();
+  const config = getSubmissionConfig();
 
-  if (!applyCors(req, res, config)) {
-    res.status(403).json({ ok: false, error: 'Origin not allowed' });
+  if (!applyCors(req, res, config.allowedOrigin)) {
+    res.status(403).json({ ok: false, stored: false, error: 'Origin not allowed' });
     return;
   }
-
-  if (req.method === 'OPTIONS') {
-    res.status(204).end();
-    return;
-  }
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, OPTIONS');
-    res.status(405).json({ ok: false, error: 'Method not allowed' });
-    return;
-  }
-
-  const ip =
-    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-    (req.socket && req.socket.remoteAddress) ||
-    'unknown';
-
-  if (rateLimited(ip)) {
-    res.status(429).json({ ok: false, error: 'Too many requests. Please wait a minute.' });
+  if (!methodGuard(req, res)) return;
+  if (!config.ready) {
+    res.status(503).json({
+      ok: false,
+      stored: false,
+      error: 'Program-update requests are unavailable until setup and privacy approval are complete.'
+    });
     return;
   }
 
   const body = readBody(req);
-  const name = clean(body.name, 120);
-  const phone = clean(body.phone, 40);
-  const email = clean(body.email, 254);
-  const interest = clean(body.interest, 120) || 'Program updates';
+  if (String(body.website || '').trim()) {
+    res.status(204).end();
+    return;
+  }
 
-  const problems = [];
-  if (name.length < 2) problems.push('the student\u2019s full name');
-  if (!isValidPhone(phone)) problems.push('a reachable contact number');
-  if (!isValidEmail(email)) problems.push('a valid parent email');
-
-  if (problems.length) {
+  const checked = validateNotify(body, config);
+  if (!checked.ok) {
     res.status(400).json({
       ok: false,
-      error: 'Please add ' + (problems.length > 1
-        ? problems.slice(0, -1).join(', ') + ' and ' + problems[problems.length - 1]
-        : problems[0]) + '.',
-      fields: {
-        name: name.length < 2 ? 'Please add the student\u2019s full name.' : undefined,
-        phone: isValidPhone(phone) ? undefined : 'Please add a reachable contact number.',
-        email: isValidEmail(email) ? undefined : 'Please add a valid parent email.'
-      }
+      stored: false,
+      error: Object.values(checked.errors)[0] || 'Please check the submitted details.',
+      fields: checked.errors
     });
     return;
   }
 
-  if (clean(body.website, 100)) {
-    res.status(200).json({ ok: true });
-    return;
-  }
+  const requestId = checked.data.requestId;
+  try {
+    const saved = await sendToAppsScript(
+      'notify',
+      checked.data,
+      { ip: clientIp(req), contact: checked.data.guardianEmail },
+      config
+    );
 
-  // The pool issues its own reference now. Before this a waitlist request could
-  // only be identified by a name and a phone number, and two children in one
-  // family produced two requests nobody could tell apart.
-  const reference = makeReference('pool');
-
-  const message = waitlistNotification({
-    reference,
-    name,
-    phone,
-    email,
-    interest,
-    submittedAt: nowManila()
-  });
-
-  const result = await sendMail({
-    ...message,
-    to: message.to === 'school' ? config.schoolEmail : message.to,
-    reason: 'waitlist'
-  });
-
-  if (!result.ok && !config.dryRun) {
-    console.warn('[notify] mail service unavailable — accepted without sending', {
-      error: result.error
+    console.log('[notify] stored', {
+      requestId,
+      reference: saved.reference,
+      duplicate: saved.duplicate === true
     });
-    res.status(200).json({ ok: true, queued: true, reference });
-    return;
-  }
 
-  res.status(200).json({ ok: true, reference });
+    res.status(200).json({
+      ok: true,
+      stored: true,
+      requestId,
+      reference: saved.reference,
+      duplicate: saved.duplicate === true,
+      message: 'Your contact details were saved for this program update.'
+    });
+  } catch (error) {
+    const code = (error && error.code) || 'WEBHOOK_FAILED';
+    console.error('[notify] not stored', { requestId, code });
+    if (code === 'RATE_LIMITED') res.setHeader('Retry-After', '600');
+    res.status(statusFor(code)).json({
+      ok: false,
+      stored: false,
+      requestId,
+      error: error && error.message ? error.message : publicError(code)
+    });
+  }
 };

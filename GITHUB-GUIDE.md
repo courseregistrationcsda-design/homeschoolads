@@ -101,12 +101,13 @@ The live ad is only ever affected by what's on `main`.
 
 ---
 
-## Where your secrets live
+## Where integration secrets live
 
-**Never** put the Gmail app password in a file in this repo. It belongs in
-Vercel → Settings → Environment Variables (`SMTP_PASS`). The file
-`.env.example` shows the variable *names* with placeholder values — that's safe
-to commit, and it's already there.
+**Never** put a webhook secret, Apps Script deployment URL, Google credential,
+or Vercel token in this repository. The dedicated webhook secret belongs only
+in Vercel’s encrypted Environment Variables and the new isolated Apps Script
+project’s Script Properties. `.env.example` contains names and disabled
+placeholders only. Follow `PRIVATE-SETUP.md`; no Gmail app password is used.
 
 ---
 

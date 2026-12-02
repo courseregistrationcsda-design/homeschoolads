@@ -1,15 +1,14 @@
 'use strict';
 
 /**
- * Local preview server — mirrors what Vercel does, so `/api/enroll` and
- * `/api/notify` work exactly like production before you deploy.
+ * Local preview server — mirrors Vercel routing for `/api/config`,
+ * `/api/enroll` and `/api/notify` before an authorized owner deploys.
  *
- *   npm install
- *   cp .env.example .env      (then fill in SMTP_USER / SMTP_PASS, or set EMAIL_DRY_RUN=true)
+ *   cp .env.example .env      (use only placeholders or a local mock webhook)
  *   npm run dev
  *
- * Zero dependencies beyond the API's own (nodemailer). Static files are served
- * from the repo root; /api/* hits the same handlers Vercel uses.
+ * The server has no third-party runtime dependencies. Static files are served
+ * from the repo root; /api/* invokes the same handlers Vercel uses.
  */
 
 const http = require('http');
@@ -57,6 +56,7 @@ const MIME = {
 };
 
 const API = {
+  '/api/config': require('./api/config'),
   '/api/enroll': require('./api/enroll'),
   '/api/notify': require('./api/notify')
 };
@@ -143,11 +143,10 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  const cfg = { dryRun: String(process.env.EMAIL_DRY_RUN).toLowerCase() === 'true' };
+  const { getSubmissionConfig } = require('./lib/config');
+  const cfg = getSubmissionConfig();
   console.log(`\n  CSDA ad running at http://localhost:${PORT}`);
-  console.log(`  School inbox: ${process.env.SCHOOL_EMAIL || 'horizonenrollments.csda@gmail.com'}`);
-  console.log(
-    `  Email mode:   ${cfg.dryRun || !process.env.SMTP_PASS ? 'DRY RUN (logs only, nothing sent)' : 'LIVE via ' + (process.env.SMTP_HOST || 'smtp.gmail.com')}`
-  );
-  console.log(`  Try it: open the ad → Enroll in Term 1 → Reserve My Slot\n`);
+  console.log(`  Secure submissions: ${cfg.ready ? 'ENABLED' : 'DISABLED'}`);
+  if (!cfg.ready) console.log(`  Setup still required: ${cfg.missing.join(', ')}`);
+  console.log('  Try it: open the ad → Enroll → Request enrollment\n');
 });
