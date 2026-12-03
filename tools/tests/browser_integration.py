@@ -129,7 +129,8 @@ def start_app(port, webhook_port, enabled=True):
         "CDA_APPS_SCRIPT_URL": f"http://127.0.0.1:{webhook_port}/webhook",
         "CDA_ALLOW_INSECURE_WEBHOOK": "true",
         "CDA_WEBHOOK_SECRET": SECRET,
-        "CDA_PRIVACY_POLICY_URL": "https://privacy.h01-csda.ph/notice",
+        "CDA_PUBLIC_CONTACT_EMAIL": "registration@csda.edu.ph",
+        "CDA_PRIVACY_POLICY_URL": "https://privacy.csda-course-registration.ph/notice",
         "CDA_PRIVACY_NOTICE_VERSION": "2027-01",
         "CDA_DATA_RETENTION_DAYS": "120",
         "CDA_PRIVACY_APPROVED": "true" if enabled else "false",
@@ -279,6 +280,8 @@ async def run_browser(enabled_port, disabled_port, state):
               hasAttestation: Boolean(document.getElementById('f-guardian-attestation')),
               hasConsent: Boolean(document.getElementById('f-privacy-consent')),
               policy: document.querySelector('#enroll-form [data-privacy-link]').href,
+              contactHref: document.querySelector('[data-contact-email]').href,
+              contactText: document.querySelector('[data-contact-email-text]').textContent.trim(),
               errors: __testErrors
             };
           })()
@@ -287,7 +290,9 @@ async def run_browser(enabled_port, disabled_port, state):
         assert ready["label"] == "Send enrollment request", ready
         assert not ready["hasStudentEmail"], ready
         assert ready["hasAttestation"] and ready["hasConsent"], ready
-        assert ready["policy"] == "https://privacy.h01-csda.ph/notice", ready
+        assert ready["policy"] == "https://privacy.csda-course-registration.ph/notice", ready
+        assert ready["contactHref"] == "mailto:registration@csda.edu.ph", ready
+        assert ready["contactText"] == "registration@csda.edu.ph", ready
         assert not ready["errors"], ready
 
         # Enrollment-window boundaries and the rendered current state. This replaces

@@ -6,6 +6,7 @@ const {
   getSubmissionConfig,
   publicConfig,
   origin,
+  publicContactEmail,
   webhookSecret,
   webhookUrl
 } = require('../lib/config');
@@ -14,6 +15,7 @@ const ENV_KEYS = [
   'ALLOWED_ORIGIN',
   'CDA_APPS_SCRIPT_URL',
   'CDA_WEBHOOK_SECRET',
+  'CDA_PUBLIC_CONTACT_EMAIL',
   'CDA_PRIVACY_POLICY_URL',
   'CDA_PRIVACY_NOTICE_VERSION',
   'CDA_DATA_RETENTION_DAYS',
@@ -41,7 +43,8 @@ function validEnv(overrides = {}) {
     ALLOWED_ORIGIN: 'https://preview.example.test',
     CDA_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AbCdEf_123-xyz/exec',
     CDA_WEBHOOK_SECRET: 'a-dedicated-test-secret-that-is-longer-than-32-characters',
-    CDA_PRIVACY_POLICY_URL: 'https://privacy.h01-csda.ph/notice',
+    CDA_PUBLIC_CONTACT_EMAIL: 'registration@csda.edu.ph',
+    CDA_PRIVACY_POLICY_URL: 'https://privacy.csda-course-registration.ph/notice',
     CDA_PRIVACY_NOTICE_VERSION: '2027-01',
     CDA_DATA_RETENTION_DAYS: '120',
     CDA_PRIVACY_APPROVED: 'true',
@@ -77,6 +80,7 @@ test('placeholders cannot enable production collection', () => {
   withEnv(validEnv({
     CDA_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/REPLACE_WITH_NEW_DEPLOYMENT_ID/exec',
     CDA_WEBHOOK_SECRET: 'replace-with-a-dedicated-random-secret-at-least-32-characters',
+    CDA_PUBLIC_CONTACT_EMAIL: 'pending-contact@example.invalid',
     CDA_PRIVACY_POLICY_URL: 'https://example.invalid/privacy-draft',
     CDA_PRIVACY_NOTICE_VERSION: 'pending-approval',
     CDA_DATA_RETENTION_DAYS: '0'
@@ -85,6 +89,7 @@ test('placeholders cannot enable production collection', () => {
     assert.equal(config.ready, false);
     assert.ok(config.missing.includes('CDA_APPS_SCRIPT_URL'));
     assert.ok(config.missing.includes('CDA_WEBHOOK_SECRET'));
+    assert.ok(config.missing.includes('CDA_PUBLIC_CONTACT_EMAIL'));
     assert.ok(config.missing.includes('CDA_PRIVACY_POLICY_URL'));
     assert.ok(config.missing.includes('CDA_PRIVACY_NOTICE_VERSION'));
     assert.ok(config.missing.includes('CDA_DATA_RETENTION_DAYS'));
@@ -101,6 +106,16 @@ test('allowed origins require HTTPS except loopback development', () => {
   assert.equal(origin('http://127.0.0.1:9000'), 'http://127.0.0.1:9000');
   assert.equal(origin('http://ads.example.test'), '');
   assert.equal(origin('javascript:alert(1)'), '');
+});
+
+test('public contact email rejects placeholders and reserved domains', () => {
+  assert.equal(publicContactEmail('Registration@CSDA.edu.ph'), 'registration@csda.edu.ph');
+  assert.equal(publicContactEmail('pending-contact@example.invalid'), '');
+  assert.equal(publicContactEmail('team@school.example.org'), '');
+  assert.equal(publicContactEmail('not-an-email'), '');
+  withEnv(validEnv({ CDA_PUBLIC_CONTACT_EMAIL: '' }), () => {
+    assert.ok(getSubmissionConfig().missing.includes('CDA_PUBLIC_CONTACT_EMAIL'));
+  });
 });
 
 test('webhook URL accepts only Apps Script /exec unless explicit local-test override is on', () => {
@@ -126,9 +141,13 @@ test('public configuration exposes privacy metadata but no operational secret or
     const output = publicConfig(getSubmissionConfig());
     assert.deepEqual(output, {
       submissionsEnabled: true,
+      operator: {
+        name: 'Course Registration CSDA',
+        contactEmail: 'registration@csda.edu.ph'
+      },
       privacy: {
         approved: true,
-        policyUrl: 'https://privacy.h01-csda.ph/notice',
+        policyUrl: 'https://privacy.csda-course-registration.ph/notice',
         version: '2027-01',
         retentionDays: 120
       }

@@ -2,15 +2,15 @@
 
 This repository has no build step. Vercel serves `index.html` and executes the three functions under `/api`.
 
-Production deployment must be performed by an authorized H01/GitHub/Vercel owner. Do not deploy from an unapproved account and do not change H01’s existing Apps Script projects or email flows.
+Production deployment must be performed by authorized Course Registration CSDA, GitHub, and Vercel owners. Do not deploy from an unapproved account. The workflow is modeled on H01, but it must not change or connect to H01’s existing Apps Script projects or email flows.
 
 ## Required architecture
 
-- New isolated Apps Script project under the authorized H01 Google account
+- New isolated Apps Script project under the authorized Course Registration CSDA Google account
 - New separate spreadsheet
 - Tabs named exactly `enrollments` and `notifyme`
 - Dedicated HMAC secret shared only by Vercel and the new Apps Script project
-- Approved public privacy-policy URL, notice version, and positive retention period
+- Approved public contact email, privacy-policy URL, notice version, and positive retention period
 - Vercel Preview verification before Production
 
 See [`PRIVATE-SETUP.md`](PRIVATE-SETUP.md) for the full owner checklist.
@@ -40,7 +40,7 @@ Use authorized test identities and verify all of the following:
 1. `/api/config` returns `submissionsEnabled: true` only when every required setting is valid.
 2. Enrollment appends one row to `enrollments` before the UI shows success.
 3. Repeating the same request ID with unchanged details returns the same reference and does not append or email twice; changed details under that ID return a conflict.
-4. Guardian confirmation goes only to the guardian; the staff alert goes to the configured H01 inbox.
+4. Guardian confirmation goes only to the guardian; the staff alert goes to the privately configured CSDA inbox.
 5. Partial email failure still reports durable storage and records separate delivery states.
 6. Notify-me appends to `notifyme`, contains no child name, and sends no immediate email.
 7. Wrong signatures, stale envelopes, bad consent versions, changed headers, and rate-limit excesses are rejected.

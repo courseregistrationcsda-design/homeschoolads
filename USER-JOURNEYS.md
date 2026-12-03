@@ -70,8 +70,8 @@ Help, the saved-request receipt, and the printed brochure.
 > the 3rd session onward, no refund is due.
 >
 > To request a refund, call **Noelle Quitos** on **0956 5977 279** or
-> **Jofel Valencia** on **0925 787 4791**, message us on Messenger, or email
-> horizonenrollments.csda@gmail.com.
+> **Jofel Valencia** on **0925 787 4791**, message us on Messenger, or use the
+> approved public contact email supplied by the live Vercel configuration.
 
 The Fees heading carries the headline while shut: *"Before the 3rd session ·
 50% back"*, so the shape of the policy is legible without opening anything.
@@ -116,7 +116,7 @@ the **names** and keeps both numbers — measured at 320, each number renders
 
 Both numbers now appear in the refund text on Fees and Help, on the receipt,
 and in the brochure. Saved-request email delivery is owned by the isolated Apps
-Script integration and routes replies through the privately configured H01 inbox.
+Script integration and routes replies through the privately configured CSDA inbox.
 
 The app bar keeps the logo link to the Facebook Page and a Messenger button
 beside it, so a parent can reach a person from any screen without opening Help.
@@ -189,8 +189,8 @@ notice appears), early bird Jan 1–15, first session Mar 12.
   Jofel Valencia keeps 0925 787 4791. Help shows a call row each, and the "look
   for X or Y" sentence is gone from every surface.
 - **How to pay**, five steps in order on Fees, with the warning above the
-  account. Payment is not requested until H01 reviews and confirms enrollment.
-- **Saved-request correspondence goes only to the guardian**, with H01 staff
+  account. Payment is not requested until the CSDA team reviews and confirms enrollment.
+- **Saved-request correspondence goes only to the guardian**, with CSDA staff
   notified separately after the row is durably stored.
 - **Program updates issue a `NOTIFY-` reference** only after guardian contact and
   term interest are saved in the separate `notifyme` tab; no immediate email is sent.

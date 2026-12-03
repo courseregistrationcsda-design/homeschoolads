@@ -55,6 +55,14 @@ test('notify-me collects guardian contact and term interest, not child identity'
   assert.match(html, /No immediate email is sent for this request/);
 });
 
+test('independent operator and public contact come from the reviewed configuration', () => {
+  assert.doesNotMatch(html, /\bH01\b/);
+  assert.doesNotMatch(html, /horizonenrollments\.csda@gmail\.com/i);
+  assert.match(html, /Course Registration CSDA may use these details/);
+  assert.match(html, /data\.operator && data\.operator\.contactEmail/);
+  assert.match(html, /data-contact-email/);
+});
+
 test('success wording is storage-truthful and contains no unsupported reservation action', () => {
   assert.match(html, /Enrollment request saved/);
   assert.match(html, /securely saved/);

@@ -102,9 +102,9 @@ function createHarness() {
     CDA_PRIVACY_APPROVED: 'true',
     CDA_SPREADSHEET_ID: 'sheet-test-id',
     CDA_WEBHOOK_SECRET: SECRET,
-    CDA_STAFF_EMAIL: 'horizonenrollments.csda@gmail.com',
-    CDA_SENDER_NAME: 'H01 Creative Digital Arts',
-    CDA_PRIVACY_POLICY_URL: 'https://privacy.h01-csda.ph/notice',
+    CDA_STAFF_EMAIL: 'registration@csda.edu.ph',
+    CDA_SENDER_NAME: 'Creative Digital Arts',
+    CDA_PRIVACY_POLICY_URL: 'https://privacy.csda-course-registration.ph/notice',
     CDA_PRIVACY_NOTICE_VERSION: '2027-01',
     CDA_DATA_RETENTION_DAYS: '120'
   });
@@ -366,7 +366,7 @@ test('enrollment appends before mail, records partial failure, and duplicate doe
   assert.equal(row[header.indexOf('student_name')], "'=IMPORTXML(\"https://attacker.test\")");
   assert.equal(header.includes('student_email'), false);
   assert.deepEqual(state.mail.map((message) => message.to), [
-    'horizonenrollments.csda@gmail.com',
+    'registration@csda.edu.ph',
     'guardian@example.test'
   ]);
 });

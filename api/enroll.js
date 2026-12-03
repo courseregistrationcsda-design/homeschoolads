@@ -84,7 +84,7 @@ module.exports = async function handler(req, res) {
       staffEmailSent,
       message: allMailSent
         ? 'Your enrollment request was saved and the confirmation emails were sent.'
-        : 'Your enrollment request was saved. Email delivery was not fully confirmed; H01 staff can review the saved request.'
+        : 'Your enrollment request was saved. Email delivery was not fully confirmed; CSDA staff can review the saved request.'
     });
   } catch (error) {
     const code = (error && error.code) || 'WEBHOOK_FAILED';

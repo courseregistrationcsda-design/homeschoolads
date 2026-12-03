@@ -313,7 +313,7 @@ module.exports = (D, K) => {
     </div>
     <div>
       <span>Enroll or ask a question</span>
-      <b>horizonenrollments.csda@gmail.com</b>
+      <b>Use the approved email on the live enrollment page</b>
     </div>
     <div>
       <span>Campus</span>
@@ -354,7 +354,7 @@ module.exports = (D, K) => {
       <ul>
         <li><b>Call</b> ${C[0].phone} &mdash; ${C[0].name}</li>
         <li><b>Call</b> ${C[1].phone} &mdash; ${C[1].name}</li>
-        <li><b>Email</b> horizonenrollments.csda@gmail.com</li>
+        <li><b>Online</b> Use the approved email on the live enrollment page</li>
         <li><b>Visit</b> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</li>
       </ul>
       <p class="back-refund"><b>Refunds</b> are applicable only before the 3rd session.

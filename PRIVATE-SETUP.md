@@ -1,6 +1,6 @@
 # Authorized-owner setup — isolated Creative Digital Arts intake
 
-This guide contains no secret values. Complete it privately in the authorized H01 Google and Vercel accounts. Do not paste deployment URLs, webhook secrets, Google credentials, Vercel tokens, or test-family data into chat, commits, issues, or screenshots.
+This guide contains no secret values. Complete it privately in the authorized Course Registration CSDA Google and Vercel accounts. The email workflow is modeled on H01, but this prototype uses no H01 account, Sheet, script, trigger, credential, or inbox. Do not paste deployment URLs, webhook secrets, Google credentials, Vercel tokens, or test-family data into chat, commits, issues, or screenshots.
 
 ## 1. Confirm approvals and ownership
 
@@ -9,19 +9,20 @@ Before enabling any real collection, record the owners who approve:
 - the public privacy-policy URL;
 - the privacy-notice version;
 - the positive Sheet retention period;
-- the H01 account allowed to send the guardian and staff emails; and
-- the current staff inbox: `horizonenrollments.csda@gmail.com`.
+- the Course Registration CSDA account allowed to own the data and send guardian/staff emails;
+- the approved public contact email; and
+- the approved CSDA staff inbox.
 
 Production must remain disabled until these items are approved.
 
 ## 2. Create a separate Sheet
 
-While signed in to the authorized H01 Google account:
+While signed in to the authorized Course Registration CSDA Google account:
 
 1. Create a new blank Google Sheet specifically for this Creative Digital Arts intake.
 2. Do not reuse an enrollment, marketing, or operational Sheet.
 3. Copy the spreadsheet ID from its URL and store it privately.
-4. Restrict Sheet sharing to approved H01 staff.
+4. Restrict Sheet sharing to approved Course Registration CSDA staff.
 5. Do not manually invent the column headers; the setup function writes the exact schemas.
 
 The integration writes only to tabs named exactly:
@@ -33,7 +34,7 @@ notifyme
 
 ## 3. Create a new Apps Script project
 
-1. Create a **new standalone Apps Script project** under the same authorized H01 account.
+1. Create a **new standalone Apps Script project** under the same authorized Course Registration CSDA account.
 2. Do not open, edit, copy over, or deploy an existing H01 script.
 3. Copy `apps-script/Code.gs` into the new project.
 4. Enable manifest editing and replace the generated manifest with `apps-script/appsscript.json`.
@@ -48,8 +49,8 @@ CDA_SUBMISSIONS_ENABLED=false
 CDA_PRIVACY_APPROVED=false
 CDA_SPREADSHEET_ID=<new separate spreadsheet ID>
 CDA_WEBHOOK_SECRET=<dedicated random value, at least 32 characters>
-CDA_STAFF_EMAIL=horizonenrollments.csda@gmail.com
-CDA_SENDER_NAME=H01 Creative Digital Arts
+CDA_STAFF_EMAIL=<approved CSDA staff inbox>
+CDA_SENDER_NAME=Creative Digital Arts
 CDA_PRIVACY_POLICY_URL=<approved public HTTPS URL>
 CDA_PRIVACY_NOTICE_VERSION=<approved immutable version>
 CDA_DATA_RETENTION_DAYS=<approved positive whole number>
@@ -77,9 +78,9 @@ The webhook refuses to write if either required tab is missing or if its header 
 ## 4. Deploy the new web app
 
 1. Select **Deploy → New deployment → Web app**.
-2. Execute as the authorized H01 project owner.
+2. Execute as the authorized Course Registration CSDA project owner.
 3. Choose the narrowest access setting that still permits the Vercel server to call the endpoint without interactive Google login. In standard Apps Script deployments this is commonly **Anyone**.
-4. If H01 policy prohibits that access setting, stop and request an authenticated server-to-server design; do not modify the code to bypass the HMAC check.
+4. If Course Registration CSDA policy prohibits that access setting, stop and request an authenticated server-to-server design; do not modify the code to bypass the HMAC check.
 5. Deploy and copy the URL ending in `/exec` privately.
 
 The web-app URL is reachable publicly by design, but writes still require a fresh HMAC-signed envelope. Treat the URL as operationally sensitive anyway.
@@ -92,12 +93,15 @@ In the Vercel project’s **Preview** environment, add:
 ALLOWED_ORIGIN=<exact HTTPS Preview origin>
 CDA_APPS_SCRIPT_URL=<new /exec URL>
 CDA_WEBHOOK_SECRET=<same dedicated secret>
+CDA_PUBLIC_CONTACT_EMAIL=<approved public CSDA contact email>
 CDA_PRIVACY_POLICY_URL=<approved public HTTPS URL>
 CDA_PRIVACY_NOTICE_VERSION=<same approved version>
 CDA_DATA_RETENTION_DAYS=<same approved positive whole number>
 CDA_PRIVACY_APPROVED=false
 CDA_SUBMISSIONS_ENABLED=false
 ```
+
+`CDA_PUBLIC_CONTACT_EMAIL` is intentionally returned by `/api/config` and shown to visitors. It may match `CDA_STAFF_EMAIL` only when that inbox is approved for both public contact and private staff alerts. Do not put a private-only inbox there.
 
 Do not set `CDA_ALLOW_INSECURE_WEBHOOK` in Vercel.
 
@@ -122,7 +126,7 @@ After the privacy owner approves the URL, version, retention period, and test pr
    - the approved notice version and consent time are present;
    - no student-email column or value exists;
    - the guardian receives the saved-request message;
-   - `horizonenrollments.csda@gmail.com` receives the staff message; and
+   - the privately configured CSDA staff inbox receives the staff message; and
    - the message correctly states that no seat is reserved or confirmed.
 7. Repeat the same request ID and unchanged payload through the controlled test harness; confirm there is still one row and no duplicate mail. Then change the payload under that same ID and confirm it is rejected as an idempotency conflict.
 8. Submit one notify-me request and confirm:
@@ -154,7 +158,8 @@ Final checklist:
 
 - [ ] new Apps Script project, not an existing H01 project
 - [ ] new separate Sheet with exact schemas
-- [ ] current H01 staff inbox configured in Script Properties
+- [ ] approved CSDA staff inbox configured in Script Properties
+- [ ] approved public contact email configured in Vercel
 - [ ] approved public privacy URL
 - [ ] matching immutable notice version in both systems
 - [ ] matching positive retention period in both systems

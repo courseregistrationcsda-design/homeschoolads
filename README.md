@@ -33,7 +33,7 @@ Browser
 3. Apps Script verifies the signature and consent configuration, applies shared rate limits, obtains a script lock, checks the request ID plus payload fingerprint, and appends the record to `enrollments`. Reusing an ID with changed details is rejected instead of returning a misleading receipt.
 4. Only after the row is stored, Apps Script attempts:
    - a saved-request confirmation to the **parent/guardian**; and
-   - a staff notification to the privately configured H01 inbox.
+   - a staff notification to the privately configured CSDA inbox.
 5. Email outcomes are stored separately and can be retried by an owner-installed maintenance trigger.
 
 A successful UI state requires `ok: true` **and** `stored: true`. A network failure, timeout, schema error, or unconfigured backend is never converted into local success. The browser does not cache submitted PII in `localStorage`.
@@ -111,10 +111,10 @@ Vercel is required for the `/api/*` functions. A static-only host such as GitHub
 
 Authorized owners should follow [`PRIVATE-SETUP.md`](PRIVATE-SETUP.md). In summary:
 
-1. Create a new separate Google Sheet and new Apps Script project under the authorized H01 account.
-2. Create tabs named exactly `enrollments` and `notifyme`, then run `setupCdaSheets()`.
+1. Create a new separate Google Sheet and standalone Apps Script project under the authorized Course Registration CSDA account.
+2. Add the private Sheet ID, then run `setupCdaSheets()` to create the exact `enrollments` and `notifyme` schemas.
 3. Add Script Properties privately, deploy a new web app, and copy its `/exec` URL.
-4. Add the matching Vercel variables privately for a Preview environment.
+4. Add the matching Vercel variables—including the approved public contact email—privately for a Preview environment.
 5. Keep both approval switches off while testing.
 6. Obtain school approval for the public policy URL, notice version, and positive retention period.
 7. Verify storage, idempotency, email outcomes, no-email notify behavior, and retention in Preview.
@@ -133,4 +133,4 @@ Do not paste secret values into issues, commits, screenshots, chat, or documenta
 
 ## Existing H01 systems
 
-This code is designed for a newly created Apps Script project and a newly created Sheet. Do not paste it into an existing H01 project or reuse an existing H01 Sheet. The only shared identity is the authorized Google account and the privately configured current H01 staff inbox.
+The email workflow is modeled on H01’s confirmed-storage-first pattern, but this prototype is independently owned by Course Registration CSDA. Use a newly created Apps Script project, Sheet, sender account, staff inbox configuration, webhook secret, and deployment. Do not paste this code into an existing H01 project, reuse an H01 Sheet, or connect to H01 triggers, credentials, or production email handlers.

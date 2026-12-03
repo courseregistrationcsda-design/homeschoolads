@@ -114,8 +114,10 @@ placeholders only. Follow `PRIVATE-SETUP.md`; no Gmail app password is used.
 ## Quick reference
 
 ```
-Repo:      github.com/courseregistrationcsda-design/homeschoolads
-Branch:    main  ← the only one
-Live site: deployed by Vercel from main
-Emails:    horizonenrollments.csda@gmail.com
+Repo:           github.com/courseregistrationcsda-design/homeschoolads
+Production:     main
+Preview work:   reviewed feature branches and Draft PRs
+Live site:      deployed by Vercel from main
+Public contact: CDA_PUBLIC_CONTACT_EMAIL in Vercel
+Staff inbox:    CDA_STAFF_EMAIL in Apps Script Properties
 ```

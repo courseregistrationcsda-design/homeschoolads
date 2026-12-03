@@ -2133,9 +2133,9 @@
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
        PHP 4,680 on site with the early-bird rate for the term's first 15 days —
        for Term 1, December 1 to 15, 2026.</p>
-    <p class="noscript-lead">Enrollment is by email: write to
-       <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
-       with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
+    <p class="noscript-lead">For enrollment help, call Noelle Quitos on 0956 5977 279 or
+       Jofel Valencia on 0925 787 4791, or use the approved contact options on the live page.
+       A registrar will confirm availability before any payment is due.</p>
   </div>
 </noscript>
 <div class="app-shell">
@@ -2381,9 +2381,9 @@
                gave one number and two names, so a parent asking for Noelle
                reached Jofel and hung up. -->
           <div class="contact-card__lines" id="contact-lines"><!-- filled from CONFIG.contacts --></div>
-          <a class="contact-card__pill" href="mailto:horizonenrollments.csda@gmail.com">
+          <a class="contact-card__pill" href="#" data-contact-email hidden>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6h16.8a1.2 1.2 0 0 1 1.2 1.2v9.6a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2V7.2A1.2 1.2 0 0 1 3.6 6zm.4 2.1v8.3h16V8.1l-7.5 5.1a1 1 0 0 1-1 0z"/></svg>
-            horizonenrollments.csda@gmail.com
+            <span data-contact-email-text>Approved CSDA contact</span>
           </a>
           <a class="contact-card__pill" href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 0 0 2.4 12a9.4 9.4 0 0 0 3.8 7.6v3l3.4-1.9a10.5 10.5 0 0 0 2.4.3A9.6 9.6 0 0 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm.9 12.9-2.5-2.6-4.7 2.6 5.2-5.5 2.5 2.6 4.6-2.6z"/></svg>
@@ -2628,7 +2628,7 @@
      requests send no immediate email. Relative URLs work on any approved host.
      ──────────────────────────────────────────────── */
   const CONFIG = {
-    schoolEmail: 'horizonenrollments.csda@gmail.com',
+    schoolEmail: '',
     endpoints: {
       enroll: '/api/enroll',
       notify: '/api/notify'
@@ -2646,14 +2646,14 @@
         phone: '0925 787 4791', dial: '+639257874791' }
     ],
 
-    /* Money only moves after H01 has reviewed and confirmed enrollment. The
+    /* Money only moves after the CSDA team has reviewed and confirmed enrollment. The
        order in `steps` is the policy, not a layout choice: call first, deposit
        second. CSDA will never ask for a deposit to a personal account. */
     payment: {
       bank: 'Security Bank Corporation',
       accountName: 'Cordillera School of Digital Arts, Inc.',
       accountNumber: '0000007820893',
-      warning: 'Before you send money: do not send money before H01 has reviewed '
+      warning: 'Before you send money: do not send money before the CSDA team has reviewed '
         + 'and confirmed the enrollment request. CSDA will never ask you to deposit '
         + 'to a personal account.',
       steps: [
@@ -2667,7 +2667,7 @@
   };
 
   /* Public readiness comes from /api/config. The API defaults to disabled until
-     H01 approves the privacy notice, retention period, Apps Script deployment
+     Course Registration CSDA approves the privacy notice, retention period, Apps Script deployment
      and separate Sheet schema. No secret is returned to the browser. */
   const SUBMISSION_STATE = {
     loaded: false,
@@ -2675,8 +2675,38 @@
     policyUrl: '',
     privacyVersion: '',
     retentionDays: 0,
-    message: 'Requests remain disabled until H01 completes privacy and delivery setup.'
+    message: 'Requests remain disabled until Course Registration CSDA completes privacy and delivery setup.'
   };
+
+  function refreshPublicContact(root = document) {
+    root.querySelectorAll('[data-contact-email]').forEach(link => {
+      const email = CONFIG.schoolEmail;
+      link.hidden = !email;
+      if (!email) {
+        link.href = '#';
+        return;
+      }
+      link.href = `mailto:${email}`;
+      const label = link.querySelector('[data-contact-email-text]');
+      if (label) label.textContent = email;
+    });
+    root.querySelectorAll('[data-inline-contact-email]').forEach(container => {
+      container.replaceChildren();
+      if (!CONFIG.schoolEmail) {
+        container.textContent = 'use the approved contact options at the top of the Help screen';
+        return;
+      }
+      container.append('email ');
+      const link = document.createElement('a');
+      link.href = `mailto:${CONFIG.schoolEmail}`;
+      link.textContent = CONFIG.schoolEmail;
+      container.append(link);
+    });
+  }
+
+  function contactEmailMarkup() {
+    return '<span data-inline-contact-email>use the approved contact options at the top of the Help screen</span>';
+  }
 
   function newRequestId() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -2700,7 +2730,7 @@
       <legend>Privacy &amp; authorization</legend>
       ${guardian}
       <label class="consent-check"><input type="checkbox" id="${consentId}" />
-        <span>I agree that H01 may use these details to process this request under the
+        <span>I agree that Course Registration CSDA may use these details to process this request under the
           <a href="#" data-privacy-link target="_blank" rel="noopener noreferrer">approved privacy notice</a>.</span>
       </label>
       <p class="consent-retention" data-retention-copy>Privacy approval and retention details are pending.</p>
@@ -2750,6 +2780,7 @@
       const data = await response.json();
       SUBMISSION_STATE.loaded = true;
       SUBMISSION_STATE.enabled = response.ok && data.submissionsEnabled === true;
+      CONFIG.schoolEmail = data.operator && data.operator.contactEmail || '';
       SUBMISSION_STATE.policyUrl = data.privacy && data.privacy.policyUrl || '';
       SUBMISSION_STATE.privacyVersion = data.privacy && data.privacy.version || '';
       SUBMISSION_STATE.retentionDays = Number(data.privacy && data.privacy.retentionDays || 0);
@@ -2757,9 +2788,11 @@
     } catch (error) {
       SUBMISSION_STATE.loaded = true;
       SUBMISSION_STATE.enabled = false;
+      CONFIG.schoolEmail = '';
       SUBMISSION_STATE.message = 'Requests are unavailable because secure saving could not be verified.';
     }
     refreshSubmissionGates();
+    refreshPublicContact();
   }
 
   /* The main line is a registrar's line — never a third number nobody answers. */
@@ -3008,7 +3041,7 @@
   const shortDate = prettyDate;
 
   // The first payment is not tied to a calendar date. Stage 1 becomes due only
-  // after H01 confirms enrollment and sends payment instructions; the quoted
+  // after the CSDA team confirms enrollment and sends payment instructions; the quoted
   // schedule is backstopped by the first session.
   const FIRST_PAYMENT_GRACE_DAYS = 3;
 
@@ -3026,7 +3059,7 @@
       graceDays: FIRST_PAYMENT_GRACE_DAYS,
       latest: TERM_START,
       label: 'After enrollment confirmation',
-      note: 'within ' + FIRST_PAYMENT_GRACE_DAYS + ' days of H01\u2019s instructions'
+      note: 'within ' + FIRST_PAYMENT_GRACE_DAYS + ' days of the CSDA team\u2019s instructions'
     };
 
     if (count === 1) return [first];
@@ -3156,7 +3189,7 @@
       'Based on ' + peso(rate) + ' ' + (eb.active ? '(early-bird rate)' : '(regular rate)')
       + ' for one student · ' + peso(total) + ' total across ' + pl.pct.length
       + (pl.pct.length === 1 ? ' payment' : ' payments')
-      + '. Nothing is due until H01 has confirmed enrollment and sent payment instructions. '
+      + '. Nothing is due until the CSDA team has confirmed enrollment and sent payment instructions. '
       + 'Receipt issued for every payment.';
     document.querySelectorAll('.plan-note').forEach(el => { el.textContent = noteText; });
   }
@@ -3422,7 +3455,7 @@
       title: 'Digital Illustration',
       color: '#a61c1c',
       tag: '(Create It!)',
-      desc: 'Bring characters and worlds to life with digital painting. This term opens after Term 1 — request an update if you want H01 to follow up.',
+      desc: 'Bring characters and worlds to life with digital painting. This term opens after Term 1 — request an update if you want the CSDA team to follow up.',
       points: ['Character Design','Digital Painting','Immersive Environments'],
       output: 'Output: Illustration Set',
       active: false
@@ -3736,7 +3769,7 @@
            return `<div class="soon-banner soon-banner--closed">
              <p class="soon-banner__k">Enrollment closed</p>
              <p class="soon-banner__t">${t.title} has finished taking enrollment requests for
-               this round.${next ? ' ' + next.title + ' opens next — leave a guardian contact and H01 can follow up.' : ''}</p>
+               this round.${next ? ' ' + next.title + ' opens next — leave a guardian contact and the CSDA team can follow up.' : ''}</p>
              ${next ? `<button class="soon-banner__btn" type="button" id="update-next" data-term="${next.term}">Request ${next.title} updates</button>` : ''}
            </div>`;
          }
@@ -3753,7 +3786,7 @@
          return `<div class="soon-banner">
          <p class="soon-banner__k">Not open yet</p>
          <p class="soon-banner__t">${t.title} starts ${when}. Leave a parent or guardian
-           contact and H01 can follow up when requests open.</p>
+           contact and the CSDA team can follow up when requests open.</p>
          <button class="soon-banner__btn" type="button" id="soon-jump">Request an update</button>
        </div>`;
        })()}
@@ -3761,7 +3794,7 @@
        <span class="pill" style="background:${t.color}"><span class="star"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg></span> ${t.output}</span>
        ${termDatesBlock(n)}
        <form class="form" id="notify-form" data-submission-kind="notify" novalidate>
-         <p class="update-lede" id="update-lede">Ask H01 to contact you about ${t.title}.
+         <p class="update-lede" id="update-lede">Ask the CSDA team to contact you about ${t.title}.
            This update request collects only the guardian&rsquo;s contact details and program interest;
            it does not ask for a child&rsquo;s name and sends no immediate email.</p>
          <div><label for="notify-name">Parent / guardian name</label>
@@ -3781,7 +3814,7 @@
        </form>
        <div class="success" id="notify-success">
          <div class="check">✓</div>
-         <p><strong>Contact details securely saved.</strong><br>H01 can now review your interest in ${t.title}. No immediate email is sent for this request.</p>
+         <p><strong>Contact details securely saved.</strong><br>The CSDA team can now review your interest in ${t.title}. No immediate email is sent for this request.</p>
          <p class="ref" id="notify-ref"></p>
        </div>
        <p style="margin-top:14px;font-size:var(--fs-base);color:var(--t-faint);text-align:center">
@@ -3985,7 +4018,7 @@
          </div>
          <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
          <p class="call-disclosure">
-           <strong>H01 will review this request.</strong> A CSDA registrar may call this
+           <strong>The CSDA team will review this request.</strong> A registrar may call this
            number to check the details and discuss availability. Submitting the form
            does not reserve or confirm a seat. Please make sure the number is reachable.
          </p>
@@ -4085,7 +4118,7 @@
                 for each installment. Do not send money without a receipt to match it.
               </li>
               <li>
-                <strong>Online access follows staff review.</strong> If H01 accepts the
+                <strong>Online access follows staff review.</strong> If the CSDA team accepts the
                 request, class access and the next steps are sent to the guardian before
                 the applicable session.
               </li>
@@ -4208,10 +4241,10 @@
 
       document.getElementById('enroll-summary').textContent =
         payload.discounts.sibling
-          ? 'H01 securely saved Term 1 enrollment requests for ' + firstName
+          ? 'The CSDA team securely saved Term 1 enrollment requests for ' + firstName
             + ' and ' + payload.siblingName.split(' ')[0]
             + '. Staff review is still required; no seats are reserved or confirmed.'
-          : 'H01 securely saved the Term 1 enrollment request for ' + firstName
+          : 'The CSDA team securely saved the Term 1 enrollment request for ' + firstName
             + '. Staff review is still required; no seat is reserved or confirmed.';
 
       // Record the exact choices, so the family can check them at a glance.
@@ -4283,7 +4316,7 @@
         + '<ol class="plan-schedule">'
         + planDateList.map((dt, i) => {
             const when = dt.onConfirmation
-              ? 'After H01 confirms enrollment<small>' + dt.note
+              ? 'After the CSDA team confirms enrollment<small>' + dt.note
                 + ' \u00b7 latest ' + shortDate(dt.latest) + '</small>'
               : shortDate(dt.when) + '<small>' + dt.label + ' \u00b7 ' + dt.note + '</small>';
             return '<li><span class="ps-n">' + (i + 1) + '</span>'
@@ -4311,7 +4344,7 @@
       // line only carries what it doesn't: no payment has happened yet.
       if (payload.planInstalments > 1) {
         extras.push('A receipt is issued for every payment, and no installment is due '
-          + 'until H01 confirms enrollment and provides payment instructions.');
+          + 'until the CSDA team confirms enrollment and provides payment instructions.');
       }
 
       const extraEl = document.getElementById('rc-extra');
@@ -4322,7 +4355,7 @@
         ? 'A saved-request confirmation was sent to ' + payload.guardianEmail
           + '. Staff must still review availability; nothing is charged here.'
         : 'The request is safely stored, but guardian email delivery was not confirmed. '
-          + 'H01 staff can review the saved row and follow up; nothing is charged here.';
+          + 'CSDA staff can review the saved row and follow up; nothing is charged here.';
 
       document.getElementById('enroll-ref').textContent = reference ? 'Reference: ' + reference : '';
 
@@ -5198,7 +5231,7 @@
               <span class="pl-v">${pesoLite(500)} / ${pesoLite(650)}</span></li>
           </ul>`, false, 'Sibling bundle 10% off · friend PHP 500 + 650')}
         ${acc('pay', 'What you pay, and when', `
-          <p>H01 reviews the request first. Payment is due only after staff confirm enrollment and send instructions; later installments follow the chosen plan. Every payment is receipted.</p>
+          <p>The CSDA team reviews the request first. Payment is due only after staff confirm enrollment and send instructions; later installments follow the chosen plan. Every payment is receipted.</p>
           <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
         ${acc('howtopay', 'How to pay, step by step', `
           <p class="pay-warn">${CONFIG.payment.warning}</p>
@@ -5219,7 +5252,7 @@
           <p>To request a refund, call ${CONFIG.contacts[0].name} on ${telLink(0)}
              or ${CONFIG.contacts[1].name} on ${telLink(1)}, message us on
              <a href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">Messenger</a>,
-             or email <a href="mailto:${CONFIG.schoolEmail}">${CONFIG.schoolEmail}</a>.</p>`, false,
+             or ${contactEmailMarkup()}.</p>`, false,
           'Before the 3rd session \u00b7 50% back')}
       </div>`;
   }
@@ -5268,8 +5301,8 @@
           </button>
           <div class="acc__body" id="acc2-1">
             <p><strong>1.</strong> Fill in the form in Enroll: the student, the parent or guardian, and the mode you want.</p>
-            <p><strong>2.</strong> H01 reviews availability and may call the guardian to verify the request and answer questions.</p>
-            <p><strong>3.</strong> Payment is due only after H01 confirms enrollment and sends instructions. Every payment is receipted.</p>
+            <p><strong>2.</strong> The CSDA team reviews availability and may call the guardian to verify the request and answer questions.</p>
+            <p><strong>3.</strong> Payment is due only after the CSDA team confirms enrollment and sends instructions. Every payment is receipted.</p>
           </div>
         </div>
         <div class="acc">

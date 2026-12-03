@@ -492,15 +492,15 @@ Property rather than a Node mail provider.
 > not here"*, and rang off — having done exactly what the page told them to.
 
 **Bank details** live in `CONFIG.payment` (page) and `data.json` (brochure).
-The saved-request email intentionally does not instruct a family to pay; H01
-must first review and confirm enrollment. Keep the page and brochure copies
+The saved-request email intentionally does not instruct a family to pay; the CSDA
+team must first review and confirm enrollment. Keep the page and brochure copies
 byte-identical and verify them before publishing.
 
 ---
 
 ## 7b. SOP — when a deposit screenshot lands in the inbox
 
-Whoever reads `horizonenrollments.csda@gmail.com` runs this. It is a process, not
+Whoever monitors the privately configured `CDA_STAFF_EMAIL` inbox runs this. It is a process, not
 a preference: each step exists because doing it in the other order has cost a
 family money.
 
@@ -599,13 +599,14 @@ webhook and send no live email or Sheet writes.
 | `ALLOWED_ORIGIN` | exact HTTPS browser origin (localhost HTTP only for local work) |
 | `CDA_APPS_SCRIPT_URL` | new isolated Apps Script `/exec` URL |
 | `CDA_WEBHOOK_SECRET` | dedicated matching HMAC secret, 32+ characters |
+| `CDA_PUBLIC_CONTACT_EMAIL` | approved public CSDA contact exposed by `/api/config` |
 | `CDA_PRIVACY_POLICY_URL` | approved public HTTPS notice |
 | `CDA_PRIVACY_NOTICE_VERSION` | immutable approved notice version |
 | `CDA_DATA_RETENTION_DAYS` | approved positive whole number |
 | `CDA_PRIVACY_APPROVED` | explicit privacy gate |
 | `CDA_SUBMISSIONS_ENABLED` | explicit collection gate |
 
-Apps Script has separate private properties for the Sheet ID, current H01 staff
+Apps Script has separate private properties for the Sheet ID, approved CSDA staff
 inbox, matching secret, privacy values, and matching gates.
 
 ### Deploy (Vercel + isolated Apps Script)

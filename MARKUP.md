@@ -671,7 +671,7 @@ template. Order matters: later constants consume earlier ones.
 
 ```js
 const CONFIG = {
-  schoolEmail: 'horizonenrollments.csda@gmail.com',
+  schoolEmail: '', // populated from validated /api/config public contact
   endpoints: { enroll: '/api/enroll', notify: '/api/notify' }
 };
 ```
@@ -1150,7 +1150,7 @@ GET /api/config → keep disabled unless privacy + delivery are ready
 
 The receipt echoes the validated form choices only after the server confirms
 durable storage. **The page never claims a payment was taken or a seat was
-reserved**: its payment instructions explicitly say to wait until H01 confirms
+reserved**: its payment instructions explicitly say to wait until the CSDA team confirms
 enrollment and the exact amount.
 
 ### 10.6 Modal plumbing

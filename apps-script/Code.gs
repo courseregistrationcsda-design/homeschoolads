@@ -1,12 +1,11 @@
 'use strict';
 
 /**
- * Isolated Creative Digital Arts intake for H01.
+ * Isolated Creative Digital Arts intake owned by Course Registration CSDA.
  *
- * Deploy this as a NEW Apps Script web app under the authorized H01 Google
- * account. It uses only the separate spreadsheet configured in Script
- * Properties and does not call or modify existing H01 handlers, sheets, or
- * triggers.
+ * Deploy this as a NEW Apps Script web app under its authorized Google account.
+ * It uses only the separate spreadsheet configured in Script Properties and
+ * does not call or modify existing H01 handlers, sheets, or triggers.
  */
 
 const CDA_PROTOCOL_VERSION = 1;
@@ -323,7 +322,7 @@ function cdaProcessNotify_(data) {
 function cdaSendAndRecordEnrollment_(sheet, row, data, reference, options) {
   const props = PropertiesService.getScriptProperties();
   const staffEmail = String(props.getProperty('CDA_STAFF_EMAIL') || '').trim();
-  const senderName = String(props.getProperty('CDA_SENDER_NAME') || 'H01 Creative Digital Arts').trim();
+  const senderName = String(props.getProperty('CDA_SENDER_NAME') || 'Creative Digital Arts').trim();
   const policyUrl = String(props.getProperty('CDA_PRIVACY_POLICY_URL') || '').trim();
   const retentionDays = Number(props.getProperty('CDA_DATA_RETENTION_DAYS') || 0);
   if (
@@ -623,7 +622,7 @@ function cdaParentMessage_(data, reference, policyUrl, retentionDays) {
     '',
     'Hello ' + data.guardianName + ',',
     '',
-    'H01 received the Creative Digital Arts enrollment request for ' + data.studentName + '.',
+    'The CSDA team received the Creative Digital Arts enrollment request for ' + data.studentName + '.',
     'This is a request for staff review. It does not reserve or confirm a seat.',
     '',
     'Reference: ' + reference,
@@ -633,8 +632,8 @@ function cdaParentMessage_(data, reference, policyUrl, retentionDays) {
     '',
     'What happens next:',
     '1. A registrar reviews availability and the submitted details.',
-    '2. H01 contacts you using the phone number or email you provided.',
-    '3. Do not send payment until H01 confirms availability and the exact amount.',
+    '2. The CSDA team contacts you using the phone number or email you provided.',
+    '3. Do not send payment until the CSDA team confirms availability and the exact amount.',
     '',
     'The submitted data is retained for up to ' + retentionDays + ' days under the approved privacy notice:',
     policyUrl
@@ -642,7 +641,7 @@ function cdaParentMessage_(data, reference, policyUrl, retentionDays) {
   const html = '<div style="font-family:Arial,sans-serif;color:#221a3a;line-height:1.6">' +
     '<p style="color:#a54055;font-weight:700">REQUEST RECEIVED</p>' +
     '<h1 style="font-size:22px">Thanks, ' + cdaHtml_(firstName) + '. Your request was saved.</h1>' +
-    '<p>H01 received the Creative Digital Arts enrollment request for <strong>' + cdaHtml_(data.studentName) + '</strong>.</p>' +
+    '<p>The CSDA team received the Creative Digital Arts enrollment request for <strong>' + cdaHtml_(data.studentName) + '</strong>.</p>' +
     '<p style="padding:12px;background:#fff4e8;border-left:4px solid #d98324"><strong>This does not reserve or confirm a seat.</strong> A registrar must review availability and contact you.</p>' +
     '<p><strong>Reference:</strong> ' + cdaHtml_(reference) + '<br>' +
     '<strong>Grade:</strong> ' + cdaHtml_(data.grade) + '<br>' +
@@ -650,8 +649,8 @@ function cdaParentMessage_(data, reference, policyUrl, retentionDays) {
     '<strong>Program / term:</strong> ' + cdaHtml_(data.term) + '</p>' +
     '<h2 style="font-size:17px">What happens next</h2><ol>' +
     '<li>A registrar reviews availability and the submitted details.</li>' +
-    '<li>H01 contacts you using the phone number or email you provided.</li>' +
-    '<li>Do not send payment until H01 confirms availability and the exact amount.</li>' +
+    '<li>The CSDA team contacts you using the phone number or email you provided.</li>' +
+    '<li>Do not send payment until the CSDA team confirms availability and the exact amount.</li>' +
     '</ol><p style="font-size:12px;color:#666">Submitted data is retained for up to ' + cdaHtml_(retentionDays) +
     ' days. <a href="' + cdaHtml_(policyUrl) + '">Read the approved privacy notice</a>.</p></div>';
   return { subject: subject, text: text, html: html };
