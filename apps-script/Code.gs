@@ -73,7 +73,7 @@ function doGet() {
   const props = PropertiesService.getScriptProperties();
   return cdaJson_({
     ok: true,
-    service: 'h01-cda-intake',
+    service: 'creative-digital-arts-intake',
     enabled:
       cdaTrue_(props.getProperty('CDA_SUBMISSIONS_ENABLED')) &&
       cdaTrue_(props.getProperty('CDA_PRIVACY_APPROVED')),

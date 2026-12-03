@@ -259,6 +259,8 @@ test('Apps Script readiness requires both collection and privacy switches', () =
   const status = () => JSON.parse(api.getStatus().getContent());
 
   assert.equal(status().enabled, true);
+  assert.equal(status().service, 'creative-digital-arts-intake');
+  assert.doesNotMatch(status().service, /h01/i);
   properties.setProperty('CDA_PRIVACY_APPROVED', 'false');
   assert.equal(status().enabled, false);
   properties.setProperty('CDA_PRIVACY_APPROVED', 'true');
