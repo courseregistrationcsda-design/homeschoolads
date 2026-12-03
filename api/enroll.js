@@ -1,263 +1,100 @@
 'use strict';
 
-/**
- * POST /api/enroll
- *
- * Receives a Term 1 enrollment from the ad, then:
- *   1. emails the school inbox (SCHOOL_EMAIL, defaults to horizonenrollments.csda@gmail.com)
- *   2. emails the student / parent a confirmation
- *
- * Returns { ok, reference, emailSent } so the page can tell the visitor
- * the truth about whether the confirmation went out.
- */
+const { getSubmissionConfig } = require('../lib/config');
+const { applyCors, readBody, clientIp, methodGuard } = require('../lib/http');
+const { validateEnrollment } = require('../lib/validation');
+const { sendToAppsScript, publicError } = require('../lib/apps-script');
 
-const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
-const { schoolNotification, studentConfirmation } = require('../lib/templates');
-
-const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
-const VALID_MODES = ['Online', 'Face to Face'];
-const PLAN_IDS = ['full', 'two', 'three'];
-const PLAN_LABELS = { full: 'Full payment', two: 'Two installments (50/50)', three: 'Three stages (50/30/20)' };
-
-/** Cheap in-memory throttle. Per warm instance only — a speed bump, not a wall. */
-const hits = new Map();
-const WINDOW_MS = 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip) {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now - entry.start > WINDOW_MS) {
-    hits.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_PER_WINDOW;
-}
-
-// Reference numbers live in one module (lib/references.js) so the page, the
-// enrollment endpoint and the pool endpoint cannot disagree about prefixes.
-const { makeReference } = require('../lib/references');
-
-function applyCors(req, res, config) {
-  const origin = req.headers.origin || '';
-  const allowAll = !config.allowedOrigin;
-  const permitted = allowAll || origin === config.allowedOrigin;
-
-  if (permitted) {
-    res.setHeader('Access-Control-Allow-Origin', allowAll ? '*' : origin);
-    res.setHeader('Vary', 'Origin');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  return permitted;
-}
-
-function readBody(req) {
-  // Vercel parses JSON bodies automatically.
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string' && req.body.length) {
-    try {
-      return JSON.parse(req.body);
-    } catch (error) {
-      return {};
-    }
-  }
-  return {};
-}
-
-function nowManila() {
-  return new Date().toLocaleString('en-PH', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  });
+function statusFor(code) {
+  if (code === 'RATE_LIMITED') return 429;
+  if (code === 'IDEMPOTENCY_CONFLICT') return 409;
+  if (code === 'INVALID_REQUEST' || code === 'INVALID_CONSENT') return 400;
+  if (code === 'WEBHOOK_TIMEOUT') return 504;
+  if (
+    code === 'SUBMISSIONS_DISABLED' ||
+    code === 'SHEET_NOT_FOUND' ||
+    code === 'SCHEMA_MISMATCH' ||
+    code === 'SERVER_CONFIG_ERROR' ||
+    code === 'BUSY'
+  ) return 503;
+  return 502;
 }
 
 module.exports = async function handler(req, res) {
-  const config = getConfig();
+  const config = getSubmissionConfig();
 
-  if (!applyCors(req, res, config)) {
-    res.status(403).json({ ok: false, error: 'Origin not allowed' });
+  if (!applyCors(req, res, config.allowedOrigin)) {
+    res.status(403).json({ ok: false, stored: false, error: 'Origin not allowed' });
     return;
   }
-
-  if (req.method === 'OPTIONS') {
-    res.status(204).end();
-    return;
-  }
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, OPTIONS');
-    res.status(405).json({ ok: false, error: 'Method not allowed' });
-    return;
-  }
-
-  const ip =
-    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-    (req.socket && req.socket.remoteAddress) ||
-    'unknown';
-
-  if (rateLimited(ip)) {
-    res.status(429).json({
+  if (!methodGuard(req, res)) return;
+  if (!config.ready) {
+    res.status(503).json({
       ok: false,
-      error: 'Too many requests. Please wait a minute and try again.'
+      stored: false,
+      error: 'Enrollment requests are unavailable until setup and privacy approval are complete.'
     });
     return;
   }
 
   const body = readBody(req);
-
-  // ── Validate ──────────────────────────────────────────────────────────
-  const studentName = clean(body.studentName, 100);
-  const grade = clean(body.grade, 20);
-  const mode = clean(body.mode, 20);
-  const parentName = clean(body.parentName, 100);
-  const parentPhone = clean(body.parentPhone, 30);
-  const parentEmail = clean(body.parentEmail, 254);
-  const studentEmail = clean(body.studentEmail, 254);
-  const notes = clean(body.notes, 500);
-
-  // Optional pricing detail from the ad. Treated as untrusted hints only —
-  // the emails show them, nothing is charged anywhere.
-  const rawDiscounts = body.discounts && typeof body.discounts === 'object' ? body.discounts : {};
-  const discounts = {
-    earlyBird: rawDiscounts.earlyBird === true,
-    trial: rawDiscounts.trial === true,
-    sibling: rawDiscounts.sibling === true,
-    friend: rawDiscounts.friend === true
-  };
-  // A sibling enrollment is a second student, so it is validated and recorded
-  // as one rather than being a flag attached to the first.
-  const plan = PLAN_IDS.includes(String(body.plan)) ? String(body.plan) : 'full';
-  const planInstalments = Number(body.planInstalments) || 1;
-  const siblingName = rawDiscounts.sibling ? clean(body.siblingName, 120) : '';
-  const siblingGrade = rawDiscounts.sibling ? clean(body.siblingGrade, 20) : '';
-  const quotedTotal = Number.isFinite(Number(body.total)) && Number(body.total) > 0
-    ? Math.round(Number(body.total))
-    : null;
-
-  const errors = {};
-
-  if (studentName.length < 2) {
-    errors.studentName = 'Please enter the student’s full name.';
-  }
-  if (!VALID_GRADES.includes(grade)) {
-    errors.grade = 'Please choose a grade from 4 to 10.';
-  }
-  if (!VALID_MODES.includes(mode)) {
-    errors.mode = 'Please choose Online or Face to Face.';
-  }
-  if (!isValidEmail(parentEmail)) {
-    errors.parentEmail = 'Please enter a valid parent email address.';
-  }
-  // The student email is optional, but must be valid when supplied.
-  if (studentEmail && !isValidEmail(studentEmail)) {
-    errors.studentEmail = 'Please enter a valid student email address, or leave it blank.';
+  if (String(body.website || '').trim()) {
+    res.status(204).end();
+    return;
   }
 
-  if (Object.keys(errors).length) {
+  const checked = validateEnrollment(body, config);
+  if (!checked.ok) {
     res.status(400).json({
       ok: false,
-      error: 'Please check the highlighted fields.',
-      fields: errors
+      stored: false,
+      error: Object.values(checked.errors)[0] || 'Please check the submitted details.',
+      fields: checked.errors
     });
     return;
   }
 
-  // Honeypot: a hidden field humans never fill in.
-  if (clean(body.website, 100)) {
-    res.status(200).json({ ok: true, reference: makeReference('enroll'), emailSent: false });
-    return;
-  }
+  const requestId = checked.data.requestId;
+  try {
+    const saved = await sendToAppsScript(
+      'enrollment',
+      checked.data,
+      { ip: clientIp(req), contact: checked.data.guardianEmail },
+      config
+    );
+    const parentEmailSent = saved.parentEmailStatus === 'sent';
+    const staffEmailSent = saved.staffEmailStatus === 'sent';
+    const allMailSent = parentEmailSent && staffEmailSent;
 
-  const registration = {
-    reference: makeReference('enroll'),
-    studentName,
-    grade,
-    mode,
-    parentEmail,
-    studentEmail,
-    notes,
-    discounts,
-    parentName,
-    parentPhone,
-    plan,
-    planInstalments,
-    siblingName,
-    siblingGrade,
-    quotedTotal,
-    submittedAt: nowManila()
-  };
-
-  console.log('[enroll] received', {
-    reference: registration.reference,
-    grade,
-    mode
-  });
-
-  // ── Send both emails ──────────────────────────────────────────────────
-  const schoolMessage = schoolNotification(registration);
-  const studentMessage = studentConfirmation(registration);
-
-  const schoolTo =
-    schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
-
-  /* When both Resend and Gmail are configured but no domain is verified,
-     Resend can only reach the school's own address. In that case alert the
-     school through Resend (most reliable) and reach the parent through Gmail
-     (Resend cannot deliver to them without a domain). */
-  const studentChannel = config.split ? 'smtp' : undefined;
-
-  // Run in parallel; one failing must not silently swallow the other.
-  const [schoolResult, studentResult] = await Promise.all([
-    sendMail({ ...schoolMessage, to: schoolTo, reason: 'school-notification' }),
-    sendMail({ ...studentMessage, reason: 'student-confirmation', channel: studentChannel })
-  ]);
-
-  const schoolOk = schoolResult.ok;
-  const studentOk = studentResult.ok;
-
-  console.log('[enroll] done', {
-    reference: registration.reference,
-    schoolOk,
-    studentOk,
-    schoolChannel: config.provider,
-    studentChannel: studentChannel || config.provider,
-    dryRun: config.dryRun
-  });
-
-  /* If the mail service is unavailable (credentials not set yet, Gmail
-     outage, blocked egress), still accept the enrollment: the visitor gets
-     a reference number and a manual email link, and the failure is logged
-     loudly for the operator. A parent should never see a red error box. */
-  if (!schoolOk) {
-    console.warn('[enroll] mail service unavailable — accepted without sending', {
-      reference: registration.reference,
-      provider: config.provider,
-      configured:
-        config.provider === 'resend'
-          ? Boolean(config.resendKey) && !config.dryRun
-          : Boolean(process.env.SMTP_USER && process.env.SMTP_PASS) && !config.dryRun,
-      error: schoolResult.error
+    console.log('[enroll] stored', {
+      requestId,
+      reference: saved.reference,
+      duplicate: saved.duplicate === true,
+      parentEmailStatus: saved.parentEmailStatus || 'unknown',
+      staffEmailStatus: saved.staffEmailStatus || 'unknown'
     });
 
-    res.status(200).json({
+    res.status(allMailSent ? 200 : 202).json({
       ok: true,
-      reference: registration.reference,
-      emailSent: false,
-      queued: true,
-      message: 'Enrollment received.'
+      stored: true,
+      requestId,
+      reference: saved.reference,
+      duplicate: saved.duplicate === true,
+      parentEmailSent,
+      staffEmailSent,
+      message: allMailSent
+        ? 'Your enrollment request was saved and the confirmation emails were sent.'
+        : 'Your enrollment request was saved. Email delivery was not fully confirmed; CSDA staff can review the saved request.'
     });
-    return;
+  } catch (error) {
+    const code = (error && error.code) || 'WEBHOOK_FAILED';
+    console.error('[enroll] not stored', { requestId, code });
+    if (code === 'RATE_LIMITED') res.setHeader('Retry-After', '600');
+    res.status(statusFor(code)).json({
+      ok: false,
+      stored: false,
+      requestId,
+      error: error && error.message ? error.message : publicError(code)
+    });
   }
-
-  res.status(200).json({
-    ok: true,
-    reference: registration.reference,
-    emailSent: studentOk,
-    message: studentOk
-      ? `Confirmation sent to ${parentEmail}.`
-      : `Enrollment recorded. The confirmation to ${parentEmail} could not be sent — our team will follow up.`
-  });
 };

@@ -7,9 +7,9 @@
   "earlyBird": {
    "label": "Early Bird",
    "pct": 10,
+   "note": "10% off the regular rate",
    "days": 15,
-   "published": "2026-12-01",
-   "note": "10% off the regular rate"
+   "published": "2026-12-01"
   },
   "trial": {
    "label": "Trial Day",
@@ -121,14 +121,14 @@
     "Poster & Media Graphics"
    ],
    "output": "Output: Brand Kit",
-   "active": true
+   "active": "auto"
   },
   "2": {
    "kicker": "Term 2 • Coming Soon",
    "title": "Digital Illustration",
    "color": "#a61c1c",
    "tag": "(Create It!)",
-   "desc": "Bring characters and worlds to life with digital painting. This term opens after Term 1 — join the waitlist to be first in line.",
+   "desc": "Bring characters and worlds to life with digital painting. This term opens after Term 1 — request an update if you want the CSDA team to follow up.",
    "points": [
     "Character Design",
     "Digital Painting",

@@ -1,18 +1,15 @@
 {
   "name": "homeschoolads",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Interactive ad + email enrollment backend for the CSDA Creative Digital Arts Program",
+  "description": "Interactive Creative Digital Arts ad with privacy-gated Vercel and isolated Apps Script intake",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check-email": "node scripts/check-email.js",
-    "setup-email": "node scripts/setup-vercel.mjs"
-  },
-  "optionalDependencies": {
-    "nodemailer": "^6.9.16"
+    "test": "node --test tests/*.test.js",
+    "test:browser": "python3 tools/tests/browser_integration.py"
   }
 }

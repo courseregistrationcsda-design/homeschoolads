@@ -1,5 +1,11 @@
 # The Markup Doc
 
+> **2026 secure-intake override.** This long document remains a UI/layout
+> reference. Direct SMTP/Resend, student-email, local-PII fallback, and seat-
+> reservation descriptions from earlier revisions are retired. For the current
+> submission architecture and operational instructions, use `README.md`,
+> `PRIVATE-SETUP.md`, `api/`, `lib/`, and `apps-script/` as the source of truth.
+
 A structural reference for `index.html` — the interactive ad for the Cordillera
 School of Digital Arts (CSDA) Creative Digital Arts Program.
 
@@ -88,22 +94,23 @@ else is `absolute` against `.phone` (or `sticky` inside a scrolling `.screen`).
 |---|---|
 | `index.html` | The app. Ships alone; works with zero JavaScript dependencies. |
 | `server.js` | Local dev server (static files + `/api/*`). Port 8000. |
-| `api/enroll.js` | Vercel function: receives an enrolment, emails school + parent. |
-| `api/notify.js` | Vercel function: waitlist signup for a locked term. |
-| `lib/email.js` | Provider abstraction (Resend / SMTP), validation, escaping. |
-| `lib/templates.js` | HTML email bodies (school notification, parent receipt). |
+| `api/enroll.js` | Vercel function: validates, signs, and requires confirmed Apps Script storage. |
+| `api/notify.js` | Vercel function: stores guardian contact + term interest; no immediate email. |
+| `lib/validation.js` | Server-side fields, consent, UUID, and interest validation. |
+| `lib/apps-script.js` | HMAC signing, keyed abuse hashes, and storage confirmation. |
+| `apps-script/Code.gs` | Isolated Sheet, idempotency, rate limits, guardian/staff email outcomes, and retention. |
 | `assets/CSDA-Creative-Digital-Arts-Brochure.html` | 10-page A4 brochure, self-contained. |
 | `tools/brochure/` | Generator for the brochure — see [§14](#14-known-constraints-and-traps). |
 
 Deploy target is Vercel; `vercel.json` sets `cleanUrls`, security headers and
 `must-revalidate` on `/assets/*`. Nothing in the ad needs a build step.
 
-**The ad degrades correctly without the backend.** If `/api/enroll` is
-unreachable the page saves the enrolment to `localStorage`, mints a local
-reference and offers a `mailto:` fallback — it never claims an email was sent.
-**And without JavaScript** the `<noscript>` document before the frame states the
-programme, the price, the dates and the email address in four sentences, because
-a router cannot route when there is no script to run it.
+**The intake fails closed without the backend.** If readiness, storage, or the
+network cannot be confirmed, the form stays disabled or shows an error. Submitted
+PII is not cached in `localStorage`, and no local reference or `mailto:` fallback
+is treated as success. **Without JavaScript** the `<noscript>` document still
+states the programme, price, dates, and contact route because a router cannot
+route when there is no script to run it.
 
 ---
 
@@ -113,19 +120,19 @@ a router cannot route when there is no script to run it.
 |---|---|
 | `index.html` | The ad. Ships alone; works with zero JavaScript dependencies. |
 | `server.js` | Local dev server (static files + `/api/*`). Port 8000. |
-| `api/enroll.js` | Vercel function: receives an enrolment, emails school + parent. |
-| `api/notify.js` | Vercel function: waitlist signup for a locked term. |
-| `lib/email.js` | Provider abstraction (Resend / SMTP), validation, escaping. |
-| `lib/templates.js` | HTML email bodies (school notification, parent receipt). |
+| `api/enroll.js` | Vercel function: validates, signs, and requires confirmed Apps Script storage. |
+| `api/notify.js` | Vercel function: stores guardian contact + term interest; no immediate email. |
+| `lib/validation.js` | Server-side fields, consent, UUID, and interest validation. |
+| `lib/apps-script.js` | HMAC signing, keyed abuse hashes, and storage confirmation. |
+| `apps-script/Code.gs` | Isolated Sheet, idempotency, rate limits, guardian/staff email outcomes, and retention. |
 | `assets/CSDA-Creative-Digital-Arts-Brochure.html` | 10-page A4 brochure, self-contained. |
 | `tools/brochure/` | Generator for the brochure — see [§14](#14-known-constraints-and-traps). |
 
 Deploy target is Vercel; `vercel.json` sets `cleanUrls`, security headers and
 `must-revalidate` on `/assets/*`. Nothing in the ad needs a build step.
 
-**The ad degrades correctly without the backend.** If `/api/enroll` is
-unreachable the page saves the enrolment to `localStorage`, mints a local
-reference and offers a `mailto:` fallback — it never claims an email was sent.
+**The intake fails closed without the backend.** The browser shows success only
+after `/api/*` confirms `stored:true`; submitted PII is never cached locally.
 
 ---
 
@@ -159,8 +166,8 @@ transient layers (modal, toast) sit above all of it.
 launch → splash (3 s, once) → Home
    |-- tab: Terms  → the four term cards
    |                   |-- Term 1 → push overlay, 2 pages (program, fees & dates)
-   |                   |              `-- "Reserve a seat" → Enrol tab
-   |                   `-- Terms 2–4 → modal (outline, dates, waitlist)
+   |                   |              `-- "Request enrollment" → Enrol tab
+   |                   `-- Terms 2–4 → modal (outline, dates, guardian update request)
    |-- tab: Fees   → six accordions (term fee, year, trial, plans, promos, payment)
    |-- tab: Enrol  → the form, the pinned total, plans, the statement, the receipt
    `-- tab: Help   → how it works, who it is for, what to bring, contact block
@@ -389,16 +396,16 @@ rotates 45° to become `×`; there is no second icon to keep in sync. Prices are
 stamped `data-mounted` so a second visit keeps whatever state the family left
 (a half-filled form, or the receipt).
 
-Order — this is also the reading order the `panels` suite asserts:
+Current DOM reading order:
 
 ```
 #enroll-screen-body
-|-- h1.screen-title    "Reserve your seat"
-|-- .kicker            Term 1 · Now Enrolling
+|-- h1.screen-title    "Request enrollment"
+|-- .kicker            current Term 1 enrollment phase
 |-- #pay-summary       plan, instalments, total, "Change" → Fees
 |-- form#enroll-form   fields → .discounts (+ #total-row) → .plan-block → submit
-|-- .statement         before you enrol (temporary form, email-only, registrar call)
-`-- #enroll-success    the receipt, hidden until sent
+|-- #enroll-success    saved-request receipt, hidden until storage is confirmed
+`-- .statement         before you enrol (temporary form, email correspondence, registrar call)
 ```
 
 - The **total is always visible**: `#total-row` inside `.discounts` recomputes on
@@ -522,8 +529,8 @@ most visible way to break the illusion, so the frame-layer rules win over the
 page-layer rules above them.
 
 `#modal` is opened with `openModal(head, body)`; the body is a string built from
-the term data, so Terms 2–4 get their dates, outline, price and a waitlist
-button from one template.
+the term data, so Terms 2–4 get their dates, outline, price and guardian
+program-update action from one template.
 
 ### Who the programme is for
 
@@ -539,8 +546,8 @@ deliberately unchanged — it names a discounted rate, not the audience.
 
 ### Refund policy
 
-One paragraph, stated in five places (Fees accordion, Help, receipt,
-confirmation email, brochure): refunds apply **only before the 3rd session**,
+One paragraph, stated in four places (Fees accordion, Help, saved-request
+receipt, brochure): refunds apply **only before the 3rd session**,
 cover **50% of tuition paid**, and recompute tuition at the **PHP 650
 per-session rate** with any promotional discount waived. From the 3rd session
 onward nothing is refundable. Refund requests go to Noelle Quitos on
@@ -586,20 +593,19 @@ Hyperlinks to those places are the only external `href`s. `src` stays strictly
 inline — the self-containment check now asserts that separately, because a
 link is a place a tap can go while an `src` is something the page must fetch.
 
-### The refund policy
+### Guardian program-update requests
 
-**Refunds are applicable only before the fourth meeting.** One sentence, stated
-identically in four places: Fees (as an accordion whose closed hint reads
-"Only before the fourth meeting"), Help, the receipt, and the parent's
-confirmation email. The names and number come from the same two-line contact
-detail, not a template string, so changing it is a single edit.
+The refund policy is stated consistently in Fees, Help, the saved-request
+receipt, and the brochure: requests are eligible only before the 3rd session,
+subject to the published 50% and recalculation terms. Registrar contact details
+come from the same `CONFIG.contacts` records used elsewhere in the page.
 
-The waitlist is a **pooling form**, not a bare email box: it collects the
-student's full name, a parent contact number and a parent email, validates all
-three (the error names whichever are missing), and posts
-`{name, phone, email, interest, website}` to `/api/notify`. The registrar
-calls the number given when the term opens. On success the panel swaps to
-"You’re in the pool!" with a link to enrol in Term 1 instead.
+The unopened-term form is a **guardian program-update request**, not an
+enrollment or seat reservation. It collects only guardian name, phone, email,
+an allowlisted term interest, current privacy consent, and a hidden bot-trap
+field; it never asks for a child’s name. The browser posts those fields with a
+UUID request ID to `/api/notify`. Success is shown only after the API confirms
+durable storage and returns a `NOTIFY-` reference. No immediate email is sent.
 
 ### 5.3 Toast — `#toast`
 
@@ -665,7 +671,7 @@ template. Order matters: later constants consume earlier ones.
 
 ```js
 const CONFIG = {
-  schoolEmail: 'horizonenrollments.csda@gmail.com',
+  schoolEmail: '', // populated from validated /api/config public contact
   endpoints: { enroll: '/api/enroll', notify: '/api/notify' }
 };
 ```
@@ -778,41 +784,49 @@ Valencia on …"* for prose. Step 1 of `payment.steps` contains the literal
 `{{registrars}}`, substituted at render time — the numbers are not retyped into
 the step text.
 
-The Node side keeps its own copies (`PROGRAM.registrars`, `PROGRAM.payment` in
-`lib/email.js`) because the emails ship separately from the page, and the
-brochure reads a third in `tools/brochure/data.json`. **All three must agree**;
-`contest.js` asserts they do.
+The browser keeps registrar and payment display data in `CONFIG`; the brochure
+has its print copy in `tools/brochure/data.json`. There is no Node mail provider:
+the isolated Apps Script project sends guardian and staff messages only after
+Sheet storage. Staff routing comes from the private `CDA_STAFF_EMAIL` Script
+Property.
 
-#### Reference prefixes
+#### References and idempotency
 
-`lib/references.js` is the only place a prefix is written. The page mirrors the
-table in `makeLocalReference()` so an offline submission still mints one.
+Apps Script mints references only after obtaining its script lock and checking
+the UUID request ID:
 
 | Prefix | What it is |
 |---|---|
-| `CSDA-` | an enrollment — unchanged, because families hold references in this shape |
-| `POOL-` | a place in the pool for a term that has not opened |
+| `CSDA-` | a durably stored enrollment request pending staff review |
+| `NOTIFY-` | a durably stored guardian program-update request |
 
-### 7.5 The enrolment payload
+The browser never mints a success reference. Reusing a request UUID with the
+same payload fingerprint returns the existing row and reference rather than
+appending or emailing twice; changed details under that UUID are rejected.
+
+### 7.5 The enrollment payload
 
 Posted to `/api/enroll`:
 
 | Field | Required | Notes |
 |---|---|---|
+| `requestId` | yes | UUID v4, reused for an in-page retry |
 | `studentName` | yes | ≥ 2 chars |
 | `grade` | yes | `Grade 4` … `Grade 10` |
 | `mode` | yes | `Online` \| `Face to Face` |
-| `parentEmail` | yes | validated server-side |
-| `parentName`, `phone` | yes | phone is required; a registrar calls it |
-| `studentEmail` | no | validated when supplied |
+| `guardianName`, `guardianPhone`, `guardianEmail` | yes | guardian correspondence only |
+| `guardianAttestation` | yes | parent, legal guardian, or authorized adult |
+| `privacyConsent`, `privacyVersion` | yes | must match approved public configuration |
 | `notes` | no | ≤ 300 chars |
-| `siblingName`, `siblingGrade` | if sibling discount | server ignores them otherwise |
-| `plan`, `planInstalments`, `total` | yes | `total` is the quoted figure |
+| `siblingName`, `siblingGrade` | if sibling discount | ignored otherwise |
+| `plan`, `quotedTotal` | yes | quote is recorded for staff verification |
 | `discounts` | yes | object of active discount flags |
 | `website` | — | honeypot; must be empty |
 
-Response: `{ ok, reference, emailSent, fields? }`. `reference` is
-`CSDA-XXXXX-XXXX`. `fields` carries per-field errors on a 400.
+There is no student-email field. Response success requires
+`{ ok:true, stored:true, reference, parentEmailSent, staffEmailSent }`.
+Per-field errors are returned on a 400; storage or webhook failures return
+`stored:false` and never produce a success receipt.
 
 ---
 
@@ -1125,18 +1139,19 @@ function wireEnrollment()          // all listeners, after the innerHTML
 Submit flow:
 
 ```
-validate (#f-* fields, per-field .form-error[role=alert])
-   → computeTotal() again (the price shown must be the price sent)
-   → POST CONFIG.endpoints.enroll
-        |-- ok      → #enroll-receipt + reference, reset button
-        |-- 400     → paint per-field errors from body.fields
-        `-- network → saveLocally(), mint local reference, offer mailto:
+GET /api/config → keep disabled unless privacy + delivery are ready
+   → validate #f-* fields, guardian attestation, and privacy consent
+   → computeTotal() again (the displayed quote must be the quote sent)
+   → POST CONFIG.endpoints.enroll with a UUID request ID
+        |-- ok:true + stored:true → receipt + Apps Script reference
+        |-- 400/429               → visible validation/rate error
+        `-- timeout/network/5xx   → visible not-confirmed error; retry same UUID
 ```
 
-The receipt is built from the *response*, not from the form, so what the visitor
-reads back is what the server actually received. **The page never claims a
-payment was taken**: the first payment happens on the registrar's call, and both
-the receipt and the `.statement` say so.
+The receipt echoes the validated form choices only after the server confirms
+durable storage. **The page never claims a payment was taken or a seat was
+reserved**: its payment instructions explicitly say to wait until the CSDA team confirms
+enrollment and the exact amount.
 
 ### 10.6 Modal plumbing
 
@@ -1146,8 +1161,8 @@ restored on close. Backdrop clicks are filtered through
 the form. `Escape` is handled once, globally, and closes the topmost layer only
 (stack → modal → nothing).
 
-**The modal is no longer the enrolment surface.** It now carries Terms 2–4 only
-(outline, dates, price, waitlist). The plain `click → closeModal` on `#modal-close`
+**The modal is no longer the enrollment surface.** It now carries Terms 2–4 only
+(outline, dates, price, guardian program-update form). The plain `click → closeModal` on `#modal-close`
 is load-bearing: three earlier attempts at press-tracking the ✕ broke the drag
 guard.
 
@@ -1175,14 +1190,16 @@ See §5.3 for the markup-vs-text guard.
 
 ## 11. Persistence
 
-Three keys. Two use the `csda.` namespace; the third is a legacy name kept for
-data continuity:
+Only two non-PII browser keys remain:
 
 | Key | Value | Purpose |
 |---|---|---|
 | `csda.splash.seen` | timestamp | Show the splash once per device |
 | `csda.countdown.term` | term number | Announce a term roll with a toast, once |
-| `csda_registrations` | array of objects (last 50) | Offline fallback when the API is unreachable. **Note the underscore** — this key predates the `csda.` namespace and was deliberately left alone so no visitor's saved enrolment was orphaned |
+
+Enrollment and notify-me details are never persisted in browser storage. Durable
+records live only in the approved separate Sheet after the signed Apps Script
+webhook confirms `stored:true`.
 
 **Every `localStorage` access is wrapped in `try/catch`.** In private mode and
 with cookies blocked, `localStorage` throws on *read*, not just write — an
@@ -1238,9 +1255,9 @@ Everything you need to change is in the `<script>`, in this order:
 
 | Order | Edit | Notes |
 |---|---|---|
-| 1 | `CONFIG` | School email + endpoint paths |
+| 1 | `CONFIG` | School contacts, payment display data, and endpoint paths |
 | 2 | `TERM_PLAN`, `CALENDARS`, `SESSIONS_PER_TERM`, `BREAK_WEEKS`, `HOLIDAYS` | Your dates and calendar rules |
-| 3 | `PRICING` | Base rates, offers, the one deadline |
+| 3 | `PRICING` | Base rates and offers; early-bird dates derive from each publication window |
 | 4 | `PLAN_SCHEDULE` | Only if the percentages change |
 | 5 | `TERMS` | Titles, tags, colours, one-line descriptions |
 | 6 | `OUTLINES` | 8 sessions × 4 terms; `[topic, one sentence]` |
@@ -1250,7 +1267,8 @@ Everything you need to change is in the `<script>`, in this order:
 Then rebuild anything derived:
 
 ```bash
-node tools/brochure/dump.js      # requires the dev server on :8000
+npm run dev                     # keep the local server running on :8000
+node tools/brochure/dump.js     # second terminal; set CHROME_PATH if needed
 node tools/brochure/build.js
 ```
 
@@ -1519,7 +1537,7 @@ colliding with it, and only one works:
 
 - **A fade above the bar** (`::before` with a cream gradient) looks tidy in a
   screenshot and is wrong: it is a 22px scrim that dims whatever is under it. In
-  the 1280 frame it sliced the "Reserve a seat" row.
+  the 1280 frame it sliced the "Request enrollment" row.
 - **Bottom padding on the scrolling screen** equal to `var(--tabs) - 18px`, so the
   last block can always be scrolled clear of the knob. Nothing is dimmed, and at
   the top of the scroll the padding is invisible.
@@ -1668,7 +1686,7 @@ Worth knowing because the numbers they produce look authoritative:
 | Modal | `openModal`, `closeModal` |
 | Discounts | `toggleSiblingFields`, `updateTotal`, `renderDiscounts` |
 | Enroll | `mountEnrollment`, `wireEnrollment` |
-| Storage | `makeLocalReference`, `saveLocally`, `buildMailto` |
+| Submission | `newRequestId`, `privacyConsentMarkup`, `refreshSubmissionGates`, `loadSubmissionConfig`, `submitForm` |
 | Feedback | `toast` |
 | Countdown | `classStart`, `dayStart`, `firstSession`, `nextCountdown`, `paintCountdown`, `tick` |
 
@@ -1678,11 +1696,11 @@ Worth knowing because the numbers they produce look authoritative:
 
 | | |
 |---|---|
-| **Describes** | `index.html` @ `4,187` lines / 593 KB, `arena/e17684e3-homeschoolads` after the phone-shell rewrite |
-| **Written** | 2026-11-28 |
-| **Scope** | The ad, its overlays, its data model, its backend contract, and the brochure generator |
-| **Not covered** | `DEPLOY.md`, `EMAIL-SETUP.md`, `GITHUB-GUIDE.md` — deployment and email setup live in those |
-| **Verified against** | 28 local suites (see `README.md`); every id, function, data attribute and CSS section named here was read from source, not recalled. Brochure re-checked by rendering all 10 A4 pages after the stylesheet repair. |
+| **Describes** | The phone-shell UI and current secure-intake override; exact line counts intentionally omitted because embedded assets make them unstable |
+| **Updated** | 2026-11-27 |
+| **Scope** | The ad, overlays, data model, submission contract, and brochure generator |
+| **Operational setup** | `README.md`, `DEPLOY.md`, `PRIVATE-SETUP.md`, and `apps-script/README.md` |
+| **Verification** | Run `npm test` and `npm run test:browser`; re-render the brochure after brochure-source changes. |
 
 ### If you pick this up cold
 

@@ -1,5 +1,11 @@
 # APP TEMPLATE — rules, UX system and SOPs
 
+> **2026 secure-intake override.** This is primarily a historical UX reference.
+> Any section below that describes direct SMTP/Resend delivery, student email,
+> local PII fallback, automatic success during an outage, or seat reservation is
+> retired and must not be copied. The active integration contract is in
+> `README.md`, `PRIVATE-SETUP.md`, `lib/`, `api/`, and `apps-script/`.
+
 > **What this is.** The CSDA Creative Digital Arts ad was built as a phone-sized
 > app. This document is the transferable part: the rules that made it work, the
 > UX system you can reuse on the next one, and the SOPs to ship it without
@@ -9,9 +15,9 @@
 > different school, a different course. Read §1 and §2 before writing code.
 > Read §7 before changing a price.
 >
-> **Status of this reference build:** 24 test suites / 561 assertions green,
-> zero horizontal overflow at 320 / 390 / 480 / 768 / 1280, committed as
-> `54e9369` on `main`.
+> **Historical baseline:** the earlier layout build recorded 24 design suites
+> and zero horizontal overflow at 320 / 390 / 480 / 768 / 1280. Those counts are
+> not the current release gate; use the commands in §11 for this integration.
 
 ---
 
@@ -72,13 +78,14 @@ origin), the Facebook Page, and `m.me` for Messenger. Nothing else.
 Anything that matters must be visible without scrolling on a 740px-tall phone.
 The screen exists to answer one question for one impatient person.
 
-**Why:** the "Reserve a seat" button used to sit at 822px — a full screen down,
+**Why:** the "Request enrollment" button used to sit at 822px — a full screen down,
 under a hero photo, a 60px heading, four decorative pills and a stat grid that
 repeated the card above it. A parent who had already decided had to go looking
 for the way in.
 
-**Test:** `personas.js` — ten visitors, one question each, scored on whether the
-answer is above the fold.
+**Test:** review the ten visitor questions at supported phone heights and keep
+the primary action above the fold; include any automated check in the current
+browser harness rather than an untracked scratch script.
 
 ### 3. Never invent a fact
 
@@ -93,8 +100,10 @@ not on the page.
 
 ### 4. One source of truth per fact
 
-Prices, dates, discounts and outlines live in JS objects. Every surface —
-screen, modal, receipt, email, brochure — reads from them.
+Prices, dates, discounts and outlines live in maintained data objects. Browser
+screens, modals and saved-request receipts read from the page objects; server
+validation allowlists the submitted choices; the brochure keeps an explicitly
+reviewed print copy.
 
 **Why:** a price typed in six places is five chances to be wrong.
 
@@ -179,46 +188,32 @@ second open still has something to push. Read that comment before touching
 |---|---|
 | `csda.splash.seen` | splash plays once per device |
 | `csda.countdown.term` | last term the counter showed |
-| `csda_registrations` | local-first fallback, last 50 entries |
 
-Every `localStorage` access is wrapped in `try/catch` — private mode throws, and
-an unstoreable browser must simply see the splash again, not a broken page.
+These keys contain no submitted form data. Enrollment and notify-me PII is never
+stored in browser `localStorage`. A successful UI state requires confirmed
+server-side Sheet storage.
+
+Every remaining `localStorage` access is wrapped in `try/catch` — private mode
+throws, and an unstoreable browser must simply see the splash again, not a
+broken page.
 
 ### 2.4 Endpoints
 
 | Route | Body | Notes |
 |---|---|---|
-| `POST /api/enroll` | student, grade, mode, plan, discounts, parent email/phone | validates, emails school + parent |
-| `POST /api/notify` | `{name, phone, email, interest, website}` | waitlist pool, returns a `POOL-` reference |
+| `GET /api/config` | none | public non-secret readiness and approved privacy metadata |
+| `POST /api/enroll` | student, guardian, consent, plan and quote | validates, signs, stores first, then attempts guardian + staff email |
+| `POST /api/notify` | guardian contact, interest and consent | stores in `notifyme`; no immediate email |
 
-Both share `lib/email.js` (`getConfig`, `sendMail`, `isValidEmail`,
-`isValidPhone`) and a 5-per-60s in-memory rate limit per IP. Both treat a
-non-empty `website` as a bot and return a fake success.
+Vercel validates and HMAC-signs requests for a new isolated Apps Script web app.
+Apps Script provides shared rate limiting, locking, idempotency, exact Sheet
+schemas, formula neutralization and references. A non-empty `website` honeypot
+is discarded without storage.
 
-References are minted by `lib/references.js`, which is the only place a prefix
-is written:
-
-| Prefix | What it is | Minted by |
-|---|---|---|
-| `CSDA-` | an enrollment | `POST /api/enroll` |
-| `POOL-` | a place in the pool for a term that has not opened | `POST /api/notify` |
-
-The prefix answers the first question a registrar asks of an inbox — *what am I
-holding?* — before the message is even open. `CSDA-` is kept for enrollments
-because families already have references in that shape. The page mirrors the
-same table in `makeLocalReference()` so an offline submission still mints a
-reference the school can read.
-
-**`Reply-To` is a policy, not a detail.** The parent confirmation's `Reply-To`
-is the **school inbox**, because the email's step 5 asks the parent to reply
-with a screenshot of their deposit. It used to point back at the parent, so the
-payment evidence went to the family and the school never saw it. The school's
-own copy still replies to the parent — that direction is correct.
-
-**Client rule:** `submitForm()` treats `400`/`429` as hard errors to show the
-parent, and **everything else** — offline, timeout, 500, no email provider — as
-`mode:'local'`, which saves to `localStorage` and still shows a receipt. A
-parent never hits a dead end.
+**Client rule:** `submitForm()` shows success only for a response containing
+`ok:true` and `stored:true`. Offline, timeout, 500, schema failure, and disabled
+configuration remain visible failures. The same request UUID is reused for an
+in-page retry so Apps Script can return the existing row without duplicate mail.
 
 ---
 
@@ -409,11 +404,11 @@ only place that decides whether a term can take a student:
 
 | Phase | Starts | What the page does |
 |---|---|---|
-| `upcoming` | before publication | "Not open yet" — pool form, registrar calls |
+| `upcoming` | before publication | "Not open yet" — guardian program-update form |
 | `open` | publication date | Normal enrollment |
 | `notice` | start − 7 days | Notice banner: starts on X, late enrollment for 2 sessions |
 | `late` | start date | "Last call" badge; enrollment continues |
-| `closed` | start of session 3 | Grey "Closed" badge, CTA becomes the next term's pool |
+| `closed` | start of session 3 | Grey "Closed" badge, CTA offers next-term updates |
 
 Two consequences that are easy to get wrong:
 
@@ -435,8 +430,8 @@ Fridays 3:30–5:00 PM, Grades 4–10, online (Discord) or onsite (Baguio).
 
 **Refund policy (confirmed with the school):** only before the 3rd session;
 50% of tuition paid; tuition recomputed at the PHP 650 per-session rate with any
-promo waived; nothing from the 3rd session onward. Stated in five places — Fees,
-Help, receipt, confirmation email, brochure.
+promo waived; nothing from the 3rd session onward. Stated in four places — Fees,
+Help, saved-request receipt, and brochure.
 
 > The First-Session Test Drive is **not** mentioned in the refund text: one
 > source prices it at PHP 1,000 with a PHP 350 slot fee, the page sells it at
@@ -450,28 +445,23 @@ Help, receipt, confirmation email, brochure.
 **Single most common edit. Follow the order exactly.**
 
 1. Edit the constant in `index.html` (`PRICING`, `CALENDARS`, `TERM_PLAN`).
-2. **Never** edit a price in the brochure, an email template, or a modal.
+2. **Never** hand-edit a generated price in the brochure, Apps Script email copy, or a modal.
 3. For a *date* change, check the phase engine first: `NOTICE_DAYS`,
    `LATE_SESSIONS` and `EARLY_BIRD_DAYS` are the only window knobs, and
    `TERM_PLAN[0].published` is the only typed publication date. Moving a term
    moves its notice, its late window, its cut-off and every later term's
    publication date with it. Grep for a literal date afterwards — if one turns
    up outside a comment, it should have been derived.
-4. Re-run the suites — several assert arithmetic, not just text:
-   ```bash
-   node /tmp/promosim.js      # discounts & early bird
-   node /tmp/phasesim.js      # all five phases, every boundary
-   node /tmp/schedsim.js      # every session date
-   node /tmp/receiptsim.js    # receipt totals
-   ```
-5. Re-dump + rebuild the brochure (§8).
-6. Update `MARKUP.md` §6 if the *rule* changed, then regenerate the docx.
-7. Re-run `personas.js` if the change affected the fold.
+4. Run `npm test` and `npm run test:browser`; the current browser suite checks
+   all five enrollment phases at their important boundaries.
+5. Re-dump and rebuild the brochure (§8), then inspect its print preview.
+6. Update `MARKUP.md` §6 and the owner-facing guidance if the rule changed.
+7. Recheck the supported viewport widths if the change affected the fold.
 
-**If a suite's selector is stale relative to an intentional design change,
-update the fixture — do not bend the app back to satisfy a stale test.** That
-happened with `panels.js` (reading order) and `brochuresim.js` (the school
-email); in both cases the fixture was wrong, not the app.
+**If a maintained test is stale relative to an intentional design change,
+update the fixture — do not bend the app back to satisfy a stale assertion.**
+Do not rely on old `/tmp` harness names or counts as evidence for the current
+secure-intake release.
 
 ---
 
@@ -480,39 +470,37 @@ email); in both cases the fixture was wrong, not the app.
 A registrar is a **record with their own number**, never a name in a sentence.
 
 ```js
-// index.html → CONFIG.contacts   |   lib/email.js → PROGRAM.registrars
+// index.html → CONFIG.contacts
 { name: 'Noelle Quitos', role: 'Registrar',
   phone: '0956 5977 279', dial: '+639565977279' }
 ```
 
-The page and the emails keep separate copies because they ship separately —
-`CONFIG` in the single HTML file, `PROGRAM` in the Node module. **Both must
-change together**, and the brochure reads the third copy in
-`tools/brochure/data.json`.
+The browser contact UI reads `CONFIG.contacts`; the brochure has its print copy
+in `tools/brochure/data.json`. Intake emails are generated by the isolated
+`apps-script/Code.gs` and route through the private `CDA_STAFF_EMAIL` Script
+Property rather than a Node mail provider.
 
-1. Edit the record in all three places.
+1. Edit the page record and the brochure data together.
 2. `node tools/brochure/build.js` — the brochure prints numbers from `data.json`.
-3. Run `contest.js`. It refuses to pass if:
-   - a registrar's display number and their `tel:` link disagree under the
-     Philippine leading-zero rule (`0956 5977 279` → `+639565977279`);
-   - two registrars share a number;
-   - any surface still says *"look for X or Y"* against a single number.
+3. Verify that each display number and `tel:` link agree under the Philippine
+   leading-zero rule (`0956 5977 279` → `+639565977279`) and that no surface
+   pairs one number with two registrars.
 
 > **Why the rule exists.** The page used to say *"call 0925 787 4791 and look for
 > Noelle Quitos or Jofel Valencia."* One number, two names. A parent who wanted
 > Noelle dialled it, Jofel answered, the parent asked for Noelle, heard *"she is
 > not here"*, and rang off — having done exactly what the page told them to.
 
-**Bank details** live in `CONFIG.payment` (page), `PROGRAM.payment` (emails) and
-`data.json` (brochure). They appear on Fees, in the confirmation email, in its
-plain-text twin and in the brochure. `contest.js` asserts the account number is
-byte-identical in all four.
+**Bank details** live in `CONFIG.payment` (page) and `data.json` (brochure).
+The saved-request email intentionally does not instruct a family to pay; the CSDA
+team must first review and confirm enrollment. Keep the page and brochure copies
+byte-identical and verify them before publishing.
 
 ---
 
 ## 7b. SOP — when a deposit screenshot lands in the inbox
 
-Whoever reads `horizonenrollments.csda@gmail.com` runs this. It is a process, not
+Whoever monitors the privately configured `CDA_STAFF_EMAIL` inbox runs this. It is a process, not
 a preference: each step exists because doing it in the other order has cost a
 family money.
 
@@ -521,8 +509,8 @@ they replied to the confirmation — or on the deposit slip.
 
 | Prefix | What you are holding |
 |---|---|
-| `CSDA-` | an enrollment |
-| `POOL-` | a place in the pool for a term that has not opened |
+| `CSDA-` | a stored enrollment request pending staff review |
+| `NOTIFY-` | a stored guardian program-update request |
 
 **2. Check the screenshot against the quoted amount.** Open the registrar's copy
 of the same reference; its subject carries the plan, the discount and the total.
@@ -554,8 +542,9 @@ The brochure contains **no hand-typed price**. It is generated from
 `tools/brochure/data.json`, a dump of the live arrays.
 
 ```bash
-node tools/brochure/dump.js      # needs the local server on :8000
-node tools/brochure/build.js     # writes assets/…-Brochure.html, 10 A4 pages
+npm run dev                     # keep the local server running on :8000
+node tools/brochure/dump.js     # in a second terminal; set CHROME_PATH if needed
+node tools/brochure/build.js    # writes assets/…-Brochure.html, 10 A4 pages
 ```
 
 **Then check it:**
@@ -584,138 +573,110 @@ to the previous version. A readable older brochure beats a broken current one.
 4. Add the tab; **`.tabbar` is `grid-template-columns:repeat(5,1fr)` — a sixth
    tab needs that changed**, and the raised centre knob must stay centred (it
    relies on being the 3rd of 5).
-5. Verify: `node /tmp/widths.js` and `node /tmp/func.js`.
+5. Run the current browser suite and manually verify the supported widths,
+   back/Escape behavior, deep links, and tab dismissal.
 6. Check the 44px tap-target floor and the AA contrast in §5.
 
 ---
 
-## 10. SOP — email and deployment
+## 10. SOP — secure intake and deployment
 
 ### Local
 
 ```bash
-cp .env.example .env      # SMTP_USER / SMTP_PASS, or EMAIL_DRY_RUN=true
+cp .env.example .env      # disabled placeholders only
 npm run dev               # node server.js → :8000
-npm run check-email       # verifies the connection, sends nothing
-npm run check-email -- --send   # one real email to SCHOOL_EMAIL
+npm test                  # mock API/signing/integration suite
 ```
 
-`EMAIL_DRY_RUN=true` makes the whole flow work with zero credentials — the form
-still produces a receipt, no mail leaves. **Use it for every demo.**
+The default form remains disabled. Local integration tests use a localhost mock
+webhook and send no live email or Sheet writes.
 
 ### Environment
 
 | Var | Meaning |
 |---|---|
-| `EMAIL_PROVIDER` | `resend` or `smtp` |
-| `RESEND_API_KEY`, `RESEND_FROM` | Resend path |
-| `SMTP_HOST/PORT/USER/PASS/SECURE` | SMTP path |
-| `SCHOOL_EMAIL` | where the school copy goes |
-| `MAIL_FROM_NAME` | display name |
-| `ALLOWED_ORIGIN` | CORS lock; unset = `*` |
-| `EMAIL_DRY_RUN` | `true` = send nothing |
+| `ALLOWED_ORIGIN` | exact HTTPS browser origin (localhost HTTP only for local work) |
+| `CDA_APPS_SCRIPT_URL` | new isolated Apps Script `/exec` URL |
+| `CDA_WEBHOOK_SECRET` | dedicated matching HMAC secret, 32+ characters |
+| `CDA_PUBLIC_CONTACT_EMAIL` | approved public CSDA contact exposed by `/api/config` |
+| `CDA_PRIVACY_POLICY_URL` | approved public HTTPS notice |
+| `CDA_PRIVACY_NOTICE_VERSION` | immutable approved notice version |
+| `CDA_DATA_RETENTION_DAYS` | approved positive whole number |
+| `CDA_PRIVACY_APPROVED` | explicit privacy gate |
+| `CDA_SUBMISSIONS_ENABLED` | explicit collection gate |
 
-### Deploy (Vercel)
+Apps Script has separate private properties for the Sheet ID, approved CSDA staff
+inbox, matching secret, privacy values, and matching gates.
 
-`vercel.json` sets `cleanUrls`, 30s function timeout, `nosniff`,
-`Referrer-Policy`, `no-store` on `/api/*` and `must-revalidate` on `/assets/*`.
-Set the env vars in the project, deploy, then send one real enrollment to
-yourself before announcing the URL.
+### Deploy (Vercel + isolated Apps Script)
 
-> **Never** commit `.env`. `.git/config`, credentials and `.netrc` are excluded
-> from snapshots; a real SMTP password in the repo is a leak even in a private
-> one.
+`vercel.json` sets `cleanUrls`, a 30-second function timeout, `nosniff`,
+`Referrer-Policy`, and `no-store` on `/api/*`. Follow `PRIVATE-SETUP.md`: create a
+new Apps Script project and separate Sheet, configure Preview first, verify
+confirmed storage and email outcomes, then enable Production only after privacy
+approval.
+
+> **Never** commit `.env`, deployment URLs, webhook secrets, Google credentials,
+> or tokens. This integration does not use a Gmail app password.
 
 ---
 
 ## 11. SOP — QA before shipping
 
-**There is no `npm test`.** The suites are standalone Node scripts that read
-`index.html` directly (jsdom) or drive Chromium (puppeteer-core). Keep them
-outside the repo — they reference absolute paths.
+Run `npm test` for the dependency-free API, signing, validation, configuration,
+and mock-webhook suite. `npm run test:browser` exercises the truthful UI states
+with local mock services. Historical UX harnesses may still be useful, but they
+are not a substitute for the current security and storage contract.
 
-### The 26 suites — 670 assertions
-
-| Suite | Guards | N |
-|---|---|---|
-| `selfcheck` | page parses, ids unique, no console errors | 26 |
-| `thissim` | every term panel opens with correct copy | 46 |
-| `cdown` | countdown maths, roll-over, no errors | 30 |
-| `phasesim` | all 5 phases at every boundary, prices, labels, no `${}` leaks | 66 |
-| `contest` | registrars, bank, Reply-To, reference prefixes, across page · emails · brochure | 43 |
-| `schedlayout` | session dates & layout | 23 |
-| `slotspace` | enroll block spacing (verified in-browser) | 20 |
-| `closesim` | form survives a drag-out | 3 |
-| `receiptsim` | receipt totals & session list | 16 |
-| `schedsim` | every generated date | 30 |
-| `promosim` | discounts & early-bird state | 24 |
-| `sibsim` | sibling bundle maths | 23 |
-| `households` | multi-child households | 19 |
-| `plansim` / `plansim2` | three payment plans | 35 / 24 |
-| `summarysim` | pay-summary agrees with form | 20 |
-| `finalsim` | final totals | 19 |
-| `cardsim` | term cards | 19 |
-| `cascade2` | CSS cascade / specificity | 13 |
-| `closehit` | modal close hit-testing | 4 |
-| `widths` | 320 → 1280, no overflow | 11 |
-| `receipt2` | receipt rendering | 17 |
-| `spreadcheck` | brochure spread layout | 15 |
-| `brochuresim` | brochure pages, prices, statements | 60 |
-| `outlines` | syllabus copy for all 4 terms | 46 |
-| `panels` | block reading order, no overflow | 18 |
-
-`phasesim` is the one suite that lives in the repo (`tools/tests/phasesim.js`)
-rather than in `/tmp`, because it is the fixture for the window rule and the rule
-will be edited. Copy the rest in the same way before treating them as tests
-rather than scratch harnesses.
-
-### Browser suites
-
-| Script | Guards |
-|---|---|
-| `func.js` | 12 navigation paths (back arrow, journey, Esc) |
-| `enroll_e2e.js` | 5 end-to-end: discount → total → receipt |
-| `personas.js` | 10 visitors vs the fold |
-| `overflow.js` | 5 widths × 5 screens |
-| `htmlhint` | `npx htmlhint index.html` → 0 errors |
-
-### Run order
+### Current release gates
 
 ```bash
-npx htmlhint index.html
-for f in selfcheck thissim cdown schedlayout slotspace closesim receiptsim \
-         schedsim promosim sibsim households plansim plansim2 summarysim \
-         finalsim cardsim cascade2 closehit widths receipt2 spreadcheck \
-         brochuresim outlines panels; do node /tmp/$f.js; done
-node /tmp/func.js && node /tmp/enroll_e2e.js && node /tmp/overflow.js
+npm test
+npm run test:browser
 ```
+
+The Node suite covers configuration, validation, Origin handling, signing,
+confirmed storage, Apps Script schema/locking/idempotency, delivery outcomes,
+and retention with local mocks. The browser suite starts local services only
+and covers enrollment-window boundaries, truthful storage/error states,
+guardian-only program updates, production gating, no browser PII persistence,
+and measured button contrast. Neither command contacts a live Sheet or Gmail.
+
+Historical `/tmp` Puppeteer scripts and assertion counts from earlier design
+rounds are not a current release gate and are not included in this repository.
+Do not copy old run commands into setup instructions. For manual layout review,
+load with `?splash=0`, check the supported phone widths, and wait for entrance
+animations before measuring.
 
 ### Environment note
 
-Playwright is not installed globally. Chromium lives at `/tmp/chromium` and
-needs `LD_LIBRARY_PATH=/tmp/chrlibs/lib`. Always load with `?splash=0` for
-probing — the 3s splash makes `elementFromPoint` return `DIV.splash` and every
-measurement nonsense. Wait ≥1800ms for `rise` animations or screenshots come out
-grey.
+The browser harness discovers Chromium and supports `CHROME=/path/to/chrome`.
+In the prepared development environment it also supplies the bundled shared
+library path automatically. A missing browser dependency is an environment
+setup failure, not a reason to weaken or skip the storage/privacy assertions.
 
 ---
 
 ## 12. Definition of done
 
-A change is done when **all** of these are true.
+A change is done when **all** applicable checks are true.
 
-- [ ] The fact exists in exactly one place and every surface reads it
-- [ ] 24 suites green; `func`, `enroll_e2e`, `personas` green
-- [ ] `htmlhint` reports 0 errors
-- [ ] Zero horizontal overflow at 320 / 390 / 480 / 768 / 1280
+- [ ] The fact exists in exactly one maintained source and every active surface agrees
+- [ ] `npm test` passes
+- [ ] `npm run test:browser` passes using local mocks only
+- [ ] Storage, schema, timeout, idempotency-conflict, and disabled states never become UI success
+- [ ] Guardian attestation/current privacy consent remain server enforced
+- [ ] No submitted PII is cached in browser storage or written to operational logs
+- [ ] Zero horizontal overflow at the supported phone and desktop widths
 - [ ] The primary CTA is above the fold at 844 and 740px
-- [ ] Every new control is ≥44×44px and ≥4.5:1
+- [ ] Every new control is at least 44×44px and its text contrast is at least 4.5:1
 - [ ] Every new overlay has a visible exit; the tab bar is never covered
-- [ ] Deep link (`#fees`, `#enroll`) still lands correctly
-- [ ] Brochure rebuilt if any price/date/wording changed
-- [ ] `MARKUP.md` §6/§14 updated if a *rule* changed; `MARKUP.docx` regenerated
-- [ ] No page errors in the console
-- [ ] Verified with **real taps** (`page.touchscreen.tap`), not just `.click()`
+- [ ] Deep links (`#fees`, `#enroll`) still land correctly
+- [ ] The brochure is rebuilt if any published price/date/wording changed
+- [ ] `MARKUP.md`, `README.md`, and owner setup guidance reflect any changed contract
+- [ ] No page errors appear in the console
+- [ ] Any live Preview verification is owner-approved and uses designated test identities
 
 ---
 
@@ -753,8 +714,8 @@ mid-row. Use `align-self:stretch` + `justify-content:center`.
 written that way and shipped the literal text `${earlyBirdShort()}` to visitors;
 every harness passed because nothing looked at those two strings. If a line
 needs a value from the script, give it an `id`, type a sensible fallback into the
-markup, and paint it. `phasesim` now asserts that no `${` survives into
-`document.body` outside the script.
+markup, and paint it. The current browser integration suite asserts that no
+`${` survives into `document.body` outside the script.
 
 ### Navigation
 
@@ -772,8 +733,9 @@ scrolls *under* the frosted bar, so any scroll box inside it must end
 
 ### The form
 
-**Field ids are misleading.** `#f-parent` = parent *email*, `#f-parent-name` =
-name, `#f-email` = student email, `#f-phone` = contact.
+**Field ids are legacy-shaped.** `#f-parent` is the guardian email,
+`#f-parent-name` is the guardian name, and `#f-phone` is the guardian contact.
+There is no student-email field. Do not add one without a new privacy review.
 
 **The receipt defaults to the regular rate** unless `#disc-earlybird` is checked
 in the same session.
@@ -801,7 +763,7 @@ container (`#modal`, not `#modal-body`) and re-measure before tapping.
 ### Copy
 
 - `index.html` — the whole app
-- `lib/` + `api/` — email + validation (reuse unchanged)
+- `lib/` + `api/` + `apps-script/` — validation, signing and isolated storage (re-review privacy and configuration for every programme)
 - `tools/brochure/` — the generator
 - `vercel.json`, `package.json`, `.env.example`
 
@@ -817,8 +779,11 @@ container (`#modal`, not `#modal-body`) and re-measure before tapping.
 ### Keep, unchanged
 
 The shell, the router, the stack park/close logic, the tokens, the a11y
-contract, the email layer, the local-first `submitForm` fallback, the refund
-statement shape, and every SOP above.
+contract, the refund-statement shape, and the secure-intake invariants: public
+readiness must fail closed, `submitForm` must require confirmed durable storage,
+retries must keep the same request UUID, and no submitted PII may be cached in
+the browser. Re-review consent, retention, staff routing, and the isolated Apps
+Script deployment for every new programme.
 
 ### Do not copy
 
@@ -835,5 +800,6 @@ is wrong. If any tap does nothing, that is a bug, not a design choice.
 
 ---
 
-*Reference build: CSDA Creative Digital Arts 2027 · `main` @ `54e9369` · 24
-suites, 561 assertions, 0 failures.*
+*Historical layout reference: CSDA Creative Digital Arts 2027. Current release
+evidence comes from the test commands in §11, not the earlier scratch-suite
+counts.*

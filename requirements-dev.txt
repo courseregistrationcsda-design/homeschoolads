@@ -1,0 +1,2 @@
+# Browser integration test driver; production has no Python runtime dependency.
+choreographer==1.4.0

@@ -1,45 +1,57 @@
-# Deploying the interactive ad
+# Deployment overview
 
-The site is a single static file (`index.html`) plus `assets/`. No build step, no dependencies.
+This repository has no build step. Vercel serves `index.html` and executes the three functions under `/api`.
 
-## Vercel
+Production deployment must be performed by authorized Course Registration CSDA, GitHub, and Vercel owners. Do not deploy from an unapproved account. The workflow is modeled on H01, but it must not change or connect to H01’s existing Apps Script projects or email flows.
 
-**Via dashboard**
-1. Push this repo to GitHub.
-2. vercel.com → **Add New → Project** → import `courseregistrationcsda-design/homeschoolads`.
-3. Framework preset: **Other**. Build command: *(none)*. Output directory: `./`.
-4. **Add the email environment variables** before your first deploy —
-   see [START-HERE-EMAIL.md](START-HERE-EMAIL.md). Without them, enrollments still
-   complete for the parent (reference + manual email button) but no mail is sent.
-5. **Deploy**. The ad publishes at `/` and the functions at `/api/enroll` and `/api/notify`.
+## Required architecture
 
-**Via CLI**
-```bash
-npm i -g vercel
-vercel link      # link this folder to the Vercel project
-vercel --prod    # ship it
+- New isolated Apps Script project under the authorized Course Registration CSDA Google account
+- New separate spreadsheet
+- Tabs named exactly `enrollments` and `notifyme`
+- Dedicated HMAC secret shared only by Vercel and the new Apps Script project
+- Approved public contact email, privacy-policy URL, notice version, and positive retention period
+- Vercel Preview verification before Production
+
+See [`PRIVATE-SETUP.md`](PRIVATE-SETUP.md) for the full owner checklist.
+
+## Vercel project settings
+
+- Framework preset: **Other**
+- Build command: none
+- Output directory: `./`
+- Node.js: 18 or newer
+
+Add environment variables separately for Preview and Production. `ALLOWED_ORIGIN` must exactly match the HTTPS origin for that environment.
+
+Start with:
+
+```text
+CDA_PRIVACY_APPROVED=false
+CDA_SUBMISSIONS_ENABLED=false
 ```
 
-Every push to the connected branch will create a preview deployment once the Git integration is on.
+Do not turn either value on until the privacy owner approves the notice and retention settings and the delivery owner verifies the isolated Sheet and web app.
 
-## GitHub Pages (free alternative)
+## Preview verification
 
-Settings → **Pages** → Source: *Deploy from a branch* → Branch: `main`, folder: `/ (root)` → Save.
-The ad goes live at `https://<user>.github.io/homeschoolads/`.
+Use authorized test identities and verify all of the following:
 
-## Custom domain
+1. `/api/config` returns `submissionsEnabled: true` only when every required setting is valid.
+2. Enrollment appends one row to `enrollments` before the UI shows success.
+3. Repeating the same request ID with unchanged details returns the same reference and does not append or email twice; changed details under that ID return a conflict.
+4. Guardian confirmation goes only to the guardian; the staff alert goes to the privately configured CSDA inbox.
+5. Partial email failure still reports durable storage and records separate delivery states.
+6. Notify-me appends to `notifyme`, contains no child name, and sends no immediate email.
+7. Wrong signatures, stale envelopes, bad consent versions, changed headers, and rate-limit excesses are rejected.
+8. Values beginning with spreadsheet formula characters are stored as text.
+9. Disabled or unreachable storage never produces a success screen.
+10. Buttons remain legible in default, hover, focus, active, sending, and disabled states.
 
-Vercel → Project → **Settings → Domains** → add the domain, then point the DNS record
-(`CNAME` to `cname.vercel-dns.com` for subdomains, `A 76.76.21.21` for apex).
-Update `og:image` in `index.html` to the absolute URL once a domain is live, e.g.
-`https://yourdomain.com/assets/poster.jpg` — social previews need absolute paths.
+## Static-only hosts
 
-## After going live
+GitHub Pages and similar static hosts cannot run `/api/config`, `/api/enroll`, or `/api/notify`. They may display the ad, but submissions will remain unavailable. Do not describe a static-only deployment as a functioning enrollment intake.
 
-- **Verify email delivery in production.** Open the deployed site, submit one real
-  enrollment, and confirm both emails arrive. Vercel → your project → **Logs** shows
-  `[email:sent]` / `[email:failed]` for every request.
-- Resend the API key if logs show `[email:failed:resend] API key is invalid`.
-- If using the Gmail SMTP fallback and you see `535-5.7.8 Username and Password not
-  accepted`, the app password was revoked or 2-Step Verification was turned off.
-- When Term 2 opens, flip its panel from `locked` to `active` and set `active: true` in `TERMS`.
+## Rollback
+
+To stop collection without changing code, set either Vercel or Apps Script `CDA_SUBMISSIONS_ENABLED=false`. The browser will fail closed after `/api/config` refreshes, and Apps Script independently rejects signed writes. Existing H01 production flows remain separate.

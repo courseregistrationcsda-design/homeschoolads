@@ -59,8 +59,8 @@ CTA still clears the fold at 844 and 740px.
 
 ### Q4. Is there a refund or cancellation policy? — **yes, and it is now stated**
 
-Confirmed with the school and written into five places: the Fees accordion,
-Help, the receipt, the parent's confirmation email, and the printed brochure.
+Confirmed with the school and written into four places: the Fees accordion,
+Help, the saved-request receipt, and the printed brochure.
 
 > **Refunds are applicable only before the 3rd session.** A refund covers 50%
 > of the tuition paid. The remaining 50% covers the costs already committed for
@@ -70,8 +70,8 @@ Help, the receipt, the parent's confirmation email, and the printed brochure.
 > the 3rd session onward, no refund is due.
 >
 > To request a refund, call **Noelle Quitos** on **0956 5977 279** or
-> **Jofel Valencia** on **0925 787 4791**, message us on Messenger, or email
-> horizonenrollments.csda@gmail.com.
+> **Jofel Valencia** on **0925 787 4791**, message us on Messenger, or use the
+> approved public contact email supplied by the live Vercel configuration.
 
 The Fees heading carries the headline while shut: *"Before the 3rd session ·
 50% back"*, so the shape of the policy is legible without opening anything.
@@ -86,8 +86,8 @@ settles the price.
 
 Closed sections can carry a headline fact. "Siblings, friends and referrals"
 now reads **"Sibling bundle 10% off · friend PHP 500 + 650"** while shut, and
-the refund section reads **"Only before the fourth meeting"**. A saving hidden
-behind a tap nobody makes is a saving that does not exist.
+the refund section reads **"Before the 3rd session · 50% back"**. A saving
+hidden behind a tap nobody makes is a saving that does not exist.
 
 ### Q6. Should the school's phone number be on the page? — **yes, one per registrar**
 
@@ -114,20 +114,22 @@ one line, and on a 360px phone that truncates one. Under 360px the card drops
 the **names** and keeps both numbers — measured at 320, each number renders
 148px of text into 148px of space, no truncation, no sideways scroll.
 
-Both numbers now appear in the refund text on Fees and Help, on the receipt, in
-the confirmation email (one line each, number beside name) and in the brochure.
+Both numbers now appear in the refund text on Fees and Help, on the receipt,
+and in the brochure. Saved-request email delivery is owned by the isolated Apps
+Script integration and routes replies through the privately configured CSDA inbox.
 
 The app bar keeps the logo link to the Facebook Page and a Messenger button
 beside it, so a parent can reach a person from any screen without opening Help.
 
-### Q7. What happens when a family taps an unopened term? — **the pool is at the top**
+### Q7. What happens when a family taps an unopened term? — **updates are explicit**
 
-Every unopened term now opens with a banner: **"Not open yet — [course] starts
-[date]. Leave the student's details and the registrar calls you when it
-opens."** with an **"Add this student to the pool"** button that scrolls to the
-form and focuses the name field. The syllabus is still below, for browsers.
+Every unopened term opens with a banner naming the start date and offering a
+program-update request. The form collects only the parent/guardian name, phone,
+email, privacy consent, and selected term interest. It does not collect a
+child’s name and sends no immediate email. The syllabus remains below for
+families who want the detail first.
 
-### Q8. Should "Reserve a seat" open the walkthrough or the form? — **both**
+### Q8. Should "Request enrollment" open the walkthrough or the form? — **both**
 
 The walkthrough stays for cold visitors. Its first page now carries
 **"Already decided? Skip to the enrollment form"** right under the title, above
@@ -146,11 +148,11 @@ phases, and every surface reads it:
 
 | Phase | When | What a family sees |
 |---|---|---|
-| Upcoming | before publication | "Not open yet" + the pool form |
+| Upcoming | before publication | "Not open yet" + guardian program-update form |
 | Open | from publication | Normal enrollment |
 | Notice | 7 days before start | Banner: starts on X, late enrollment through 2 sessions |
 | Late | after the start date | "Last call" badge, "join now and start at session N of 8" |
-| Closed | from session 3 onward | Grey "Closed" badge, CTA becomes the next term's pool |
+| Closed | from session 3 onward | Grey "Closed" badge, CTA offers next-term updates |
 
 Three things this fixed that were quotes, not code:
 
@@ -158,7 +160,7 @@ Three things this fixed that were quotes, not code:
   surfaces. It could only ever describe Term 1. It now runs 15 days from each
   term's own publication date.
 - **Every term badge said "Open" or "Soon" in static HTML.** A family reading
-  the page on Jan 25 was still offered a seat the school had closed five days
+  the page on Jan 25 was still offered enrollment in a term that had closed five days
   earlier. Badges, `aria-label`s and the hero button are all painted from the
   phase now.
 - **The Home countdown named Term 1 forever.** It leads with the current term
@@ -186,27 +188,25 @@ notice appears), early bird Jan 1–15, first session Mar 12.
 - **A number per registrar.** Noelle Quitos now has her own line, 0956 5977 279;
   Jofel Valencia keeps 0925 787 4791. Help shows a call row each, and the "look
   for X or Y" sentence is gone from every surface.
-- **How to pay**, five steps in order, on Fees and in the confirmation email,
-  with the warning above the account and the account itself:
-  Security Bank Corporation, Cordillera School of Digital Arts, Inc.,
-  0000007820893.
-- **The confirmation's Reply-To is the school inbox**, so "reply with your
-  screenshot" actually reaches the school.
-- **The pool issues a `POOL-` reference**, shown to the parent, so a waitlist
-  request is identifiable without a name and a phone number.
+- **How to pay**, five steps in order on Fees, with the warning above the
+  account. Payment is not requested until the CSDA team reviews and confirms enrollment.
+- **Saved-request correspondence goes only to the guardian**, with CSDA staff
+  notified separately after the row is durably stored.
+- **Program updates issue a `NOTIFY-` reference** only after guardian contact and
+  term interest are saved in the separate `notifyme` tab; no immediate email is sent.
 
-- **Refund policy** written into Fees, Help, the receipt and the parent email.
+- **Refund policy** written into Fees, Help, the saved-request receipt and the brochure.
 - **Phone numbers**, one per registrar, as `tel:` links on Help and the receipt.
 - **Logo → Facebook Page**, plus a Messenger button in the app bar. The
   self-containment check was updated: hyperlinks are places a tap can go, not
   assets the page loads, so `src` remains strictly inline while `href` may
   leave.
 - **Home**: the four-cell countdown became one line ("38 days to go"), which
-  put "Reserve a seat" above the fold; the brochure became a quiet link.
+  put "Request enrollment" above the fold; the brochure became a quiet link.
 - **Terms**: a four-row schedule table above the cards.
 - **Fees**: one-line hints on closed accordions, including the refund policy.
 - **Enrol**: the walkthrough offers "Skip to the enrollment form".
-- **Unopened terms**: the pooling banner is at the top, with a jump to the form.
+- **Unopened terms**: the guardian update banner is at the top, with a jump to the form.
 - **The enrollment window** (§Q9): five phases computed from three constants, not
   from typed dates. The early bird, the badges, the hero button, the journey
   eyebrow and the brochure deadline all follow it.

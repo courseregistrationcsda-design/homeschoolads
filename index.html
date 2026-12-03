@@ -318,6 +318,13 @@
   .btn:active{transform:scale(.98)}
   .btn-primary{background:var(--ink);color:#fff;box-shadow:0 12px 28px rgba(34,26,58,.25)}
   .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(34,26,58,.3)}
+  .btn:focus-visible,.cta-primary:focus-visible,.soon-banner__btn:focus-visible,.enroll-submit:focus-visible{
+    outline:3px solid #1d7b90;outline-offset:3px;
+  }
+  .btn:disabled,.cta-primary:disabled,.soon-banner__btn:disabled,.enroll-submit:disabled{
+    background:#e5e7eb!important;color:#374151!important;box-shadow:none!important;
+    cursor:not-allowed!important;transform:none!important;opacity:1!important;
+  }
   .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn-ghost:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
   /* The brochure button carries a second line, so it needs to be told it is two
@@ -491,6 +498,38 @@
   }
   .form input:focus,.form select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(34,26,58,.12)}
   .form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .consent-panel{
+    margin:8px 0 0;padding:14px 15px 12px;border:1px solid var(--line);
+    border-radius:var(--r);background:var(--cream);
+  }
+  .consent-panel legend{
+    padding:0 7px;font-size:var(--fs-xs);font-weight:900;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink);
+  }
+  .consent-check{
+    display:grid!important;grid-template-columns:20px minmax(0,1fr);gap:10px;
+    align-items:start;margin:8px 0;font-size:var(--fs-sm)!important;line-height:1.5;
+    font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--t-body)!important;
+  }
+  .form .consent-check input{
+    width:18px;height:18px;margin:1px 0 0;padding:0;border-radius:4px;
+    accent-color:var(--berry);box-shadow:none;
+  }
+  .consent-check a{color:var(--ink);font-weight:800;text-decoration-thickness:2px;text-underline-offset:2px}
+  .consent-check a[aria-disabled="true"]{pointer-events:none;color:var(--t-muted)}
+  .consent-retention,.submission-gate{
+    margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--t-muted);
+  }
+  .submission-gate{
+    padding:10px 12px;border-left:4px solid #d1d5db;border-radius:8px;background:#f8fafc;
+  }
+  .submission-gate.is-ready{border-left-color:var(--green);color:var(--ink)}
+  .submit-outcome{
+    min-height:18px;margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;font-weight:700;
+  }
+  .submit-outcome[data-state="error"]{color:#991b1b}
+  .submit-outcome[data-state="success"]{color:#166534}
+  .submit-outcome[data-state="partial"]{color:#854d0e}
   .discounts{
     border:1px solid var(--line);border-radius:var(--r);padding:12px 12px;background:#fcfcfa;
   }
@@ -542,7 +581,7 @@
   /* the big poster ribbon, once the term has shut */
   .badge.closed{background:#e5e7eb;color:#4b5563}
   .badge.closed .dot{background:#9ca3af}
-  /* ---------- "not open yet" banner: the pool, at the top ---------- */
+  /* ---------- "not open yet" guardian-update banner, at the top ---------- */
   .soon-banner{
     margin:0 0 16px;padding:12px 14px;border-radius:var(--r);
     background:#fff6ef;border:1px solid #f0d9c6;
@@ -601,10 +640,10 @@
     font-size:var(--fs-sm);color:var(--t-muted);margin-top:2px;line-height:1.45;
     text-transform:none;letter-spacing:0;
   }
-  /* The waitlist is a pooling request, and the note above the three fields is
-     what says so — set in sentence case so it reads as an instruction rather
-     than another uppercase field label. */
-  .pool-lede{
+  /* The unopened-term action is a guardian update request, and the note above
+     the fields says exactly what it stores — sentence case keeps it readable
+     as an instruction rather than another uppercase field label. */
+  .update-lede{
     font-size:var(--fs-sm);line-height:1.5;color:var(--t-body);
     margin:0 0 4px;text-transform:none;letter-spacing:0;font-weight:500;
   }
@@ -1444,7 +1483,7 @@
   .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   /* On the phone the fold is the whole product. This block used to run to
      ~820px before the first button, so a parent who had already decided had
-     to scroll a full screen to find "Reserve a seat". */
+     to scroll a full screen to find the enrollment request action. */
   .phone .hero-kicker{margin-top:10px}
   .phone .hero-title{font-size:clamp(26px,7.8vw,32px)}
   .phone .hero-sub{margin-top:8px}
@@ -1494,7 +1533,7 @@
   }
   /* The brochure is a secondary action: a full-width bordered card made it
      look like a second primary button and cost the fold. As a plain link it
-     still reads, and "Reserve a seat" is unmistakably the one thing to press. */
+     still reads, and the enrollment request remains the primary action. */
   .phone .cta-brochure{
     /* align-self:center shrank the box to its min-content width, which broke
        "Open the brochure" over two lines and left the page-count stranded in
@@ -2018,7 +2057,7 @@
   .phone .pay-note{padding:0 14px 12px;font-size:var(--fs-sm);line-height:1.45;margin-top:8px}
 
   .enroll-submit{
-    width:100%;justify-content:space-between!important;
+    width:100%;justify-content:center!important;text-align:center;
     padding:15px 18px!important;border-radius:var(--r)!important;
     background:var(--berry)!important;color:#fff!important;
     font-size:var(--fs-md)!important;font-weight:800!important;
@@ -2026,6 +2065,12 @@
     margin-top:14px;
   }
   .enroll-submit:hover{background:var(--berry-dark)!important}
+  .enroll-submit:disabled,
+  .enroll-submit:disabled:hover,
+  .enroll-submit:disabled:active{
+    background:#e5e7eb!important;color:#374151!important;box-shadow:none!important;
+    transform:none!important;opacity:1!important;cursor:not-allowed!important;
+  }
   .enroll-submit .i{width:18px;height:18px}
   #enroll-screen-body .form label{margin-bottom:5px}
   #enroll-screen-body .total-row{margin-top:12px}
@@ -2088,9 +2133,9 @@
     <p class="noscript-lead">Term 1, Graphic Design, opens January 8, 2027. Term fee: PHP 3,600 online or
        PHP 4,680 on site with the early-bird rate for the term's first 15 days —
        for Term 1, December 1 to 15, 2026.</p>
-    <p class="noscript-lead">Enrollment is by email: write to
-       <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
-       with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
+    <p class="noscript-lead">For enrollment help, call Noelle Quitos on 0956 5977 279 or
+       Jofel Valencia on 0925 787 4791, or use the approved contact options on the live page.
+       A registrar will confirm availability before any payment is due.</p>
   </div>
 </noscript>
 <div class="app-shell">
@@ -2166,7 +2211,7 @@
         </div>
 
 <div class="cta-row">
-          <button class="cta-primary" data-journey><span id="cta-label">Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
+          <button class="cta-primary" data-journey><span id="cta-label">Request enrollment for Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
           <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener"><span class="cta-brochure__label">Open the brochure</span> <span class="btn-sub">10 pages &middot; print to PDF</span></a>
         </div>
         <div class="sec-head">
@@ -2336,9 +2381,9 @@
                gave one number and two names, so a parent asking for Noelle
                reached Jofel and hung up. -->
           <div class="contact-card__lines" id="contact-lines"><!-- filled from CONFIG.contacts --></div>
-          <a class="contact-card__pill" href="mailto:horizonenrollments.csda@gmail.com">
+          <a class="contact-card__pill" href="#" data-contact-email hidden>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6h16.8a1.2 1.2 0 0 1 1.2 1.2v9.6a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2V7.2A1.2 1.2 0 0 1 3.6 6zm.4 2.1v8.3h16V8.1l-7.5 5.1a1 1 0 0 1-1 0z"/></svg>
-            horizonenrollments.csda@gmail.com
+            <span data-contact-email-text>Approved CSDA contact</span>
           </a>
           <a class="contact-card__pill" href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 0 0 2.4 12a9.4 9.4 0 0 0 3.8 7.6v3l3.4-1.9a10.5 10.5 0 0 0 2.4.3A9.6 9.6 0 0 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm.9 12.9-2.5-2.6-4.7 2.6 5.2-5.5 2.5 2.6 4.6-2.6z"/></svg>
@@ -2577,12 +2622,13 @@
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('loaded')));
 
   /* ────────────────────────────────────────────────
-     CONFIG — the ad posts to the Vercel functions in /api,
-     which email horizonenrollments.csda@gmail.com and the
-     parent. Relative URLs, so it works on any domain.
+     CONFIG — the ad posts to same-origin Vercel functions in /api. They
+     validate and sign requests for the isolated Apps Script storage service;
+     enrollment mail is attempted only after storage, while program-update
+     requests send no immediate email. Relative URLs work on any approved host.
      ──────────────────────────────────────────────── */
   const CONFIG = {
-    schoolEmail: 'horizonenrollments.csda@gmail.com',
+    schoolEmail: '',
     endpoints: {
       enroll: '/api/enroll',
       notify: '/api/notify'
@@ -2600,25 +2646,154 @@
         phone: '0925 787 4791', dial: '+639257874791' }
     ],
 
-    /* Money only moves after a registrar has confirmed the seat. The order in
-       `steps` is the policy, not a layout choice: call first, deposit second.
-       CSDA will never ask for a deposit to a personal account. */
+    /* Money only moves after the CSDA team has reviewed and confirmed enrollment. The
+       order in `steps` is the policy, not a layout choice: call first, deposit
+       second. CSDA will never ask for a deposit to a personal account. */
     payment: {
       bank: 'Security Bank Corporation',
       accountName: 'Cordillera School of Digital Arts, Inc.',
       accountNumber: '0000007820893',
-      warning: 'Before you send money: do not send money before you have spoken '
-        + 'to a registrar. A seat is not verified until that call happens, and '
-        + 'CSDA will never ask you to deposit to a personal account.',
+      warning: 'Before you send money: do not send money before the CSDA team has reviewed '
+        + 'and confirmed the enrollment request. CSDA will never ask you to deposit '
+        + 'to a personal account.',
       steps: [
         'Call the registrar \u2014 {{registrars}}.',
         'Confirm the student, the term and the exact amount with them.',
         'Only then deposit or transfer to the CSDA account below.',
         'Screenshot the deposit slip or the bank transfer receipt.',
-        'Email that screenshot to us, quoting your reference, so the payment can be matched to the seat.'
+        'Email that screenshot to us, quoting your reference, so the payment can be matched to the confirmed enrollment.'
       ]
     }
   };
+
+  /* Public readiness comes from /api/config. The API defaults to disabled until
+     Course Registration CSDA approves the privacy notice, retention period, Apps Script deployment
+     and separate Sheet schema. No secret is returned to the browser. */
+  const SUBMISSION_STATE = {
+    loaded: false,
+    enabled: false,
+    policyUrl: '',
+    privacyVersion: '',
+    retentionDays: 0,
+    message: 'Requests remain disabled until Course Registration CSDA completes privacy and delivery setup.'
+  };
+
+  function refreshPublicContact(root = document) {
+    root.querySelectorAll('[data-contact-email]').forEach(link => {
+      const email = CONFIG.schoolEmail;
+      link.hidden = !email;
+      if (!email) {
+        link.href = '#';
+        return;
+      }
+      link.href = `mailto:${email}`;
+      const label = link.querySelector('[data-contact-email-text]');
+      if (label) label.textContent = email;
+    });
+    root.querySelectorAll('[data-inline-contact-email]').forEach(container => {
+      container.replaceChildren();
+      if (!CONFIG.schoolEmail) {
+        container.textContent = 'use the approved contact options at the top of the Help screen';
+        return;
+      }
+      container.append('email ');
+      const link = document.createElement('a');
+      link.href = `mailto:${CONFIG.schoolEmail}`;
+      link.textContent = CONFIG.schoolEmail;
+      container.append(link);
+    });
+  }
+
+  function contactEmailMarkup() {
+    return '<span data-inline-contact-email>use the approved contact options at the top of the Help screen</span>';
+  }
+
+  function newRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = [...bytes].map(v => v.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  function privacyConsentMarkup(kind) {
+    const guardian = kind === 'enroll'
+      ? `<label class="consent-check"><input type="checkbox" id="f-guardian-attestation" />
+           <span>I confirm that I am this student&rsquo;s parent, legal guardian, or an adult authorized to submit this request.</span></label>`
+      : '';
+    const consentId = kind === 'enroll' ? 'f-privacy-consent' : 'notify-privacy-consent';
+    return `<fieldset class="consent-panel" data-consent-panel>
+      <legend>Privacy &amp; authorization</legend>
+      ${guardian}
+      <label class="consent-check"><input type="checkbox" id="${consentId}" />
+        <span>I agree that Course Registration CSDA may use these details to process this request under the
+          <a href="#" data-privacy-link target="_blank" rel="noopener noreferrer">approved privacy notice</a>.</span>
+      </label>
+      <p class="consent-retention" data-retention-copy>Privacy approval and retention details are pending.</p>
+    </fieldset>
+    <p class="submission-gate" data-submission-gate role="status">Checking whether requests are available&hellip;</p>`;
+  }
+
+  function refreshSubmissionGates(root = document) {
+    root.querySelectorAll('form[data-submission-kind]').forEach(form => {
+      const enabled = SUBMISSION_STATE.loaded && SUBMISSION_STATE.enabled;
+      const button = form.querySelector('button[type="submit"]');
+      const gate = form.querySelector('[data-submission-gate]');
+      const link = form.querySelector('[data-privacy-link]');
+      const retention = form.querySelector('[data-retention-copy]');
+      if (button) {
+        button.disabled = !enabled;
+        button.textContent = enabled
+          ? button.dataset.readyLabel
+          : 'Requests not yet available';
+      }
+      if (gate) {
+        gate.classList.toggle('is-ready', enabled);
+        gate.textContent = enabled
+          ? 'Secure saving is available. Submission does not reserve or confirm a seat.'
+          : SUBMISSION_STATE.message;
+      }
+      if (link) {
+        if (SUBMISSION_STATE.policyUrl) {
+          link.href = SUBMISSION_STATE.policyUrl;
+          link.removeAttribute('aria-disabled');
+        } else {
+          link.href = '#';
+          link.setAttribute('aria-disabled', 'true');
+        }
+      }
+      if (retention) {
+        retention.textContent = SUBMISSION_STATE.retentionDays
+          ? `Approved records are retained for up to ${SUBMISSION_STATE.retentionDays} days.`
+          : 'Privacy approval and retention details are pending.';
+      }
+    });
+  }
+
+  async function loadSubmissionConfig() {
+    try {
+      const response = await fetch('/api/config', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const data = await response.json();
+      SUBMISSION_STATE.loaded = true;
+      SUBMISSION_STATE.enabled = response.ok && data.submissionsEnabled === true;
+      CONFIG.schoolEmail = data.operator && data.operator.contactEmail || '';
+      SUBMISSION_STATE.policyUrl = data.privacy && data.privacy.policyUrl || '';
+      SUBMISSION_STATE.privacyVersion = data.privacy && data.privacy.version || '';
+      SUBMISSION_STATE.retentionDays = Number(data.privacy && data.privacy.retentionDays || 0);
+      SUBMISSION_STATE.message = data.message || SUBMISSION_STATE.message;
+    } catch (error) {
+      SUBMISSION_STATE.loaded = true;
+      SUBMISSION_STATE.enabled = false;
+      CONFIG.schoolEmail = '';
+      SUBMISSION_STATE.message = 'Requests are unavailable because secure saving could not be verified.';
+    }
+    refreshSubmissionGates();
+    refreshPublicContact();
+  }
 
   /* The main line is a registrar's line — never a third number nobody answers. */
   const MAIN_LINE = CONFIG.contacts[1];
@@ -2665,9 +2840,9 @@
                         opens: the term's `published` date for Term 1, and the
                         day the previous term's notice appears for the rest.
 
-     Every date below is derived from these and from TERM_PLAN — nothing is
-     typed twice. Change a number here and the whole app, receipt, email and
-     brochure follow on the next build.
+     Every browser date below is derived from these and from TERM_PLAN —
+     nothing is typed twice. After a change, run the current tests and re-dump
+     and rebuild the brochure from the page's public data snapshot.
      ──────────────────────────────────────────────────────────────────── */
   const NOTICE_DAYS = 7;
   const LATE_SESSIONS = 2;
@@ -2753,15 +2928,16 @@
   })();
 
   /* ── Enrollment phases ─────────────────────────────────────────────────
-     Each term moves through four states. All of them are derived from the
-     term's own dates, so a calendar change moves the windows with it:
+     Each term moves through five states. All are derived from the term's own
+     dates, so a calendar change moves the windows with it:
 
-       upcoming  nothing is offered yet — the pool is open
-       notice    starts NOTICE_DAYS before session 1. Late enrolment is open,
+       upcoming  enrollment is not open; guardian update requests are available
+       open      normal enrollment from the publication date
+       notice    starts NOTICE_DAYS before session 1. Late enrollment is open,
                  but only through the first LATE_SESSIONS sessions.
                  The NEXT term's countdown and early bird start here.
        late      between session 1 and the cut-off: same offer, more urgent
-       closed    enrollment shut until the next round. Pool only.
+       closed    enrollment shut until the next round; next-term updates only
 
      `published` is the day a term's enrollment goes live, and therefore the
      first day of its early-bird window. Term 1 is published explicitly; every
@@ -2864,10 +3040,9 @@
 
   const shortDate = prettyDate;
 
-  // The first payment is not tied to a calendar date. A seat cannot be paid for
-  // before it is verified, so stage 1 falls due once the registrar has called
-  // and confirmed the enrollment — within a few days of that call, and never
-  // later than the first session, since a seat cannot be held past class start.
+  // The first payment is not tied to a calendar date. Stage 1 becomes due only
+  // after the CSDA team confirms enrollment and sends payment instructions; the quoted
+  // schedule is backstopped by the first session.
   const FIRST_PAYMENT_GRACE_DAYS = 3;
 
   /**
@@ -2883,8 +3058,8 @@
       onConfirmation: true,
       graceDays: FIRST_PAYMENT_GRACE_DAYS,
       latest: TERM_START,
-      label: 'On confirmation',
-      note: 'within ' + FIRST_PAYMENT_GRACE_DAYS + ' days of the registrar\u2019s call'
+      label: 'After enrollment confirmation',
+      note: 'within ' + FIRST_PAYMENT_GRACE_DAYS + ' days of the CSDA team\u2019s instructions'
     };
 
     if (count === 1) return [first];
@@ -3014,7 +3189,7 @@
       'Based on ' + peso(rate) + ' ' + (eb.active ? '(early-bird rate)' : '(regular rate)')
       + ' for one student · ' + peso(total) + ' total across ' + pl.pct.length
       + (pl.pct.length === 1 ? ' payment' : ' payments')
-      + '. Nothing is due until a registrar has called and confirmed your seat. '
+      + '. Nothing is due until the CSDA team has confirmed enrollment and sent payment instructions. '
       + 'Receipt issued for every payment.';
     document.querySelectorAll('.plan-note').forEach(el => { el.textContent = noteText; });
   }
@@ -3221,8 +3396,8 @@
 
     const regular = PRICING.base[chosen] || PRICING.base.Online;
 
-    // A sibling discount means TWO students are enrolled, so the household
-    // total is both fees, not one discounted fee.
+    // A sibling discount makes the request cover TWO students, so the
+    // household quote is both fees, not one discounted fee.
     if (sibling) {
       const cut = Math.round(regular * (PRICING.sibling.pct / 100));
       const second = regular - cut;
@@ -3280,7 +3455,7 @@
       title: 'Digital Illustration',
       color: '#a61c1c',
       tag: '(Create It!)',
-      desc: 'Bring characters and worlds to life with digital painting. This term opens after Term 1 — join the waitlist to be first in line.',
+      desc: 'Bring characters and worlds to life with digital painting. This term opens after Term 1 — request an update if you want the CSDA team to follow up.',
       points: ['Character Design','Digital Painting','Immersive Environments'],
       output: 'Output: Illustration Set',
       active: false
@@ -3593,9 +3768,9 @@
            const next = CALENDARS.find(c => c.term > n);
            return `<div class="soon-banner soon-banner--closed">
              <p class="soon-banner__k">Enrollment closed</p>
-             <p class="soon-banner__t">${t.title} has finished taking enrolments for
-               this round.${next ? ' ' + next.title + ' opens next — leave the student\u2019s details and the registrar will call you.' : ''}</p>
-             ${next ? `<button class="soon-banner__btn" type="button" id="pool-next" data-term="${next.term}">Join the ${next.title} pool</button>` : ''}
+             <p class="soon-banner__t">${t.title} has finished taking enrollment requests for
+               this round.${next ? ' ' + next.title + ' opens next — leave a guardian contact and the CSDA team can follow up.' : ''}</p>
+             ${next ? `<button class="soon-banner__btn" type="button" id="update-next" data-term="${next.term}">Request ${next.title} updates</button>` : ''}
            </div>`;
          }
          if (st && (st.phase === PHASE.NOTICE || st.phase === PHASE.LATE)) {
@@ -3605,35 +3780,41 @@
                &mdash; enrollment stays open only through the first ${LATE_SESSIONS} sessions
                (${session(0)} and ${session(1)}). After ${session(LATE_SESSIONS)} it closes
                until the next round.</p>
-             <button class="soon-banner__btn" type="button" id="late-enroll">Enrol for ${t.title} now</button>
+             <button class="soon-banner__btn" type="button" id="late-enroll">Send a ${t.title} request</button>
            </div>`;
          }
          return `<div class="soon-banner">
          <p class="soon-banner__k">Not open yet</p>
-         <p class="soon-banner__t">${t.title} starts ${when}. Leave the student's
-           details and the registrar calls you when it opens.</p>
-         <button class="soon-banner__btn" type="button" id="soon-jump">Add this student to the pool</button>
+         <p class="soon-banner__t">${t.title} starts ${when}. Leave a parent or guardian
+           contact and the CSDA team can follow up when requests open.</p>
+         <button class="soon-banner__btn" type="button" id="soon-jump">Request an update</button>
        </div>`;
        })()}
        ${outlineBlock(n)}
        <span class="pill" style="background:${t.color}"><span class="star"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg></span> ${t.output}</span>
        ${termDatesBlock(n)}
-       <form class="form" id="notify-form" novalidate>
-         <p class="pool-lede" id="pool-lede">This term has not opened yet. Leave the
-           student's details and we will pool them for ${t.title} &mdash; the registrar
-           calls the contact number you give here when the term opens.</p>
-         <div><label for="notify-name">Student full name</label>
-           <input id="notify-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
-         <div><label for="notify-phone">Parent contact number</label>
+       <form class="form" id="notify-form" data-submission-kind="notify" novalidate>
+         <p class="update-lede" id="update-lede">Ask the CSDA team to contact you about ${t.title}.
+           This update request collects only the guardian&rsquo;s contact details and program interest;
+           it does not ask for a child&rsquo;s name and sends no immediate email.</p>
+         <div><label for="notify-name">Parent / guardian name</label>
+           <input id="notify-name" required autocomplete="name" placeholder="e.g. Rosa Dela Cruz" /></div>
+         <div><label for="notify-phone">Parent / guardian contact number</label>
            <input id="notify-phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567" /></div>
-         <div><label for="notify-email">Parent email</label>
-           <input id="notify-email" type="email" required placeholder="parent@email.com" autocomplete="email" /></div>
+         <div><label for="notify-email">Parent / guardian email</label>
+           <input id="notify-email" type="email" required placeholder="guardian@email.com" autocomplete="email" /></div>
+         <div><label for="notify-interest">Program / term interest</label>
+           <input id="notify-interest" value="Term ${n}: ${t.title}" readonly /></div>
+         <input type="text" id="notify-website" name="website" tabindex="-1" autocomplete="off"
+                style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
+         ${privacyConsentMarkup('notify')}
          <div class="form-error" id="notify-error" role="alert" hidden></div>
-         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Add to the pool <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg></button>
+         <button class="btn btn-primary" type="submit" data-ready-label="Save my interest"
+                 style="width:100%;justify-content:center" disabled>Requests not yet available</button>
        </form>
        <div class="success" id="notify-success">
          <div class="check">✓</div>
-         <p><strong>You're in the pool!</strong><br>We'll call and email you when ${t.title} opens for enrollment.</p>
+         <p><strong>Contact details securely saved.</strong><br>The CSDA team can now review your interest in ${t.title}. No immediate email is sent for this request.</p>
          <p class="ref" id="notify-ref"></p>
        </div>
        <p style="margin-top:14px;font-size:var(--fs-base);color:var(--t-faint);text-align:center">
@@ -3642,76 +3823,81 @@
        </p>`
     );
     const notifyForm = document.getElementById('notify-form');
+    const notifyRequestId = newRequestId();
+    refreshSubmissionGates();
     notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameInput = document.getElementById('notify-name');
       const phoneInput = document.getElementById('notify-phone');
       const emailInput = document.getElementById('notify-email');
+      const interestInput = document.getElementById('notify-interest');
+      const consentInput = document.getElementById('notify-privacy-consent');
       const btn = notifyForm.querySelector('button[type="submit"]');
       const errorBox = document.getElementById('notify-error');
 
-      // Same three checks, same wording as the enrollment form: a pooled
-      // student is only useful to the registrar if the name is real, the
-      // number is dialable and the email can receive the term opening.
       if (errorBox) errorBox.hidden = true;
-      const problems = [];
-      if (nameInput.value.trim().length < 2) problems.push('the student\u2019s full name');
-      if (!/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim())) problems.push('a reachable contact number');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())) problems.push('a valid parent email');
-      if (problems.length) {
-        if (errorBox) { errorBox.textContent = 'Please add ' + listWords(problems) + '.'; errorBox.hidden = false; }
-        (nameInput.value.trim().length < 2 ? nameInput : !/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim()) ? phoneInput : emailInput).focus();
+      if (!SUBMISSION_STATE.enabled) {
+        if (errorBox) { errorBox.textContent = SUBMISSION_STATE.message; errorBox.hidden = false; }
         return;
       }
 
-      btn.disabled = true; btn.textContent = 'Sending…';
-      const result = await submitForm('notify', {
-        name: nameInput.value.trim(),
-        phone: phoneInput.value.trim(),
-        email: emailInput.value.trim(),
-        interest: `Term ${n}: ${t.title}`,
-        website: ''
-      });
-      btn.disabled = false; btn.textContent = 'Notify Me <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg>';
+      const problems = [];
+      if (nameInput.value.trim().length < 2) problems.push('the parent or guardian\u2019s name');
+      if (!/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim())) problems.push('a reachable contact number');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())) problems.push('a valid guardian email');
+      if (!consentInput.checked) problems.push('privacy consent');
+      if (problems.length) {
+        if (errorBox) { errorBox.textContent = 'Please add ' + listWords(problems) + '.'; errorBox.hidden = false; }
+        (nameInput.value.trim().length < 2
+          ? nameInput
+          : !/^[+()\d][\d\s()\-]{6,}$/.test(phoneInput.value.trim())
+            ? phoneInput
+            : !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailInput.value.trim())
+              ? emailInput
+              : consentInput).focus();
+        return;
+      }
 
-      if (!result.ok) {
+      btn.disabled = true;
+      btn.textContent = 'Saving securely…';
+      const result = await submitForm('notify', {
+        requestId: notifyRequestId,
+        guardianName: nameInput.value.trim(),
+        guardianPhone: phoneInput.value.trim(),
+        guardianEmail: emailInput.value.trim(),
+        interest: interestInput.value,
+        privacyConsent: true,
+        privacyVersion: SUBMISSION_STATE.privacyVersion,
+        website: document.getElementById('notify-website').value
+      });
+      btn.disabled = false;
+      btn.textContent = btn.dataset.readyLabel;
+
+      if (!result.ok || result.stored !== true) {
         if (errorBox) { errorBox.textContent = result.error; errorBox.hidden = false; }
         return;
       }
-      // The pool now issues a reference, same as an enrollment. The server
-      // mints one; if the request never left the device, one is minted here so
-      // the parent still has something to quote on the phone.
-      const poolRef = result.reference || makeLocalReference('pool');
-      if (result.mode !== 'sent') {
-        saveLocally({
-          studentName: nameInput.value.trim() || '—',
-          grade: '—', mode: '—',
-          parentPhone: phoneInput.value.trim(),
-          parentEmail: emailInput.value.trim(),
-          note: 'waitlist: Term ' + n
-        }, poolRef);
-      }
+
       notifyForm.style.display = 'none';
       const poolRefBox = document.getElementById('notify-ref');
-      if (poolRefBox) poolRefBox.textContent = 'Reference: ' + poolRef;
+      if (poolRefBox) poolRefBox.textContent = result.reference ? 'Reference: ' + result.reference : '';
       document.getElementById('notify-success').classList.add('show');
-      toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Noted! We'll call you when ${t.title} opens.`);
+      toast(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg> Contact details securely saved.`);
     });
     /* The banner at the top of an unopened term exists so a parent who is
        ready to sign up does not scroll 1,800px of syllabus to reach the form. */
-    // Late banner: straight into the enrollment form — this student is a seat,
-    // not a lead. Closed banner: the pool form below is for the NEXT term, so
-    // re-open this card on that term rather than pooling into a dead one.
+    // Late banner: straight into the enrollment form. Closed banner: the
+    // update form below is for the NEXT term, so re-open that term's card.
     const lateEnroll = document.getElementById('late-enroll');
     if (lateEnroll) lateEnroll.addEventListener('click', () => {
       closeModal();
       if (journeyWasOpen) closeJourney();
       showEnroll();
     });
-    const poolNext = document.getElementById('pool-next');
-    if (poolNext) poolNext.addEventListener('click', () => {
+    const updateNext = document.getElementById('update-next');
+    if (updateNext) updateNext.addEventListener('click', () => {
       closeModal();
-      showTerm(Number(poolNext.dataset.term));
+      showTerm(Number(updateNext.dataset.term));
     });
 
     const soonJump = document.getElementById('soon-jump');
@@ -3785,7 +3971,7 @@
      popup, so the tab, a deep link (#enroll) and the journey all open the
      same form. Rebuilt on every visit because the prices depend on today. */
   const ENROLL_FORM_HTML = `
-<h1 class="screen-title" id="enrollTitle">Reserve your seat</h1>
+<h1 class="screen-title" id="enrollTitle">Request enrollment</h1>
       <p class="kicker" style="color:var(--t-green)">${(() => {
         const t = sellingTerm();
         const st = termStatus(t);
@@ -3811,7 +3997,7 @@
   return `Term ${t.term} &middot; ${t.title} &mdash; Fridays 3:30&ndash;5:00 PM from `
     + `${prettyDate(parseISO(t.dates[0]))} &middot; Grades 4&ndash;10 &middot; open to the public`;
 })()}</p>
-<form class="form" id="enroll-form" novalidate>
+<form class="form" id="enroll-form" data-submission-kind="enroll" novalidate>
          <div class="row">
            <div><label for="f-name">Student full name</label><input id="f-name" required autocomplete="name" placeholder="e.g. Juan Dela Cruz" /></div>
            <div><label for="f-grade">Grade</label>
@@ -3821,11 +4007,8 @@
              </select>
            </div>
          </div>
-         <div class="row">
-           <div><label for="f-mode">Mode</label>
-             <select id="f-mode" required><option value="">Choose mode</option><option>Online</option><option>Face to Face</option></select>
-           </div>
-           <div><label for="f-email">Student email</label><input id="f-email" type="email" required autocomplete="email" placeholder="student@email.com" /></div>
+         <div><label for="f-mode">Mode</label>
+           <select id="f-mode" required><option value="">Choose mode</option><option>Online</option><option>Face to Face</option></select>
          </div>
          <div class="row">
            <div><label for="f-parent-name">Parent / guardian name</label>
@@ -3835,9 +4018,9 @@
          </div>
          <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
          <p class="call-disclosure">
-           <strong>We will call you.</strong> A CSDA registrar will ring this number to
-           confirm the enrollment and check that these details are correct before the
-           seat is final. Please make sure the number is reachable.
+           <strong>The CSDA team will review this request.</strong> A registrar may call this
+           number to check the details and discuss availability. Submitting the form
+           does not reserve or confirm a seat. Please make sure the number is reachable.
          </p>
          <div><label for="f-notes">Anything we should know? <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--t-faint)">(optional)</span></label>
            <input id="f-notes" maxlength="300" placeholder="e.g. beginner, needs a laptop" /></div>
@@ -3868,6 +4051,7 @@
          </div>
          <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"
                 style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
+         ${privacyConsentMarkup('enroll')}
          <div class="form-error" id="enroll-error" role="alert" hidden></div>
          <div class="plan-block">
            <p class="plans-title">Payment plans</p>
@@ -3878,18 +4062,19 @@
            </div>
            <p class="plan-note" id="plan-note"></p>
          </div>
-         <button class="btn btn-primary enroll-submit" type="submit">Reserve My Slot <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg></button>
+         <button class="btn btn-primary enroll-submit" type="submit"
+                 data-ready-label="Send enrollment request" disabled>Requests not yet available</button>
          <button class="btn-back-review" type="button" id="back-to-review">
            <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4.6 3.4 12l7.4 7.4 1.5-1.5-4.8-4.8h12.9v-2.2H7.5l4.8-4.8z"/></svg> Back to review dates &amp; fees
          </button>
          <p style="font-size:var(--fs-sm);color:var(--t-faint);text-align:center">
-           A registrar calls to confirm your seat, then we email the payment instructions.
-           All transactions are handled by email — nothing is charged here.
+           A registrar reviews the request and contacts the guardian about availability.
+           Nothing is charged here, and submitting does not reserve a seat.
          </p>
        </form>
 <div class="success" id="enroll-success">
          <div class="check">✓</div>
-         <p class="success-title">Enrollment received!</p>
+         <p class="success-title">Enrollment request saved</p>
          <p class="success-msg" id="enroll-summary"></p>
          <dl class="receipt" id="enroll-receipt">
            <div><dt>Student</dt><dd id="rc-student"></dd></div>
@@ -3908,15 +4093,12 @@
          </dl>
          <p class="rc-extra" id="rc-extra" hidden></p>
          <div class="rc-refund">
-           <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
+           <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a student withdraws. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
            <p>Call ${CONFIG.contacts[0].name} on ${telLink(0)} or
               ${CONFIG.contacts[1].name} on ${telLink(1)}.</p>
          </div>
          <p class="success-note" id="enroll-note"></p>
          <p class="ref" id="enroll-ref"></p>
-         <a class="fallback-link" id="enroll-mailto" href="#" hidden>
-           Also send this by email
-         </a>
        </div>
 <div class="statement statement--app">
             <p class="statement-title">Before you enroll</p>
@@ -3936,24 +4118,26 @@
                 for each installment. Do not send money without a receipt to match it.
               </li>
               <li>
-                <strong>Online classes are confirmed before they begin.</strong> Your online
-                seat is confirmed by email, and the class link is sent before the first
-                session on January 8, 2027.
+                <strong>Online access follows staff review.</strong> If the CSDA team accepts the
+                request, class access and the next steps are sent to the guardian before
+                the applicable session.
               </li>
               <li>
-                <strong>A registrar will call you.</strong> CSDA verifies enrollment and
-                the accuracy of your details by phone before the seat is final.
+                <strong>A registrar may call you.</strong> CSDA reviews availability and
+                verifies the request details before any enrollment is confirmed.
               </li>
             </ul>
             <p class="statement-foot">
-              Until your details are verified and payment is receipted, your seat is
-              <strong>held, not confirmed</strong>.
+              Sending this form records an enrollment request only. It does
+              <strong>not hold, reserve, or confirm a seat</strong>.
             </p>
           </div>       `;
 
   function wireEnrollment(){
     const enrollForm = document.getElementById('enroll-form');
     const errorBox = document.getElementById('enroll-error');
+    const enrollmentRequestId = newRequestId();
+    refreshSubmissionGates();
 
     // Step back to review dates and fees without leaving the walkthrough.
     const backBtn = document.getElementById('back-to-review');
@@ -3973,15 +4157,20 @@
     enrollForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorBox.hidden = true;
+      if (!SUBMISSION_STATE.enabled) {
+        errorBox.textContent = SUBMISSION_STATE.message;
+        errorBox.hidden = false;
+        return;
+      }
 
       const payload = {
+        requestId: enrollmentRequestId,
         studentName: document.getElementById('f-name').value.trim(),
         grade: document.getElementById('f-grade').value,
         mode: document.getElementById('f-mode').value,
-        parentName: document.getElementById('f-parent-name').value.trim(),
-        parentPhone: document.getElementById('f-phone').value.trim(),
-        parentEmail: document.getElementById('f-parent').value.trim(),
-        studentEmail: document.getElementById('f-email').value.trim(),
+        guardianName: document.getElementById('f-parent-name').value.trim(),
+        guardianPhone: document.getElementById('f-phone').value.trim(),
+        guardianEmail: document.getElementById('f-parent').value.trim(),
         notes: document.getElementById('f-notes').value.trim(),
         website: document.getElementById('f-website').value,
         term: 'Term 1: Graphic Design',
@@ -3999,10 +4188,13 @@
           : '',
         plan: activePlan,
         planInstalments: (PLAN_SCHEDULE.find(p => p.id === activePlan) || PLAN_SCHEDULE[0]).pct.length,
-        total: computeTotal(
+        quotedTotal: computeTotal(
           document.getElementById('f-mode').value || 'Online',
           discountState
-        ).total
+        ).total,
+        guardianAttestation: document.getElementById('f-guardian-attestation').checked,
+        privacyConsent: document.getElementById('f-privacy-consent').checked,
+        privacyVersion: SUBMISSION_STATE.privacyVersion
       };
 
       // Friendly inline validation before we bother the network.
@@ -4010,10 +4202,11 @@
       if (payload.studentName.length < 2) problems.push('the student’s full name');
       if (!payload.grade) problems.push('a grade level');
       if (!payload.mode) problems.push('a learning mode');
-      if (payload.parentName.length < 2) problems.push('the parent or guardian\u2019s name');
-      if (!/^[+()\d][\d\s()\-]{6,}$/.test(payload.parentPhone)) problems.push('a reachable parent contact number');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.parentEmail)) problems.push('a valid parent email');
-      if (payload.studentEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.studentEmail)) problems.push('a valid student email');
+      if (payload.guardianName.length < 2) problems.push('the parent or guardian\u2019s name');
+      if (!/^[+()\d][\d\s()\-]{6,}$/.test(payload.guardianPhone)) problems.push('a reachable parent contact number');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.guardianEmail)) problems.push('a valid parent or guardian email');
+      if (!payload.guardianAttestation) problems.push('guardian authorization');
+      if (!payload.privacyConsent) problems.push('privacy consent');
       // A sibling discount is only valid if the second child is named.
       if (discountState.sibling) {
         if (payload.siblingName.length < 2) problems.push('the 2nd child\u2019s full name');
@@ -4027,37 +4220,32 @@
 
       const btn = enrollForm.querySelector('button[type="submit"]');
       btn.disabled = true;
-      btn.textContent = 'Sending…';
+      btn.textContent = 'Saving securely…';
 
       const result = await submitForm('enroll', payload);
 
       btn.disabled = false;
-      btn.textContent = 'Reserve My Slot <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg>';
+      btn.textContent = btn.dataset.readyLabel;
 
-      if (!result.ok) {
-        errorBox.innerHTML = result.error
+      if (!result.ok || result.stored !== true) {
+        errorBox.textContent = result.error
           ? result.error
-          : 'We could not reach the server. Please check your connection and try again.';
+          : 'We could not confirm that the request was saved. Please try again.';
         errorBox.hidden = false;
         return;
       }
 
-      // Always a confirmation — never a dead end.
-      const reference = result.reference || makeLocalReference();
-      // Keep a copy in the browser whenever the emails did not actually go
-      // out, so a registration is never only a log line on the server.
-      if (result.mode !== 'sent' || result.emailSent === false) {
-        saveLocally(payload, reference);
-      }
-
+      const reference = result.reference || '';
       enrollForm.style.display = 'none';
       const firstName = payload.studentName.split(' ')[0];
 
       document.getElementById('enroll-summary').textContent =
         payload.discounts.sibling
-          ? 'Thanks, ' + firstName + ' — Term 1 seats are reserved for '
-            + firstName + ' and ' + payload.siblingName.split(' ')[0] + '.'
-          : 'Thanks, ' + firstName + ' — your Term 1 seat is reserved.';
+          ? 'The CSDA team securely saved Term 1 enrollment requests for ' + firstName
+            + ' and ' + payload.siblingName.split(' ')[0]
+            + '. Staff review is still required; no seats are reserved or confirmed.'
+          : 'The CSDA team securely saved the Term 1 enrollment request for ' + firstName
+            + '. Staff review is still required; no seat is reserved or confirmed.';
 
       // Record the exact choices, so the family can check them at a glance.
       document.getElementById('rc-student').textContent = payload.studentName;
@@ -4092,35 +4280,35 @@
       if (calc.kind === 'trial') {
         discEl.innerHTML = 'Trial day — one session'
           + '<span class="rc-sub">credits back to the term fee</span>';
-        totalEl.textContent = peso(payload.total);
+        totalEl.textContent = peso(payload.quotedTotal);
       } else if (calc.kind === 'friend') {
         discEl.innerHTML = 'Bring-a-Friend — one shared session'
           + '<span class="rc-sub">' + peso(calc.parts[0].amount) + ' homeschooler + '
           + peso(calc.parts[1].amount) + ' friend</span>';
-        totalEl.textContent = peso(payload.total);
+        totalEl.textContent = peso(payload.quotedTotal);
       } else if (calc.kind === 'sibling') {
         discEl.innerHTML = 'Sibling bundle — 10% off the 2nd child'
           + '<span class="rc-sub">' + calc.parts.map(p => p.label + ' ' + peso(p.amount)).join(' + ')
           + '</span>';
-        totalEl.innerHTML = peso(payload.total)
+        totalEl.innerHTML = peso(payload.quotedTotal)
           + ' <span style="font-weight:800;font-size:var(--fs-sm);color:var(--t-money)">save '
           + peso(calc.saving) + '</span>';
       } else if (calc.saving > 0) {
         discEl.innerHTML = calc.applied.join(' + ')
-          + '<span class="rc-sub">' + perSession(payload.total) + '/session</span>';
-        totalEl.innerHTML = peso(payload.total)
+          + '<span class="rc-sub">' + perSession(payload.quotedTotal) + '/session</span>';
+        totalEl.innerHTML = peso(payload.quotedTotal)
           + ' <span style="font-weight:800;font-size:var(--fs-sm);color:var(--t-money)">save '
           + peso(calc.saving) + '</span>';
       } else {
         discEl.innerHTML = 'None — regular rate'
-          + '<span class="rc-sub">' + perSession(payload.total) + '/session</span>';
-        totalEl.textContent = peso(payload.total);
+          + '<span class="rc-sub">' + perSession(payload.quotedTotal) + '/session</span>';
+        totalEl.textContent = peso(payload.quotedTotal);
       }
 
       // Payment schedule, right where it is read: under the sessions and the
       // total. Every instalment gets a row with its amount and its due date;
       // the first one is the only one that hangs off the registrar's call.
-      const amounts = planDef.pct.map(pct => Math.round(payload.total * (pct / 100)));
+      const amounts = planDef.pct.map(pct => Math.round(payload.quotedTotal * (pct / 100)));
       document.getElementById('rc-plan').innerHTML =
         '<p class="rc-plan-head">' + planDef.name + ' \u00b7 '
         + planDef.pct.length + (planDef.pct.length === 1 ? ' payment' : ' payments')
@@ -4128,7 +4316,7 @@
         + '<ol class="plan-schedule">'
         + planDateList.map((dt, i) => {
             const when = dt.onConfirmation
-              ? 'On confirmation of your seat<small>' + dt.note
+              ? 'After the CSDA team confirms enrollment<small>' + dt.note
                 + ' \u00b7 latest ' + shortDate(dt.latest) + '</small>'
               : shortDate(dt.when) + '<small>' + dt.label + ' \u00b7 ' + dt.note + '</small>';
             return '<li><span class="ps-n">' + (i + 1) + '</span>'
@@ -4140,14 +4328,14 @@
       // An extra line for the promises that matter after the money changes hands.
       const extras = [];
       if (calc.kind === 'trial') {
-        extras.push(peso(payload.total) + ' is deducted from the '
+        extras.push(peso(payload.quotedTotal) + ' is deducted from the '
           + peso(calc.creditAgainst) + ' term fee if you continue.');
       }
       if (calc.kind === 'sibling') {
-        extras.push('Two students enrolled: ' + peso(calc.firstStudent) + ' for '
-          + payload.studentName.split(' ')[0] + ' and ' + peso(calc.secondStudent)
-          + ' for ' + payload.siblingName.split(' ')[0]
-          + '. Both seats are held under one reference.');
+        extras.push('Two student requests saved under this reference: '
+          + peso(calc.firstStudent) + ' quoted for ' + payload.studentName.split(' ')[0]
+          + ' and ' + peso(calc.secondStudent) + ' quoted for '
+          + payload.siblingName.split(' ')[0] + '. Staff review is still required.');
       }
       if (payload.discounts.friend) {
         extras.push('Both attendees come on the same day.');
@@ -4155,33 +4343,24 @@
       // The schedule above already says when each payment falls due, so this
       // line only carries what it doesn't: no payment has happened yet.
       if (payload.planInstalments > 1) {
-        extras.push('A receipt is issued for every payment, and none of these '
-          + 'instalments is due before a registrar confirms your seat.');
+        extras.push('A receipt is issued for every payment, and no installment is due '
+          + 'until the CSDA team confirms enrollment and provides payment instructions.');
       }
 
       const extraEl = document.getElementById('rc-extra');
       extraEl.textContent = extras.join(' ');
       extraEl.hidden = extras.length === 0;
 
-      document.getElementById('enroll-note').textContent = result.emailSent
-        ? 'A confirmation is on its way to ' + payload.parentEmail
-          + '. Payment instructions follow by email — nothing is charged here.'
-        : 'Payment instructions and confirmation will follow by email — '
-          + 'nothing is charged here.';
+      document.getElementById('enroll-note').textContent = result.parentEmailSent
+        ? 'A saved-request confirmation was sent to ' + payload.guardianEmail
+          + '. Staff must still review availability; nothing is charged here.'
+        : 'The request is safely stored, but guardian email delivery was not confirmed. '
+          + 'CSDA staff can review the saved row and follow up; nothing is charged here.';
 
-      document.getElementById('enroll-ref').textContent = 'Reference: ' + reference;
-
-      // Only show the manual email link when the automatic one didn't go out.
-      const mailto = document.getElementById('enroll-mailto');
-      if (result.emailSent) {
-        mailto.hidden = true;
-      } else {
-        mailto.href = buildMailto(payload);
-        mailto.hidden = false;
-      }
+      document.getElementById('enroll-ref').textContent = reference ? 'Reference: ' + reference : '';
 
       document.getElementById('enroll-success').classList.add('show');
-      toast('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-14 9 9zM15 3l1.2 3.2L19.5 7.5l-3.3 1.2L15 12l-1.2-3.3L10.5 7.5l3.3-1.3z"/></svg> Enrollment received!');
+      toast('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-14 9 9zM15 3l1.2 3.2L19.5 7.5l-3.3 1.2L15 12l-1.2-3.3L10.5 7.5l3.3-1.3z"/></svg> Enrollment request securely saved.');
     });
   }
 
@@ -4236,8 +4415,8 @@
   let discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
 
   /**
-   * The sibling promo is only valid if a second student is actually being
-   * enrolled, so ticking it reveals the 2nd child's name and grade. Unticking
+   * The sibling promo is only valid when the request includes a second
+   * student, so ticking it reveals the 2nd child's name and grade. Unticking
    * (or choosing a single-session option) hides and clears them.
    */
   function toggleSiblingFields() {
@@ -4284,7 +4463,7 @@
 
     if (calc.kind === 'trial') {
       valueEl.innerHTML = peso(calc.total) + ' <small>trial</small>';
-      noteEl.innerHTML = '<span class="warn">One session, not a term seat. '
+      noteEl.innerHTML = '<span class="warn">One session, not a full-term enrollment. '
         + peso(calc.credit) + ' is deducted from the ' + peso(calc.creditAgainst)
         + ' term fee if you continue.</span>';
       return;
@@ -4540,74 +4719,28 @@
     el.addEventListener('click', (e) => { e.stopPropagation(); showEnroll(); });
   });
 
-  // Post to the Vercel functions in /api — { ok, reference, emailSent, error }
-  /* ── Local-first saving ───────────────────────────────────────────
-     If the email service is unreachable or not configured yet, the
-     enrollment is still saved in the visitor's browser and shown a
-     reference number. A parent never hits a dead end. */
-  const STORAGE_KEY = 'csda_registrations';
-
-  /* Mirrors lib/references.js. CSDA- for an enrollment, POOL- for a place in
-     the pool: a prefix tells whoever opens the inbox what they are holding
-     before they open it. CSDA- stays on enrollments because families already
-     have references in that shape. */
-  const REF_PREFIX = { enroll: 'CSDA', pool: 'POOL' };
-  function makeLocalReference(kind) {
-    const prefix = REF_PREFIX[kind] || REF_PREFIX.enroll;
-    const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-    const rand = Math.random().toString(36).toUpperCase().slice(2, 6);
-    return prefix + '-' + stamp + '-' + rand;
-  }
-
-  function saveLocally(payload, reference) {
-    try {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      existing.push({
-        reference: reference,
-        studentName: payload.studentName,
-        grade: payload.grade,
-        mode: payload.mode,
-        studentEmail: payload.studentEmail || '',
-        parentEmail: payload.parentEmail,
-        notes: payload.notes || '',
-        savedAt: new Date().toISOString(),
-        emailed: false
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(-50)));
-    } catch (err) {
-      /* private browsing or storage full — the mailto fallback still works */
-    }
-  }
-
-  function buildMailto(payload) {
-    const subject = 'Enrollment — ' + payload.studentName + ' (' + payload.grade + ')';
-    const body = [
-      'Student name: ' + payload.studentName,
-      'Grade: ' + payload.grade,
-      'Mode: ' + payload.mode,
-      'Student email: ' + (payload.studentEmail || '—'),
-      'Parent email: ' + payload.parentEmail,
-      payload.notes ? 'Notes: ' + payload.notes : '',
-      '',
-      'Sent from the Creative Digital Arts Program ad.'
-    ].filter(Boolean).join('\n');
-    return 'mailto:' + CONFIG.schoolEmail
-      + '?subject=' + encodeURIComponent(subject)
-      + '&body=' + encodeURIComponent(body);
-  }
-
-  /* Post to the Vercel functions. Never throws — always resolves to a
-     result the UI can act on. */
+  /* Post to the Vercel functions. A UI success is possible only when the API
+     confirms that Apps Script durably appended the row (`stored: true`). PII is
+     never cached in localStorage and a network failure is never relabelled as a
+     successful request. The caller reuses its requestId on retry so an
+     ambiguous timeout cannot create duplicate Sheet rows or duplicate mail. */
   async function submitForm(kind, payload) {
     const url = CONFIG.endpoints[kind];
-    const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
+    if (!SUBMISSION_STATE.loaded || !SUBMISSION_STATE.enabled) {
+      return { ok: false, stored: false, error: SUBMISSION_STATE.message };
+    }
     if (!url || offline) {
-      return { ok: true, mode: 'local', emailSent: false };
+      return {
+        ok: false,
+        stored: false,
+        error: 'No secure connection is available. Nothing was submitted; check your connection and retry.'
+      };
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const timer = setTimeout(() => controller.abort(), 30000);
 
     try {
       const res = await fetch(url, {
@@ -4620,27 +4753,40 @@
       let data = {};
       try { data = await res.json(); } catch (err) { data = {}; }
 
-      // Hard validation errors are the only thing worth blocking a parent for.
-      if (res.status === 400 || res.status === 429) {
-        return { ok: false, error: data.error || 'Please check your details and try again.' };
-      }
-
-      if (res.ok && data.ok) {
+      if (res.ok && data.ok === true && data.stored === true) {
         return {
           ok: true,
-          mode: 'sent',
-          reference: data.reference,
-          emailSent: data.emailSent !== false,
-          message: data.message
+          stored: true,
+          requestId: data.requestId || payload.requestId,
+          reference: data.reference || '',
+          duplicate: data.duplicate === true,
+          parentEmailSent: data.parentEmailSent === true,
+          staffEmailSent: data.staffEmailSent === true,
+          message: data.message || 'Your request was saved.'
         };
       }
 
-      // 502 / 500 / anything else: the email service is down or unconfigured.
-      // Keep the registration locally rather than showing a scary error.
-      return { ok: true, mode: 'local', emailSent: false, serverMessage: data.error };
+      const defaultError = res.status === 429
+        ? 'Too many requests were received. Please wait before retrying.'
+        : res.status === 400
+          ? 'Please check the form details and try again.'
+          : 'We could not confirm that the request was saved. Nothing is shown as complete; please retry.';
+      return {
+        ok: false,
+        stored: false,
+        status: res.status,
+        fields: data.fields || {},
+        error: data.error || defaultError
+      };
     } catch (err) {
-      // Network failure or timeout — same treatment.
-      return { ok: true, mode: 'local', emailSent: false };
+      const timedOut = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        stored: false,
+        error: timedOut
+          ? 'The save took too long to confirm. Retry this form; its request ID will prevent a duplicate.'
+          : 'We could not reach secure saving. Nothing is shown as complete; check your connection and retry.'
+      };
     } finally {
       clearTimeout(timer);
     }
@@ -4791,14 +4937,14 @@
 
     // The CTA follows the phase, and the phase changes on a day boundary that
     // the countdown target does not. Painting it here, outside the branch
-    // below, keeps "Reserve a seat in Term 1" from surviving the cut-off.
+    // below, keeps a closed term out of the enrollment-request CTA.
     const cta = document.getElementById('cta-label');
     if (cta) {
       const sold = sellingTerm(now);
       const soldPhase = termStatus(sold, now).phase;
       const label = soldPhase === PHASE.CLOSED
-        ? `Join the Term ${sold.term} pool`
-        : `Reserve a seat in Term ${sold.term}`;
+        ? `Request Term ${sold.term} updates`
+        : `Request enrollment for Term ${sold.term}`;
       if (cta.textContent !== label) cta.textContent = label;
     }
 
@@ -5085,7 +5231,7 @@
               <span class="pl-v">${pesoLite(500)} / ${pesoLite(650)}</span></li>
           </ul>`, false, 'Sibling bundle 10% off · friend PHP 500 + 650')}
         ${acc('pay', 'What you pay, and when', `
-          <p>A registrar calls to confirm your seat first. The first payment is due on that call, then the rest follows the plan you chose. We email a receipt listing every choice you made.</p>
+          <p>The CSDA team reviews the request first. Payment is due only after staff confirm enrollment and send instructions; later installments follow the chosen plan. Every payment is receipted.</p>
           <p>Fees are per term of eight sessions. Year figures assume all four terms at the same rate.</p>`)}
         ${acc('howtopay', 'How to pay, step by step', `
           <p class="pay-warn">${CONFIG.payment.warning}</p>
@@ -5100,13 +5246,13 @@
           </dl>
           <p class="pay-note-sm">Put your reference number on the deposit slip and in the
             subject of your email, so a payment that arrives without context can
-            still be matched to a seat.</p>`, false, 'Bank transfer \u00b7 5 steps')}
+            still be matched to the confirmed enrollment.</p>`, false, 'Bank transfer \u00b7 5 steps')}
         ${acc('refund', 'Refunds and cancellations', `
-          <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
+          <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a student withdraws. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
           <p>To request a refund, call ${CONFIG.contacts[0].name} on ${telLink(0)}
              or ${CONFIG.contacts[1].name} on ${telLink(1)}, message us on
              <a href="https://m.me/CordilleraSchoolofDigitalArts" target="_blank" rel="noopener">Messenger</a>,
-             or email <a href="mailto:${CONFIG.schoolEmail}">${CONFIG.schoolEmail}</a>.</p>`, false,
+             or ${contactEmailMarkup()}.</p>`, false,
           'Before the 3rd session \u00b7 50% back')}
       </div>`;
   }
@@ -5155,8 +5301,8 @@
           </button>
           <div class="acc__body" id="acc2-1">
             <p><strong>1.</strong> Fill in the form in Enroll: the student, the parent or guardian, and the mode you want.</p>
-            <p><strong>2.</strong> A registrar calls the number you leave to confirm the seat and answer questions.</p>
-            <p><strong>3.</strong> The first payment is due on that call. Every payment is receipted.</p>
+            <p><strong>2.</strong> The CSDA team reviews availability and may call the guardian to verify the request and answer questions.</p>
+            <p><strong>3.</strong> Payment is due only after the CSDA team confirms enrollment and sends instructions. Every payment is receipted.</p>
           </div>
         </div>
         <div class="acc">
@@ -5165,7 +5311,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>
           </button>
           <div class="acc__body" id="acc2-5" hidden>
-            <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a seat empties. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
+            <p><strong>Refunds are applicable only before the 3rd session.</strong> A refund covers 50% of the tuition paid. The remaining 50% covers the costs already committed for the term \u2014 trainers, materials and the classroom \u2014 which do not fall away when a student withdraws. Any promotional discount is waived and the tuition is recomputed at the PHP&nbsp;650 per-session rate before the 50% is applied. From the 3rd session onward, no refund is due.</p>
             <p>For a refund or a cancellation, call
                ${CONFIG.contacts[0].name} on ${telLink(0)} or
                ${CONFIG.contacts[1].name} on ${telLink(1)}.</p>
@@ -5214,7 +5360,50 @@
     });
   }
 
+  /* The brochure dump tool can request a machine-readable snapshot of the
+     page's public programme data without adding a browser automation package.
+     It is emitted only for the explicit local tool query and contains no form
+     values, readiness configuration, contact submissions, or secrets. */
+  function exposeBrochureDataForTool() {
+    if (!new URLSearchParams(location.search).has('brochure-data')) return;
+    const data = {
+      pricing: {
+        ...PRICING,
+        earlyBird: {
+          ...PRICING.earlyBird,
+          days: EARLY_BIRD_DAYS,
+          published: TERM_PLAN[0].published
+        }
+      },
+      calendars: CALENDARS.map(c => ({
+        n: c.n,
+        title: c.title,
+        dates: c.dates,
+        shifted: c.shifted || [],
+        breakWeeks: c.breakWeeks
+      })),
+      terms: TERMS,
+      outlines: OUTLINES,
+      plans: PLAN_SCHEDULE,
+      contacts: CONFIG.contacts,
+      payment: {
+        bank: CONFIG.payment.bank,
+        accountName: CONFIG.payment.accountName,
+        accountNumber: CONFIG.payment.accountNumber
+      }
+    };
+    const json = JSON.stringify(data);
+    const bytes = new TextEncoder().encode(json);
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    const marker = document.createElement('meta');
+    marker.id = 'csda-brochure-data';
+    marker.content = btoa(binary);
+    document.head.appendChild(marker);
+  }
+
   /* ---------- boot: build, then honour the hash ---------- */
+  exposeBrochureDataForTool();
   buildFees();
   wireFees();
   buildHelp();
@@ -5223,6 +5412,7 @@
   // The journey's plan block is display-only and has no ids; paint it once at
   // boot and again on every plan change (see renderPlans).
   renderPlans();
+  loadSubmissionConfig();
   const bootScreen = (location.hash || '').replace('#', '');
   show(SCREENS.includes(bootScreen) ? bootScreen : 'home', { force: true });
   window.addEventListener('hashchange', () => {
