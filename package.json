@@ -12,7 +12,7 @@
     "check-email": "node scripts/check-email.js",
     "setup-email": "node scripts/setup-vercel.mjs"
   },
-  "optionalDependencies": {
+  "dependencies": {
     "nodemailer": "^6.9.16"
   }
 }

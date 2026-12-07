@@ -30,7 +30,19 @@ const fs = require('fs');
   }
 })();
 
-const nodemailer = require('nodemailer');
+let nodemailer;
+try {
+  // eslint-disable-next-line global-require
+  nodemailer = require('nodemailer');
+} catch (error) {
+  console.log(
+    '\n  ✗ nodemailer is not installed.\n\n' +
+      '  It is a required dependency (package.json → dependencies), because Gmail\n' +
+      '  SMTP is now the default channel. Run:\n\n' +
+      '    npm install\n'
+  );
+  process.exit(1);
+}
 
 const line = (label, value, ok) => {
   const mark = ok === undefined ? '•' : ok ? '✓' : '✗';
@@ -193,14 +205,21 @@ async function checkSmtp(send) {
       console.log('  Most likely: the app password is wrong, or has been revoked.');
       console.log('  → myaccount.google.com/apppasswords → create a new one');
       console.log('  → update SMTP_PASS in Vercel → redeploy\n');
-    } else if (/ETIMEDOUT|ENOTFOUND|ECONNREFUSED/i.test(msg)) {
+      return 'auth';
+    } else if (/socket disconnected before secure TLS|wrong version number/i.test(msg)) {
+      // The connection was made and then refused at the TLS layer. That is the
+      // port/firewall talking, not the password.
+      return 'tls';
+    } else if (/ETIMEDOUT|ENOTFOUND|ECONNREFUSED|ENETUNREACH/i.test(msg)) {
       console.log('  Most likely: your network blocks port ' + port + '.');
-      console.log('  → Try SMTP_PORT=587 and SMTP_SECURE=false, or switch to Resend\n');
+      console.log('  → Try SMTP_PORT=587 and SMTP_SECURE=false\n');
+      return 'network';
     } else if (/Application-specific password required|2-Step/i.test(msg)) {
       console.log('  Most likely: 2-Step Verification is off, or you used the real password.');
       console.log('  → Turn on 2-Step Verification, then create an App Password\n');
+      return 'auth';
     }
-    process.exit(1);
+    return 'unknown';
   } finally {
     transport.close();
   }
@@ -208,7 +227,7 @@ async function checkSmtp(send) {
   if (!send) {
     console.log('  Nothing was sent. To send one real test email:\n');
     console.log('    npm run check-email -- --send\n');
-    return;
+    return 'ok';
   }
 
   console.log(`  Sending a test email to ${school} …\n`);
@@ -232,26 +251,36 @@ async function main() {
   const send = process.argv.includes('--send');
   const key = process.env.RESEND_API_KEY || '';
   const explicit = String(process.env.EMAIL_PROVIDER || '').toLowerCase();
-  const provider = explicit === 'smtp' || explicit === 'resend' ? explicit : key ? 'resend' : 'smtp';
+  const smtpReadyForProvider = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  const provider = explicit === 'smtp' || explicit === 'resend'
+    ? explicit
+    : smtpReadyForProvider ? 'smtp' : key ? 'resend' : 'smtp';
   const dryRun = String(process.env.EMAIL_DRY_RUN || '').toLowerCase() === 'true';
   const smtpReady = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
-  const split = provider === 'resend' && Boolean(key) && smtpReady;
+  // "Live" means a message could actually leave: a chosen channel, credentials
+  // for it, and not in dry run. Anything less and the page falls back to the
+  // manual email link.
+  const channelReady = provider === 'smtp' ? smtpReady : Boolean(key);
+  const live = !dryRun && channelReady;
 
   console.log('\n  CSDA email check');
-  line('EMAIL_PROVIDER', process.env.EMAIL_PROVIDER || `(auto → ${provider})`);
-  line('EMAIL_DRY_RUN', String(dryRun));
+  line('Provider', explicit || `auto → ${provider}`);
+  line('Email live', dryRun ? 'no (EMAIL_DRY_RUN)' : live ? 'yes' : 'NO — see below');
 
-  if (split) {
-    console.log('\n  Mode: SPLIT — you have no verified domain, so:');
-    console.log('    • school alerts  → Resend  (lands in the inbox)');
-    console.log('    • parent email   → Gmail SMTP (Resend cannot reach them)');
-    console.log('  This is the recommended setup for a Gmail-only account.\n');
-  } else if (provider === 'resend' && !smtpReady) {
-    console.log('\n  Mode: RESEND ONLY');
-    console.log('  ⚠ Without a verified domain, Resend delivers only to the account');
-    console.log('    owner. Parents will NOT receive confirmations.');
-    console.log('    Fix: add SMTP_USER + SMTP_PASS to switch on split mode, or');
-    console.log('         verify a domain at resend.com/domains.\n');
+  if (provider === 'smtp') {
+    console.log('\n  Mode: GMAIL — one submit sends two emails, both from this account:');
+    console.log('    • registrar copy  → SCHOOL_EMAIL');
+    console.log('    • parent copy     → the address on the form');
+    console.log('  Same reference in both, Reply-To pointing in opposite directions.');
+    if (!smtpReady) {
+      console.log('\n  ⚠ SMTP_USER / SMTP_PASS are not set, so nothing can send.');
+      console.log('    Parents will get the manual email link instead.\n');
+    }
+  } else {
+    console.log('\n  Mode: RESEND — only if you have verified a domain.');
+    console.log('    ⚠ Without one, Resend delivers only to the account owner, so');
+    console.log('      parents will NOT receive confirmations.');
+    console.log('      Remove EMAIL_PROVIDER to go back to Gmail.\n');
   }
 
   if (dryRun) {
@@ -261,12 +290,15 @@ async function main() {
   if (provider === 'resend') {
     await checkResend(send);
   } else {
-    await checkSmtp(send);
-  }
-
-  if (split && !send) {
-    console.log('  Also check the Gmail side, which delivers to parents:\n');
-    console.log('    EMAIL_PROVIDER=smtp npm run check-email\n');
+    const smtpResult = await checkSmtp(send);
+    if (smtpResult === 'tls') {
+      console.log('  This machine cannot open a TLS connection to the SMTP host.');
+      console.log('  If the credentials are correct, the port is blocked here — a');
+      console.log('  sandbox or corporate network commonly blocks 465. Try:\n');
+      console.log('    SMTP_PORT=587 SMTP_SECURE=false npm run check-email\n');
+      console.log('  This says nothing about Vercel, which can reach Gmail on both.');
+      console.log('  To be sure the deployment is configured, open /api/status.\n');
+    }
   }
 }
 

@@ -196,23 +196,37 @@ module.exports = async function handler(req, res) {
     mode
   });
 
-  // ── Send both emails ──────────────────────────────────────────────────
+  // ── Both emails, from one trigger ──────────────────────────────────────
+  // The family and the school hear about the same enrollment at the same
+  // moment. They are sent in parallel, and each carries the same reference, so
+  // the registrar's copy and the parent's copy are the same event — not two
+  // things that have to be reconciled later.
   const schoolMessage = schoolNotification(registration);
   const studentMessage = studentConfirmation(registration);
 
   const schoolTo =
     schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
 
-  /* When both Resend and Gmail are configured but no domain is verified,
-     Resend can only reach the school's own address. In that case alert the
-     school through Resend (most reliable) and reach the parent through Gmail
-     (Resend cannot deliver to them without a domain). */
-  const studentChannel = config.split ? 'smtp' : undefined;
+  /* Both copies use the configured provider. They are not split across two
+     services on purpose: two senders means two reputations, and the copy that
+     used to travel separately was the one landing in Spam. `config.provider`
+     decides, once, for both. */
+  const studentChannel = undefined;
 
   // Run in parallel; one failing must not silently swallow the other.
   const [schoolResult, studentResult] = await Promise.all([
-    sendMail({ ...schoolMessage, to: schoolTo, reason: 'school-notification' }),
-    sendMail({ ...studentMessage, reason: 'student-confirmation', channel: studentChannel })
+    sendMail({
+      ...schoolMessage,
+      to: schoolTo,
+      reason: 'school-notification',
+      reference: registration.reference
+    }),
+    sendMail({
+      ...studentMessage,
+      reason: 'student-confirmation',
+      channel: studentChannel,
+      reference: registration.reference
+    })
   ]);
 
   const schoolOk = schoolResult.ok;
@@ -252,10 +266,16 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  /* `emailSent` is what the page reads to decide whether to show the manual
+     mailto link, so it must reflect the FAMILY's copy — that is the one they
+     would otherwise have to send themselves. `schoolSent` is reported
+     separately so an operator can see a half-delivered pair in the logs
+     instead of assuming the whole thing worked. */
   res.status(200).json({
     ok: true,
     reference: registration.reference,
     emailSent: studentOk,
+    schoolSent: schoolOk,
     message: studentOk
       ? `Confirmation sent to ${parentEmail}.`
       : `Enrollment recorded. The confirmation to ${parentEmail} could not be sent — our team will follow up.`

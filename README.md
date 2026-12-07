@@ -115,41 +115,49 @@ address instead of a fake success — no registration is ever silently lost.
 
 ## Email configuration
 
-**Recommended: split mode** for a Gmail-only account with no domain.
-Walkthrough: **[START-HERE-EMAIL.md](START-HERE-EMAIL.md)**.
-
-| Message | Channel | Requires |
-|---|---|---|
-| School alert | Resend | `RESEND_API_KEY` |
-| Parent confirmation | Gmail SMTP | `SMTP_USER` + `SMTP_PASS` |
-
-Set both and the code routes automatically — Resend for reliability, Gmail
-because Resend needs a verified domain to email anyone but the account owner.
+**Gmail SMTP is the channel.** One submit sends **two** emails at the same
+moment — the registrar's copy and the parent's confirmation — both from
+`horizonenrollments.csda@gmail.com`, sharing one reference.
 
 ```bash
 SCHOOL_EMAIL=horizonenrollments.csda@gmail.com
-RESEND_API_KEY=re_...
-EMAIL_PROVIDER=resend
+SMTP_USER=horizonenrollments.csda@gmail.com
+SMTP_PASS=<16-character Google App Password>
 EMAIL_DRY_RUN=false
 ```
 
-The provider is chosen automatically: if `RESEND_API_KEY` is set, Resend is used;
-otherwise Gmail SMTP. Force either with `EMAIL_PROVIDER=resend|smtp`.
+That is the whole configuration. `EMAIL_PROVIDER` is not needed: with
+`SMTP_USER` and `SMTP_PASS` present, SMTP is chosen. Walkthrough in
+**[EMAIL-SETUP.md](EMAIL-SETUP.md)**; the deliverability details, which matter
+more than the credentials, are in §4 there.
 
-**Fallback: Gmail SMTP** — free and needs no domain, but parents may see occasional
-spam placement. Setup in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
+| Message | Goes to | Reply-To |
+|---|---|---|
+| Registrar's copy | `SCHOOL_EMAIL` | the parent |
+| Parent's confirmation | the parent | the school |
+
+Why not Resend by default: without a verified domain it can only deliver to the
+account that owns it, so a parent's confirmation is *refused*, not delayed. It
+remains available for a future domain — set `RESEND_API_KEY` and
+`EMAIL_PROVIDER=resend`.
+
+**Check a deployment without sending anything:**
 
 ```bash
-EMAIL_PROVIDER=smtp
-SMTP_USER=horizonenrollments.csda@gmail.com
-SMTP_PASS=<16-character Google App Password>
+curl -s https://your-site.vercel.app/api/status | jq
 ```
 
-> **Resend's domain rule:** without a verified domain at `resend.com/domains`,
-> Resend only delivers to the account owner. That is why split mode exists: the
-> school alert goes through Resend, the parent confirmation through Gmail. With
-> only `RESEND_API_KEY` set, parents receive nothing automatically — enrollments
-> still complete, but the parent gets a manual "send by email" link instead.
+It answers `emailLive: true|false` and lists what is missing — no secrets, no
+test email. Worth hitting after any redeploy.
+
+**Verify the emails themselves** (needs `npm install --no-save smtp-server`):
+
+```bash
+node tools/tests/mailsim.js     # 38 assertions against a real local SMTP server
+```
+
+It posts an enrollment, receives both messages over a socket, and checks the
+headers, subjects, both parts of the body, and the half-delivered cases.
 
 ## Discounts & pricing
 

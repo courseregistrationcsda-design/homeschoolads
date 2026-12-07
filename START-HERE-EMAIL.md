@@ -1,36 +1,31 @@
 # Turn on enrollment emails — your setup (Gmail only, no domain)
 
-**Your situation:** one Gmail account (`horizonenrollments.csda@gmail.com`), a Resend
-account on that same address, and **no domain**.
+**Your situation:** one Gmail account, `horizonenrollments.csda@gmail.com`, and
+**no domain**.
 
-That combination has one hard constraint, so the system uses **both channels**:
+That used to mean two email services, because Resend cannot send to a stranger
+without a verified domain. It doesn't any more, and the split was worse than it
+looked: two channels meant two chances to fail, and mail from Resend on a shared
+IP was the mail that kept landing in Spam.
 
-| What | Sent via | Why |
+**Everything now goes out through the school's own Gmail account.**
+
+| What | Sent via | Why it matters |
 |---|---|---|
-| Enrollment alert to **you** | **Resend** | Reliable, lands in the inbox, no spam folder |
-| Confirmation to the **parent** | **Gmail SMTP** | Resend cannot email strangers without a verified domain |
+| Enrollment alert to **you** | Gmail SMTP | Reply-To is set to the parent, so **Reply** reaches them |
+| Confirmation to the **parent** | Gmail SMTP | Same account, so it is signed by Google and keeps your reputation |
 
-This is the recommended setup for a Gmail-only account. You get the best of each.
+One submit sends both, at the same time, with the same reference number. You
+do not need to change anything in Resend. If you have `RESEND_API_KEY` set from
+before, leave it — it is ignored while the Gmail password is present.
 
 **Time:** about 10 minutes. You'll need your Gmail password and your phone.
 
 ---
 
-## What you need from Resend (5 minutes)
-
-1. Go to **`resend.com`** → sign in as **`horizonenrollments.csda@gmail.com`**
-2. Left sidebar → **API Keys** → **+ Create API Key**
-3. Name: `CSDA website` · Permission: **Sending access**
-4. Click **Add**
-5. **Copy the key now** — it starts with `re_` and is shown only once
-
-That's all you need from Resend. **Do not** bother adding a domain — skip that page.
-
----
-
 ## What you need from Google (5 minutes)
 
-Resend can't email parents, so Gmail does it with an App Password.
+Gmail is the whole channel now, so this is the only credential you need.
 
 > **Why you couldn't find App Passwords before:** Google hides that page until
 > 2-Step Verification is on. That's the only reason.
@@ -55,22 +50,23 @@ Resend can't email parents, so Gmail does it with an App Password.
 
 ---
 
-## Put all five variables into Vercel
+## Put four variables into Vercel
 
 Vercel → your project → **Settings** tab → **Environment Variables**.
 Add each Key, paste the Value, click **Save**:
 
 | Key | Value |
 |---|---|
-| `RESEND_API_KEY` | `re_…` from Resend |
-| `RESEND_FROM` | `CSDA Registrations <horizonenrollments.csda@gmail.com>` |
-| `EMAIL_PROVIDER` | `resend` |
 | `SMTP_USER` | `horizonenrollments.csda@gmail.com` |
 | `SMTP_PASS` | the 16 characters, no spaces |
 | `SCHOOL_EMAIL` | `horizonenrollments.csda@gmail.com` |
+| `EMAIL_DRY_RUN` | `false` |
 
-Six rows. The presence of **both** `RESEND_API_KEY` and `SMTP_PASS` is what switches
-on split mode — that's the important part.
+Four rows. `SMTP_HOST`, `SMTP_PORT` and `SMTP_SECURE` already default to Gmail's
+settings, so they are only needed if you switch providers.
+
+> **Do not set `EMAIL_PROVIDER`.** Leaving it unset is what lets the code prefer
+> Gmail. Setting it to `resend` forces the channel that cannot reach parents.
 
 ---
 
@@ -80,75 +76,80 @@ on split mode — that's the important part.
 2. Newest deployment (top, `main`) → **⋯** → **Redeploy** → confirm
 3. Wait for **Ready** (~60 seconds)
 
-Environment variables are only read at build time. Skip this and nothing changes.
+Environment variables are only read at deploy time. Skip this and nothing changes.
 
 ---
 
 ## Test it
 
-On your computer, in the project folder:
+**First, without sending anything** — visit your site and add `/api/status`:
+
+```
+https://your-site.vercel.app/api/status
+```
+
+You want:
+
+```json
+{ "emailLive": true, "provider": "smtp", "schoolInbox": "horizonenrollments.csda@gmail.com" }
+```
+
+If `emailLive` is `false`, the `problems` list names exactly what to fix. That is
+faster than reading logs.
+
+**Then send one for real.** On your computer, in the project folder:
 
 ```bash
 npm install
-npm run check-email
-```
-
-You should see:
-
-```
-  Mode: SPLIT — you have no verified domain, so:
-    • school alerts  → Resend  (lands in the inbox)
-    • parent email   → Gmail SMTP (Resend cannot reach them)
-```
-
-Then test each channel for real:
-
-```bash
-npm run check-email -- --send                    # Resend test (to yourself)
-EMAIL_PROVIDER=smtp npm run check-email -- --send   # Gmail test
+npm run check-email -- --send
 ```
 
 Finally, on the live site: **Term 1** → fill the form with your own email →
-**Reserve My Slot ✦**. You should get **two** emails:
-- a *"New Enrollment — …"* alert (from Resend)
-- a *"You're enrolled!…"* confirmation (from Gmail)
+**Reserve My Slot ✦**. You should get **two** emails at the same moment:
 
-Check the **Spam** folder for both.
+- *"New Enrollment — <name> (Grade 5) · CSDA-XXXXX-XXXX"* → your inbox
+- *"Enrolled · CSDA-XXXXX-XXXX · Term 1: Graphic Design"* → the parent's
+
+Same reference number in both. Hit **Reply** on the first: it should address the
+parent, not you. Look in **Spam** too — once, to know. See
+[EMAIL-SETUP.md §4](EMAIL-SETUP.md) for what actually moves mail out.
 
 ---
 
 ## If something fails
 
-Vercel → project → **Logs**. The log line tells you which channel broke:
+Vercel → project → **Logs**. The log line tells you which half broke:
 
 | Log line | Meaning | Fix |
 |---|---|---|
-| `[email:sent:resend]` + `[email:sent:smtp]` | Both fine | — |
-| `[email:failed:resend] API key is invalid` | Bad Resend key | Recreate at resend.com/api-keys → update → redeploy |
-| `[email:failed:smtp] Invalid login` | Wrong app password | Recreate it; make sure it's 16 chars, no spaces |
-| `[email:failed:smtp] ETIMEDOUT` | Vercel can't reach Gmail on 465 | Add `SMTP_PORT=587` and `SMTP_SECURE=false`, redeploy |
-| Only one `[email:...]` line | Split mode not active | Check both `RESEND_API_KEY` and `SMTP_PASS` exist |
+| `[email:sent:smtp]` twice | Both sent | — |
+| `[email:failed:smtp] Invalid login` | Wrong app password | Recreate it; 16 chars, no spaces |
+| `[email:failed:smtp] ETIMEDOUT` | Port 465 blocked | Add `SMTP_PORT=587`, `SMTP_SECURE=false`, redeploy |
+| `[email:failed:smtp] NODEMAILER_MISSING` | Dependency not installed | `npm install`, commit `package-lock.json`, redeploy |
+| Only one `[email:...]` line | Half delivered | The response has `emailSent` and `schoolSent`; the page already handles it |
 | No `[email:...]` lines at all | Didn't redeploy | Redo the redeploy step |
 
-**Nothing here ever shows an error to a parent.** If sending fails, they get a
-reference number and an "Also send this by email" button instead.
+**Nothing here ever shows a raw error to a parent.** If sending fails they still
+get a reference number and an "Also send this by email" button.
 
 ---
 
 ## The trade-offs, honestly
 
-**Gmail sending to parents**
+**Gmail, on all mail**
 - ✅ Free, instant, no domain
-- ⚠️ Some messages may land in Spam — tell parents to check
-- ⚠️ ~500 emails/day limit (≈250 enrollments — not a concern)
+- ✅ SPF and DKIM are Google's own — the reason this beats Resend-on-shared-IP
+- ✅ One account, one reputation, one place to look
+- ⚠️ Placement is **not guaranteed**. A brand-new account, a burst of identical
+  sends, or one parent marking Spam all move the needle. §4 of
+  [EMAIL-SETUP.md](EMAIL-SETUP.md) is about that, and it is the part worth reading
+- ⚠️ ~500 messages/day (≈250 enrollments — not a concern)
 - ⚠️ The "From" shows your Gmail address
 
-**Resend sending to you**
-- ✅ Very reliable, authenticated, lands in the inbox
-
-**If CSDA ever gets a domain** (~₱500/year), verify it at `resend.com/domains`,
-then set `RESEND_FROM` to an address on it and delete `SMTP_*`. Everything switches
-to Resend and parent deliverability improves. No code changes needed.
+**If CSDA ever gets a domain** (~₱500/year), the domain version is genuinely
+better: `enrollments@csda.edu.ph` with SPF, DKIM and DMARC. That means setting
+three DNS records *before* sending from it. Until then, Gmail is the strongest
+option available.
 
 ---
 

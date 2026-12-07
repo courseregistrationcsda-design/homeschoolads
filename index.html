@@ -4165,9 +4165,15 @@
 
       document.getElementById('enroll-note').textContent = result.emailSent
         ? 'A confirmation is on its way to ' + payload.parentEmail
-          + '. Payment instructions follow by email — nothing is charged here.'
-        : 'Payment instructions and confirmation will follow by email — '
-          + 'nothing is charged here.';
+          + ', and a copy has gone to the registrar. Nothing is charged here.'
+        : result.schoolSent
+          // The registrar has it even though the family's copy did not send,
+          // so say that rather than implying the enrollment went nowhere.
+          ? 'The registrar has your enrollment. The confirmation to '
+            + payload.parentEmail + ' could not be sent — use the link below, '
+            + 'or we will follow up by phone.'
+          : 'Payment instructions and confirmation will follow by email — '
+            + 'nothing is charged here.';
 
       document.getElementById('enroll-ref').textContent = 'Reference: ' + reference;
 
@@ -4631,6 +4637,10 @@
           mode: 'sent',
           reference: data.reference,
           emailSent: data.emailSent !== false,
+          // Both messages leave from one submit. They can land separately, so
+          // the page is told about each rather than being left to assume a
+          // matching pair.
+          schoolSent: data.schoolSent !== false,
           message: data.message
         };
       }

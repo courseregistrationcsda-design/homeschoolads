@@ -21,9 +21,6 @@ const DRY_RUN = process.argv.includes('--dry-run');
 const SCHOOL_DEFAULT = 'horizonenrollments.csda@gmail.com';
 
 const VARS = [
-  'RESEND_API_KEY',
-  'RESEND_FROM',
-  'EMAIL_PROVIDER',
   'SMTP_USER',
   'SMTP_PASS',
   'SCHOOL_EMAIL'
@@ -111,13 +108,6 @@ function ask(question, { hidden = false, fallback = '' } = {}) {
 }
 
 /* ── validation ────────────────────────────────────────────────────── */
-function validateResendKey(key) {
-  if (!key) return 'Required. Get one at resend.com → API Keys.';
-  if (!key.startsWith('re_')) return 'Should start with "re_". Copy the whole key.';
-  if (key.length < 20) return 'Looks too short — copy the full key.';
-  return null;
-}
-
 function validateAppPassword(pass) {
   if (!pass) return 'Required. Create one at myaccount.google.com/apppasswords.';
   if (pass.includes(' ')) return 'Contains spaces — remove them (16 characters, no gaps).';
@@ -199,28 +189,16 @@ async function main() {
 
   say('');
   say(`${c.bold}${c.cyan}  CSDA — email setup for Vercel${c.reset}`);
-  say(`  ${c.dim}Sets 6 environment variables and redeploys.${c.reset}`);
+  say(`  ${c.dim}Sets the Gmail variables and redeploys.${c.reset}`);
   if (DRY_RUN) say(`  ${c.yellow}DRY RUN — nothing will be changed.${c.reset}`);
 
   if (!checkLogin()) process.exit(1);
   findProject();
 
-  /* Resend key */
-  step('2', 'Resend API key');
-  say(`  ${c.dim}resend.com → API Keys → Create → copy the key starting with re_${c.reset}`);
-  let resendKey = '';
-  for (;;) {
-    resendKey = await ask('  Paste your Resend API key', { hidden: true });
-    const problem = validateResendKey(resendKey);
-    if (!problem) break;
-    bad(problem);
-  }
-  ok('Resend key looks good');
-
-  /* Gmail app password */
-  step('3', 'Gmail App Password');
-  say(`  ${c.dim}Needed so parents can receive confirmations (Resend can't email`);
-  say(`  them without a verified domain).${c.reset}`);
+  /* Gmail app password — the only credential this setup needs */
+  step('2', 'Gmail App Password');
+  say(`  ${c.dim}One submit sends two emails — the registrar's copy and the`);
+  say(`  parent's confirmation — both from this Gmail account.${c.reset}`);
   say(`  ${c.dim}Get it: myaccount.google.com/apppasswords${c.reset}`);
   let appPassword = '';
   for (;;) {
@@ -232,26 +210,24 @@ async function main() {
   ok('App password looks good');
 
   /* School email */
-  step('4', 'School inbox');
+  step('3', 'School inbox');
   const schoolEmail = await ask('  Email that receives enrollment alerts', {
     fallback: SCHOOL_DEFAULT
   });
 
+  /* No EMAIL_PROVIDER on purpose: leaving it unset is what lets the code
+     choose Gmail. Pinning it to resend here is what broke parent delivery. */
   const values = {
-    RESEND_API_KEY: resendKey,
-    RESEND_FROM: `CSDA Registrations <${schoolEmail}>`,
-    EMAIL_PROVIDER: 'resend',
     SMTP_USER: schoolEmail,
     SMTP_PASS: appPassword,
     SCHOOL_EMAIL: schoolEmail
   };
 
   /* Confirm */
-  step('5', 'Review');
+  step('4', 'Review');
   say('');
   for (const key of VARS) {
     let shown = values[key];
-    if (key === 'RESEND_API_KEY') shown = `${values[key].slice(0, 7)}…${values[key].slice(-4)}`;
     if (key === 'SMTP_PASS') shown = `${'•'.repeat(16)}`;
     say(`  ${key.padEnd(16)} ${c.dim}${shown}${c.reset}`);
   }
@@ -296,7 +272,7 @@ async function main() {
   say(`    4. Check Spam for both`);
   say('');
   say(`  ${c.dim}If something fails: Vercel → your project → Logs, look for`);
-  say(`  [email:failed:resend] or [email:failed:smtp]${c.reset}`);
+  say(`  [email:failed:smtp]${c.reset}`);
   say('');
 }
 
