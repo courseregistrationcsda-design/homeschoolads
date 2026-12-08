@@ -23,13 +23,13 @@ let pass=0,fail=0; const chk=(n,c,got)=>{ c?pass++:(fail++,console.log('  FAIL',
      ['2026-12-01T00:00:00+08:00','open',true],
      ['2026-12-31T23:59:59+08:00','open',true],
      ['2027-01-01T00:00:00+08:00','notice',true],
-     ['2027-01-07T23:59:59+08:00','notice',true],
-     ['2027-01-08T00:00:00+08:00','late',true],
-     ['2027-01-14T23:59:59+08:00','late',true],
+     ['2027-01-14T23:59:59+08:00','notice',true],
      ['2027-01-15T00:00:00+08:00','late',true],
      ['2027-01-21T23:59:59+08:00','late',true],
-     ['2027-01-22T00:00:00+08:00','closed',false],
-     ['2027-02-26T00:00:00+08:00','closed',false]
+     ['2027-01-22T00:00:00+08:00','late',true],
+     ['2027-01-28T23:59:59+08:00','late',true],
+     ['2027-01-29T00:00:00+08:00','closed',false],
+     ['2027-03-05T00:00:00+08:00','closed',false]
    ];
    return pts.map(([iso,want,open])=>{
      const st=termStatus(cal,at(iso));
@@ -51,22 +51,22 @@ let pass=0,fail=0; const chk=(n,c,got)=>{ c?pass++:(fail++,console.log('  FAIL',
      nov30: (()=>{const e=earlyBirdFor(1);return at('2026-11-30T23:59:59+08:00')<e.start;})(),
      dec1:  earlyBirdFor(1).start === at('2026-12-01T00:00:00+08:00'),
      ends:  earlyBirdFor(1).end === at('2026-12-16T00:00:00+08:00'),
-     t2ends:earlyBirdFor(2).end === at('2027-01-16T00:00:00+08:00'),
-     t2open:earlyBirdFor(2).start === at('2027-01-01T00:00:00+08:00')
+     t2ends:earlyBirdFor(2).end === at('2027-01-23T00:00:00+08:00'),
+     t2open:earlyBirdFor(2).start === at('2027-01-08T00:00:00+08:00')
    };
  });
  chk('T1 EB starts Dec 1', eb.dec1, eb.dec1);
  chk('T1 EB ends at Dec 16 midnight', eb.ends, eb.ends);
- chk('T2 EB starts Jan 1', eb.t2open, eb.t2open);
- chk('T2 EB ends at Jan 16 midnight', eb.t2ends, eb.t2ends);
+ chk('T2 EB starts Jan 8', eb.t2open, eb.t2open);
+ chk('T2 EB ends at Jan 23 midnight', eb.t2ends, eb.t2ends);
  await q.close();
 
  // 3. what the visitor actually sees, at four dates
  const shots=[
    ['2026-12-10T10:00:00+08:00','Open',true,'Dec 10: normal enrollment, EB live'],
    ['2027-01-03T10:00:00+08:00','Open',true,'Jan 3: notice window, T1 still open'],
-   ['2027-01-12T10:00:00+08:00','Last call',true,'Jan 12: late, session 1 done'],
-   ['2027-01-25T10:00:00+08:00','Closed',false,'Jan 25: closed after 2 sessions']
+   ['2027-01-19T10:00:00+08:00','Last call',true,'Jan 19: late, session 1 done'],
+   ['2027-02-02T10:00:00+08:00','Closed',false,'Feb 2: closed after 2 sessions']
  ];
  for(const [when,wantBadge,wantOpen,label] of shots){
    const r=await b.newPage(); await r.setViewport({width:390,height:844,isMobile:true,hasTouch:true});

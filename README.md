@@ -51,7 +51,7 @@ Open to the general public, not only homeschooled students.
   poster stays pinned beside the copy on wide screens.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
-- **Live countdown** to Term 1 start: **January 8, 2027, 3:00 PM (PHT)**.
+- **Live countdown** to Term 1 start: **January 15, 2027, 3:00 PM (PHT)**.
 - Schedule bar: **8 sessions • Fridays 3:00–4:30 PM • Online / Face to Face**.
 - Fully responsive (4 → 2 → 1 columns), keyboard friendly (`Esc` closes popups), print-friendly.
 
@@ -109,7 +109,7 @@ address instead of a fake success — no registration is ever silently lost.
 ## Customize
 
 - **Activate a new term**: in `index.html`, set `active: true` for that term in the `TERMS` object and swap the badge/lock classes on its panel.
-- **Change the start date**: update the `target` date in the countdown script (`2027-01-08T15:00:00+08:00`).
+- **Change the start date**: update the `target` date in the countdown script (`2027-01-15T15:00:00+08:00`).
 - **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `horizonenrollments.csda@gmail.com`).
 - **Email copy**: edit `lib/templates.js`. Plain-text versions live beside each HTML template.
 
@@ -276,10 +276,10 @@ even when holidays push a term later.
 
 | Term | Dates |
 |---|---|
-| 1 · Graphic Design | Jan 8 – Feb 26, 2027 |
-| 2 · Digital Illustration | Mar 12 – May 14, 2027 |
-| 3 · Motion Graphics | May 28 – Jul 16, 2027 |
-| 4 · Video Editing | Jul 30 – Sep 17, 2027 |
+| 1 · Graphic Design | Jan 15 – Mar 5, 2027 |
+| 2 · Digital Illustration | Mar 19 – May 21, 2027 (skips Mar 26, Apr 9) |
+| 3 · Motion Graphics | Jun 4 – Jul 23, 2027 |
+| 4 · Video Editing | Aug 6 – Sep 24, 2027 |
 
 **Holidays are handled by cancellation, not by shifting a single class.** A Friday
 that lands on a holiday is skipped and the term runs one week longer, so the
@@ -411,7 +411,7 @@ shows a one-time toast naming the new term.
 
 ## Handy details
 
-- **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
+- **Term 1 start**: January 15, 2027, 3:00 PM PHT — drives the live countdown.
 - **Schedule**: 8 sessions, Fridays 3:00–4:30 PM, Online / Face to Face, Grades 4–10.
 - **Every picture is embedded in `index.html` as a `data:` URI** (WebP, 6 images,
   ~240 KB total). The page fetches nothing external, so it cannot show a broken

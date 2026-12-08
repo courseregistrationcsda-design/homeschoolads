@@ -7,6 +7,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "build": "node scripts/check-json.js",
     "dev": "node server.js",
     "start": "node server.js",
     "check-email": "node scripts/check-email.js",

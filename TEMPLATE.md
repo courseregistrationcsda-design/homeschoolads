@@ -430,7 +430,7 @@ Two consequences that are easy to get wrong:
 ever describe Term 1; every later printing shipped a date in the past.
 
 **Schedule:** 8 Fridays per term, 1-week break between terms, holiday sessions
-skip a week (the term still ends with 8 real dates). Term 1 Jan 8 – Feb 26 2027,
+skip a week (the term still ends with 8 real dates). Term 1 Jan 15 – Mar 5 2027,
 Fridays 3:30–5:00 PM, Grades 4–10, online (Discord) or onsite (Baguio).
 
 **Refund policy (confirmed with the school):** only before the 3rd session;

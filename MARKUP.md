@@ -674,7 +674,7 @@ const CONFIG = {
 
 ```js
 const TERM_PLAN = [
-  { n:1, title:'Graphic Design',       first:'2027-01-08', open:true,
+  { n:1, title:'Graphic Design',       first:'2027-01-15', open:true,
     published:'2026-12-01' },
   { n:2, title:'Digital Illustration',                    open:false },
   { n:3, title:'Motion Graphics',                         open:false },

@@ -58,15 +58,30 @@ received and matched against your reference.
 
 ## 3. The program
 
-The program is **CSDA 2027 Term Classes**, three 14-week terms delivered
-Monday, Wednesday and Friday in Baguio, with face-to-face sessions at the studio
-and fundamentals modules online in the evening.
+The program is the **Creative Digital Arts Program**: a single academic year
+divided into four terms of eight weekly sessions each. Classes are held on
+**Fridays, 3:30–5:00 PM**, and are open to homeschoolers, creatives, hobbyists
+and students in Grades 4–10, as well as to the general public. Each student may
+attend online (live, via Discord) or onsite in Baguio, where a laptop and a
+drawing tablet are provided.
 
-| Term | Dates | Sessions |
-|---|---|---|
-| Term 1 — Character Concept Design to 3D | 11 Jan 2027 – 17 Apr 2027 | 42 |
-| Term 2 — Original Content Production and Worldbuilding | 3 May 2027 – 6 Aug 2027 | 42 |
-| Term 3 — see the website | 23 Aug 2027 – see the website | 42 |
+| Term | Subject | Dates | Sessions |
+|---|---|---|---|
+| 1 | Graphic Design | 15 Jan 2027 – 5 Mar 2027 | 8 |
+| 2 | Digital Illustration | 19 Mar 2027 – 21 May 2027 | 8 |
+| 3 | Motion Graphics | 4 Jun 2027 – 23 Jul 2027 | 8 |
+| 4 | Video Editing | 6 Aug 2027 – 24 Sep 2027 | 8 |
+
+Terms run consecutively with a one-week break between them. **Where a scheduled
+session would fall on a Philippine public holiday, that session moves to the
+following Friday and the term ends one week later**, so that every term still
+delivers all eight sessions. In 2027 this affects Term 2, which skips 26 March
+(Good Friday) and 9 April (Araw ng Kagitingan). The session dates shown on the
+website on the day you enroll are the session dates for your term.
+
+A student enrolls one term at a time. Enrollment in an earlier term does not
+entitle a student to a seat in a later term, and each term is separately priced
+and separately receipted.
 
 Dates, module content and faculty are as published on the website on the day you
 enroll. Minor changes to a session's time, room, or instructor do not entitle you
