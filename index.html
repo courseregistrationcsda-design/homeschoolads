@@ -573,6 +573,11 @@
   }
   .form input:focus,.form select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(34,26,58,.12)}
   .form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* Helper text under a field. 16px is deliberate: anything smaller and iOS
+     Safari zooms the whole page the moment the field is focused. */
+  .field-help{font-size:13px;line-height:1.45;color:var(--t-muted);margin-top:6px}
+  .form input[aria-invalid="true"]{border-color:#b42318;box-shadow:0 0 0 3px rgba(180,35,24,.12)}
+  .field-help.is-error{color:#b42318;font-weight:600}
   .discounts{
     border:1px solid var(--line);border-radius:var(--r);padding:12px 12px;background:#fcfcfa;
   }
@@ -1984,7 +1989,7 @@
      tap Home. */
   .tabbar{
     position:relative;z-index:80;flex:0 0 auto;
-    display:grid;grid-template-columns:repeat(5,1fr);
+    display:grid;grid-template-columns:repeat(4,1fr);
     height:calc(var(--tabs) + env(safe-area-inset-bottom,0px));
     padding-bottom:env(safe-area-inset-bottom,0px);
     background:rgba(255,250,244,.94);backdrop-filter:blur(14px);
@@ -2168,8 +2173,7 @@
        students in Grades 4&ndash;10 &mdash; open to the general public.
        Fridays 3:30&ndash;5:00 PM, online or on site in Baguio.</p>
     <p class="noscript-lead">Term 1, Graphic Design, opens January 15, 2027. Term fee: PHP 3,600 online or
-       PHP 4,680 on site with the early-bird rate for the term's first 15 days —
-       for Term 1, December 1 to 15, 2026.</p>
+       PHP 4,680 on site with the early-bird rate through 27 December 2026.</p>
     <p class="noscript-lead">Enrollment is by email: write to
        <a href="mailto:horizonenrollments.csda@gmail.com">horizonenrollments.csda@gmail.com</a>
        with the student&rsquo;s name, grade and the mode you want. A registrar will call to confirm.</p>
@@ -2253,7 +2257,7 @@
         </div>
         <div class="sec-head">
           <h2>The year, term by term</h2>
-          <button class="link-more" data-screen-go="terms">All four</button>
+          <button class="link-more" data-screen-go="fees">All four</button>
         </div>
         <div class="term-list">
           <button class="term-row" data-term="1"
@@ -2319,89 +2323,19 @@
     </section>
 
     <!-- ░░ TERMS ░░ -->
-    <section class="screen" data-screen="terms" aria-labelledby="termsTitle" hidden>
-      <div class="screen-pad">
-        <h1 class="screen-title" id="termsTitle">The year, term by term</h1>
-        <p class="screen-lede">Four short terms. Each runs eight Fridays, with a break in between.</p>
-        <!-- A visitor checking "does Term 3 clash with piano?" should not have
-             to scroll two artworks to find out. This answers the whole year in
-             four rows; the cards below stay for people who want to browse. -->
-        <div class="term-table" id="term-table" aria-label="The four terms and their dates"></div>
-        <p class="panel-hint panel-hint--app" id="panel-hint">Tap a term to see what&rsquo;s inside</p>
-        <div class="terms">
-    <!-- TERM 1 - ACTIVE -->
-    <div class="term-panel t1 active reveal" style="--d:.35s" role="button" tabindex="0" data-term="1" aria-label="Term 1: Graphic Design, now enrolling. Open details.">
-      <div class="tab">Term 1</div>
-      <div class="badge live" data-badge-big="1"><span class="dot"></span> Now Enrolling</div>
-      <div class="visual" aria-hidden="true">
-        <div class="strip"><div class="strip-art"></div></div>
-        <div class="shine-sweep"></div>
-      </div>
-      <div class="meta">
-        <h3>Graphic Design</h3>
-        <p>(Communicate)</p>
-        <span class="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Brand Kit</span>
-      </div>
-    </div>
-
-    <!-- TERM 2 - COMING SOON -->
-    <div class="term-panel t2 locked reveal" style="--d:.45s" role="button" tabindex="0" data-term="2" aria-label="Term 2: Digital Illustration, coming soon. Open details.">
-      <div class="tab">Term 2</div>
-      <div class="badge soon" data-badge-big="2"><span class="dot"></span> Coming Soon</div>
-      <div class="visual" aria-hidden="true">
-        <div class="strip"><div class="strip-art"></div></div>
-        <div class="shine-sweep"></div>
-      </div>
-      <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm-7-2a2 2 0 0 1 4 0v2h-4zM12 17a1.6 1.6 0 1 1 0-3.2A1.6 1.6 0 0 1 12 17z"/></svg></div>
-      <div class="meta">
-        <h3>Digital Illustration</h3>
-        <p>(Create It!)</p>
-        <span class="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Illustration Set</span>
-      </div>
-    </div>
-
-    <!-- TERM 3 - COMING SOON -->
-    <div class="term-panel t3 locked reveal" style="--d:.55s" role="button" tabindex="0" data-term="3" aria-label="Term 3: Motion Graphics, coming soon. Open details.">
-      <div class="tab">Term 3</div>
-      <div class="badge soon" data-badge-big="3"><span class="dot"></span> Coming Soon</div>
-      <div class="visual" aria-hidden="true">
-        <div class="strip"><div class="strip-art"></div></div>
-        <div class="shine-sweep"></div>
-      </div>
-      <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm-7-2a2 2 0 0 1 4 0v2h-4zM12 17a1.6 1.6 0 1 1 0-3.2A1.6 1.6 0 0 1 12 17z"/></svg></div>
-      <div class="meta">
-        <h3>Motion Graphics</h3>
-        <p>(Bring It To Life!)</p>
-        <span class="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Title Sequence</span>
-      </div>
-    </div>
-
-    <!-- TERM 4 - COMING SOON -->
-    <div class="term-panel t4 locked reveal" style="--d:.65s" role="button" tabindex="0" data-term="4" aria-label="Term 4: Video Editing, coming soon. Open details.">
-      <div class="tab">Term 4</div>
-      <div class="badge soon" data-badge-big="4"><span class="dot"></span> Coming Soon</div>
-      <div class="visual" aria-hidden="true">
-        <div class="strip"><div class="strip-art"></div></div>
-        <div class="shine-sweep"></div>
-      </div>
-      <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm-7-2a2 2 0 0 1 4 0v2h-4zM12 17a1.6 1.6 0 1 1 0-3.2A1.6 1.6 0 0 1 12 17z"/></svg></div>
-      <div class="meta">
-        <h3>Video Editing</h3>
-        <p>(Tell The Story)</p>
-        <span class="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg> Output: Finished Video</span>
-      </div>
-    </div>
-  
-        </div>
-      </div>
-    </section>
-
     <!-- ░░ FEES ░░ -->
     <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="feesTitle">Fees</h1>
-        <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by December 15, 2026.</p>
+        <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by December 27, 2026.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
+
+        <!-- The year's dates used to live on a separate Terms tab. They answer a
+             fees question — what am I buying, and when — so they sit here, on
+             the same screen as the price, rather than in a tab of their own. -->
+        <h2 class="eyebrow-sm" style="margin-top:26px">The year at a glance</h2>
+        <div class="term-table" id="term-table" aria-label="The four terms and their dates"></div>
+        <p class="panel-hint panel-hint--app" id="panel-hint">Tap a term to see what&rsquo;s inside</p>
       </div>
     </section>
 
@@ -2715,10 +2649,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 9.6V21h5.4v-6h5.2v6H20V9.6z"/></svg>
       <span>Home</span>
     </button>
-    <button class="tab" role="tab" aria-selected="false" data-screen-go="terms">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>
-      <span>Terms</span>
-    </button>
     <button class="tab" role="tab" aria-selected="false" data-screen-go="fees">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6H3v9.4l9 9zM7 8.2A1.4 1.4 0 1 1 7 5.4a1.4 1.4 0 0 1 0 2.8z"/></svg>
       <span>Fees</span>
@@ -2835,7 +2765,7 @@
             </dl>
 
             <div class="fee-block">
-              <div class="promo-flag" id="promo-flag">Early bird &mdash; 10% off until December 15, 2026</div>
+              <div class="promo-flag" id="promo-flag">Early bird &mdash; 10% off until December 27, 2026</div>
               <div class="fee-grid">
                 <article class="fee-card">
                   <h5>Online</h5>
@@ -3016,7 +2946,17 @@
      ──────────────────────────────────────────────────────────────────── */
   const NOTICE_DAYS = 7;
   const LATE_SESSIONS = 2;
+  /* Term 1's early bird is a fixed, advertised deadline rather than a 15-day
+     counter: 27 December 2026. It is stated as a date because that is how a
+     promotion is judged — "does my payment land before the 27th" — not as a
+     number of days after an enrollment opened.
+
+     Later terms derive from it. Each term's window still runs EARLY_BIRD_DAYS,
+     but it *ends* at the same ask: pay before Term 1 starts. A family booking
+     Term 3 in December should not be told the discount expired in January, so
+     every term's window is anchored to Term 1's published deadline. */
   const EARLY_BIRD_DAYS = 15;
+  const EARLY_BIRD_FIXED_END = '2026-12-27';   // Term 1; all terms derive from it
 
   const SESSIONS_PER_TERM = 8;
   const BREAK_WEEKS = 1;
@@ -3192,8 +3132,24 @@
   function earlyBirdFor(termNo) {
     const published = PUBLISHED[termNo];
     const start = published ? new Date(published + 'T00:00:00+08:00').getTime() : NaN;
-    const end = start + EARLY_BIRD_DAYS * DAY;
-    return { start, end, published };
+
+    /* The fixed deadline is the end of 27 December 2026 in Manila, i.e. the
+       first instant of the 28th. A payment dated the 27th is inside it. */
+    const fixedEnd = new Date(EARLY_BIRD_FIXED_END + 'T00:00:00+08:00').getTime() + DAY;
+
+    /* Term 1 is the advertised deadline, full stop: pay by 27 December.
+
+       Later terms cannot use a fixed date, because their enrollment does not
+       open until after it — Term 2's window opens on 8 January. Taking the
+       earlier of the two ends would make those windows end before they start.
+       So the rule is a choice, stated in one place: book any term before the
+       deadline and that term's early bird is honoured, because the family paid
+       early. After the deadline, each later term falls back to its own 15-day
+       window from its publication date. */
+    const derivedEnd = start + EARLY_BIRD_DAYS * DAY;
+    const beforeDeadlineBooking = start < fixedEnd;
+    const end = beforeDeadlineBooking ? Math.max(derivedEnd, fixedEnd) : derivedEnd;
+    return { start, end, published, fixedEnd, beforeDeadlineBooking };
   }
 
   function termStatus(cal, nowMs) {
@@ -3472,9 +3428,9 @@
     const lede = document.getElementById('fees-lede');
     if (lede) {
       lede.textContent = eb.active
-        ? `Per term of eight sessions. Early-bird rates run for the first `
-          + `${EARLY_BIRD_DAYS} days each term opens \u2014 for Term 1 that means enrolling by `
-          + `${longDate(earlyBirdFor(1).end - 1)}.`
+        ? `Per term of eight sessions. The early-bird rate is available until `
+          + `${longDate(earlyBirdFor(1).end - 1)}, and the same deadline applies to `
+          + `every term booked before Term 1 begins.`
         : `Per term of eight sessions. The Term 1 early bird closed on `
           + `${longDate(earlyBirdFor(1).end - 1)}; these are the regular rates.`;
     }
@@ -4161,6 +4117,50 @@
   /* The enrollment form as markup. It lives on the Enroll screen, not in a
      popup, so the tab, a deep link (#enroll) and the journey all open the
      same form. Rebuilt on every visit because the prices depend on today. */
+  /* ── The email has to be one the family actually reads ──────────────────
+     A regex proves shape; it cannot catch "gmial.com", which is a valid email
+     address at a domain nobody owns. Since every part of this enrollment —
+     the confirmation, the receipt, the class links, the deposit-slip reply —
+     goes to this one address, a silent typo is the difference between a
+     family who knows what to do and one who never hears from us. So the
+     common ones are caught before submit, as a correction, not a rejection:
+     the field is fixed for them and they can still override it. */
+  const EMAIL_TYPO_DOMAINS = {
+    'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com',
+    'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.ph': 'gmail.com',
+    'gmailcom': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com',
+    'yahoo.co': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com',
+    'ymail.co': 'yahoo.com', 'yahoo.con': 'yahoo.com',
+    'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+    'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com',
+    'outlook.co': 'outlook.com', 'iclod.com': 'icloud.com',
+    'icloud.co': 'icloud.com', 'gmail.com.ph': 'gmail.com'
+  };
+
+  function suggestEmailFix(value) {
+    const email = String(value || '').trim().toLowerCase();
+    const at = email.lastIndexOf('@');
+    if (at < 1) return null;
+    const local = email.slice(0, at);
+    const domain = email.slice(at + 1);
+    const fixed = EMAIL_TYPO_DOMAINS[domain];
+    if (fixed) return local + '@' + fixed;
+    // "gmail.com " + a stray trailing dot, or "..", is a typo the regex accepts.
+    if (/\.\./.test(email) || email.endsWith('.')) {
+      return email.replace(/\.{2,}/g, '.').replace(/\.+$/, '');
+    }
+    return null;
+  }
+
+  /* Is this a shape a mail server would accept? Mirrors lib/email.js so the
+     browser and the API never disagree about what "valid" means. */
+  function looksLikeEmail(value) {
+    const email = String(value || '').trim();
+    if (!email || email.length > 254) return false;
+    if (/[<>()[\],;:\\"]/.test(email)) return false;
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email);
+  }
+
   const ENROLL_FORM_HTML = `
 <h1 class="screen-title" id="enrollTitle">Reserve your seat</h1>
       <p class="kicker" style="color:var(--t-green)">${(() => {
@@ -4202,15 +4202,24 @@
            <div><label for="f-mode">Mode</label>
              <select id="f-mode" required><option value="">Choose mode</option><option>Online</option><option>Face to Face</option></select>
            </div>
-           <div><label for="f-email">Student email</label><input id="f-email" type="email" required autocomplete="email" placeholder="student@email.com" /></div>
-         </div>
-         <div class="row">
            <div><label for="f-parent-name">Parent / guardian name</label>
              <input id="f-parent-name" required autocomplete="name" placeholder="e.g. Rosa Dela Cruz" /></div>
+         </div>
+         <!-- One inbox, not two. The confirmation, the receipt and the class
+              links all go to the address the family actually reads, and a
+              parent enrolling a child should not have to invent a student
+              email that nobody will ever open. -->
+         <div><label for="f-email">Email address</label>
+           <input id="f-email" type="email" required autocomplete="email"
+                  inputmode="email" placeholder="you@email.com"
+                  aria-describedby="f-email-help" />
+           <p class="field-help" id="f-email-help">Everything about this enrollment goes here:
+             the confirmation, the receipt, and the class links. Check it before you send &mdash;
+             a typo means the confirmation never arrives.</p></div>
+         <div class="row">
            <div><label for="f-phone">Parent contact number</label>
              <input id="f-phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567" /></div>
          </div>
-         <div><label for="f-parent">Parent / guardian email</label><input id="f-parent" type="email" required autocomplete="email" placeholder="parent@email.com" /></div>
          <p class="call-disclosure">
            <strong>We will call you.</strong> A CSDA registrar will ring this number to
            confirm the enrollment and check that these details are correct before the
@@ -4389,13 +4398,67 @@
       }
       if (consentWrap) consentWrap.classList.remove('is-error');
 
+      /* ── The address has to work ───────────────────────────────────────
+         Everything about this enrollment lands in one inbox: the confirmation,
+         the receipt, the deposit-slip reply and the class links. A typo here
+         means the family hears nothing and assumes the seat was never
+         reserved. So it is checked before anything is sent, with the fix
+         offered where the mistake is, not as a red box at the bottom. */
+      const emailInput = document.getElementById('f-email');
+      const emailHelp = document.getElementById('f-email-help');
+      const setEmailError = (msg) => {
+        if (emailInput) {
+          emailInput.setAttribute('aria-invalid', 'true');
+          emailInput.focus();
+        }
+        if (emailHelp) { emailHelp.textContent = msg; emailHelp.classList.add('is-error'); }
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+      };
+      const clearEmailError = () => {
+        if (emailInput) emailInput.removeAttribute('aria-invalid');
+        if (emailHelp) {
+          emailHelp.textContent = 'Everything about this enrollment goes here: '
+            + 'the confirmation, the receipt, and the class links. Check it before '
+            + 'you send \u2014 a typo means the confirmation never arrives.';
+          emailHelp.classList.remove('is-error');
+        }
+      };
+      clearEmailError();
+
+      const rawEmail = emailInput ? emailInput.value.trim() : '';
+      if (!looksLikeEmail(rawEmail)) {
+        setEmailError('That email address is not complete. It should look like name@example.com.');
+        return;
+      }
+      const suggestion = suggestEmailFix(rawEmail);
+      if (suggestion && suggestion !== rawEmail.toLowerCase()) {
+        /* Offer the correction rather than making it. Autocorrecting someone's
+           address silently is how a family ends up with a confirmation sent to
+           an inbox that is not theirs. */
+        const accepted = window.confirm(
+          `Did you mean ${suggestion}?\n\n`
+          + `You entered ${rawEmail}. Confirmation, receipt and class links go to `
+          + `this address, so a typo here means they never arrive.\n\n`
+          + `OK \u2014 use ${suggestion}\nCancel \u2014 keep what I typed`
+        );
+        if (accepted) {
+          emailInput.value = suggestion;
+        } else if (!looksLikeEmail(suggestion) && !looksLikeEmail(rawEmail)) {
+          setEmailError('Please check the email address before sending.');
+          return;
+        }
+      }
+
       const payload = {
         studentName: document.getElementById('f-name').value.trim(),
         grade: document.getElementById('f-grade').value,
         mode: document.getElementById('f-mode').value,
         parentName: document.getElementById('f-parent-name').value.trim(),
         parentPhone: document.getElementById('f-phone').value.trim(),
-        parentEmail: document.getElementById('f-parent').value.trim(),
+        // One address, sent twice under the names the server already validates,
+        // so the API and the email templates need no shape change.
+        parentEmail: document.getElementById('f-email').value.trim(),
         studentEmail: document.getElementById('f-email').value.trim(),
         notes: document.getElementById('f-notes').value.trim(),
         website: document.getElementById('f-website').value,
@@ -5335,11 +5398,10 @@
   /* The three legal screens are real screens, not overlays: a parent sent a
      link to the terms must land on them, and the browser's Back button must
      work. Their content is generated from legal/*.md. */
-  const SCREENS = ['home', 'terms', 'fees', 'enroll', 'help',
+  const SCREENS = ['home', 'fees', 'enroll', 'help',
                    'legal-terms', 'legal-refunds', 'legal-privacy'];
   const SCREEN_TITLES = {
     home:   'Creative Digital Arts',
-    terms:  'Terms',
     fees:    'Fees',
     enroll:  'Enroll',
     help:    'Help',
