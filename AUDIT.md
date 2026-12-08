@@ -9,23 +9,28 @@ repository
 
 ## How to read this
 
-Two codebases exist, and the difference matters more than anything else in this
-document:
+**This repository is the deployed site.** The Vercel project `homeschoolads`
+(`prj_d0UdBIjQQRwITije7KHqwLMNHQhJ`) is linked to the GitHub repository
+`courseregistrationcsda-design/homeschoolads`, and `main` is its production
+branch. A merge to `main` is a deploy; nothing has to be ported anywhere.
 
-| | Repository | Deployed at |
-|---|---|---|
-| **This repo** | `homeschoolads` — the one this session works on | — |
-| **The live site** | `CSDATerm2027` (Next.js) | `csda-term2027.vercel.app` |
+An earlier revision of this document claimed the opposite — that a second
+codebase, `CSDATerm2027`, was the live site and that fixes here had to be ported
+to it. That was wrong, and it was the most damaging error in the report, because
+it made every completed fix look like a fix that had not shipped. `CSDATerm2027`
+is a separate project; it is not what parents see.
 
-**The live site is built from `CSDATerm2027`, not from this repository.** The
-Vercel project `csda-term2027` is linked to `CSDATerm2027`. So a change made
-here does not reach a parent until it is ported there. This is stated first
-because it is the single most likely way a real fix gets mistaken for a shipped
-one — including the fixes in this audit.
+Findings marked **✔ fixed** are committed on the working branch and deploy with
+it. Findings marked **✘ live** are present in the code on `main` today — which is
+`e21b142` until a pull request merges.
 
-Findings marked **✔ fixed here** are done in this repository and **must still be
-ported** to `CSDATerm2027` to reach users. Findings marked **✘ live** are
-present in the deployed code today.
+A note on why that mattered concretely: between `e3d6e62` and `92864fd`, four
+consecutive deployments failed with `[JSON_PARSE] Error: expected value at line
+1 column 1`, so the email and legal work sat finished but undeployed for exactly
+the reason this section used to misdescribe. The cause was
+`require('nodemailer/package.json')` inside `api/status.js`: a JSON read the
+bundler resolves at build time, inlined as an empty string, and parsed into
+`JSON.parse('')`. It is fixed in `92864fd`, and the deploy after it succeeded.
 
 ---
 
@@ -313,7 +318,7 @@ the email is the least reliable channel in the system.
 
 | # | Task | Why now | Effort |
 |---|---|---|---|
-| 1 | Port consent + the three legal pages to `CSDATerm2027` | It is the blocking legal gap, and the documents already exist | a day |
+| 1 | Merge the consent + legal pages already committed here | They exist and pass 59/59; they only need the pull request merged | minutes |
 | 2 | Send a confirmation to the family on pool join (§2.3 A) | The promise is broken today | half a day |
 | 3 | Get the `[VERIFY]` items from CSDA (SEC/DTI/TIN/permit, retention, DPO, 2FA) | No document can be finalized without them | CSDA's time, not engineering's |
 | 4 | Lawyer review of the four documents | They are drafts until reviewed | external |
@@ -347,7 +352,7 @@ Stated plainly rather than glossed:
 | | |
 |---|---|
 | Audit date | 8 December 2026 |
-| Repositories | `homeschoolads` (this), `CSDATerm2027` (deployed) |
+| Repositories | `homeschoolads` — this repository, and the deployed one |
 | Blocking items | 5 (§1), of which 3 need CSDA's own facts |
 | Automated checks | `tools/tests/legalcheck.js` (56), `tools/tests/poolsim.js` (21), `tools/tests/mailsim.js` (56) |
 | Next review | before the Term 2 window, 18 April 2027 |
