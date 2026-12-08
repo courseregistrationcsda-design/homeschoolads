@@ -4,7 +4,7 @@
   "private": true,
   "description": "Interactive ad + email enrollment backend for the CSDA Creative Digital Arts Program",
   "engines": {
-    "node": "22.x"
+    "node": ">=18"
   },
   "scripts": {
     "build": "node scripts/check-json.js",
