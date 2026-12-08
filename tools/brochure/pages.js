@@ -266,7 +266,7 @@ module.exports = (D, K) => {
     <li><b>Submit the enrollment form.</b> Open the programme page, choose <em>Enroll in Term 1</em>, and fill in the student and parent details. A parent or guardian contact number is required.</li>
     <li><b>A registrar calls you.</b> CSDA verifies the enrollment and the accuracy of your details by phone. Your seat is held, not confirmed, until this call happens.</li>
     <li><b>First payment on confirmation.</b> Once the registrar confirms your seat, the first payment falls due and CSDA emails the payment instructions and the official registration form.</li>
-    <li><b>Receipt, then class link.</b> Every payment is receipted. Online students get the Discord class link by email before the first session.</li>
+    <li><b>Receipt, then class link.</b> Every payment is receipted. Online students get the Discord class link by email by January 11, 2027 &mdash; before the first session on January 15.</li>
   </ol>
 
   <div class="cols2">

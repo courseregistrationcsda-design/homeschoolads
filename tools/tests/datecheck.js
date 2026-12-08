@@ -116,6 +116,10 @@ chk('parent email has no stale start',
 chk('school email has no stale start',
   !/January 8, 2027/.test(schoolMail.html + schoolMail.text));
 
+chk('brochure promises the class link by the materials date',
+  brochure.includes('January 11, 2027'),
+  'brochure must tell families when links arrive');
+
 /* ── 5. Materials date, stated in email and terms ──────────────────────── */
 chk('lib/email.js promises materials by ' + MATERIALS_LONG,
   emailJs.includes(MATERIALS_LONG), MATERIALS_LONG);
