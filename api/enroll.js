@@ -156,6 +156,23 @@ module.exports = async function handler(req, res) {
     errors.studentEmail = 'Please enter a valid student email address, or leave it blank.';
   }
 
+  /* Consent is a required field, not a nicety. The page has a ticked-by-the-
+     visitor checkbox, but the page is not the only thing that can call this
+     endpoint — curl can, and so can an old cached version of the page. A
+     client-side-only gate would be decoration.
+     See legal/GUARDIAN-CONSENT.md for what is being agreed and why the
+     marketing-image consent is separate. */
+  const consent = body.consent && typeof body.consent === 'object' ? body.consent : null;
+  if (!consent || consent.accepted !== true) {
+    res.status(400).json({
+      ok: false,
+      error: 'Please confirm that you are the parent or guardian and accept the '
+        + 'terms, refund policy and privacy notice.',
+      fields: { consent: 'Required.' }
+    });
+    return;
+  }
+
   if (Object.keys(errors).length) {
     res.status(400).json({
       ok: false,
@@ -187,7 +204,15 @@ module.exports = async function handler(req, res) {
     siblingName,
     siblingGrade,
     quotedTotal,
-    submittedAt: nowManila()
+    submittedAt: nowManila(),
+    // What was agreed, kept with the record so the confirmation can restate it
+    // and so the version can be proved later.
+    consent: {
+      termsVersion: clean(consent.termsVersion, 20) || '1.0',
+      termsEffective: clean(consent.termsEffective, 20) || '2026-12-01',
+      photoMarketing: consent.photoMarketing === true,
+      acceptedAt: nowManila()
+    }
   };
 
   console.log('[enroll] received', {

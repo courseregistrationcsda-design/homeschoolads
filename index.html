@@ -341,6 +341,88 @@
   footer .school{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:700;font-size:var(--fs-lg);color:var(--ink-soft)}
   footer .addr{font-size:var(--fs-base);color:var(--muted);margin-top:6px}
   footer .hint{font-size:var(--fs-sm);color:var(--t-faint);margin-top:12px}
+
+  /* ── Legal pages ──────────────────────────────────────────────────────
+     Long-form reading: measure, rhythm, and a table that survives a phone.
+     These pages are generated from legal/*.md (see tools/legal-page.js). */
+  footer .legal-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:14px}
+  footer .legal-links a{
+    font-size:var(--fs-sm);color:var(--t-mid);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:1px;
+    transition:color .18s ease,border-color .18s ease;
+  }
+  footer .legal-links a:hover,footer .legal-links a:focus-visible{color:var(--ink);border-bottom-color:currentColor}
+
+  .legal-pad{max-width:74ch;margin-inline:auto}
+  .legal-meta{
+    font-size:var(--fs-sm);color:var(--t-faint);margin:2px 0 26px;
+    padding-bottom:16px;border-bottom:1px solid var(--line);
+  }
+  .legal-doc{font-size:1rem;line-height:1.68;color:var(--t-mid)}
+  .legal-h{
+    color:var(--ink);font-weight:800;letter-spacing:-.01em;
+    margin:34px 0 10px;line-height:1.25;
+  }
+  .legal-doc h3.legal-h{font-size:1.16rem}
+  .legal-doc h4.legal-h{font-size:1rem;margin-top:24px}
+  .legal-p{margin:0 0 14px}
+  .legal-doc strong{color:var(--ink);font-weight:700}
+  .legal-doc code{
+    font:inherit;background:var(--tint);border-radius:5px;padding:1px 5px;
+    font-size:.94em;color:var(--ink);
+  }
+  .legal-quote{
+    margin:18px 0;padding:14px 18px;background:var(--tint);
+    border-left:3px solid var(--berry);border-radius:0 10px 10px 0;
+    font-size:.96em;color:var(--ink);
+  }
+  .legal-quote p{margin:0}
+  .legal-list{margin:0 0 16px;padding-left:1.35em}
+  .legal-list li{margin:0 0 7px}
+  .legal-rule{border:0;border-top:1px solid var(--line);margin:30px 0}
+  .legal-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px}
+  .legal-table{
+    border-collapse:collapse;width:100%;min-width:32rem;font-size:.94em;
+    background:var(--paper);border-radius:10px;overflow:hidden;
+    box-shadow:0 0 0 1px var(--line);
+  }
+  .legal-table th,.legal-table td{
+    text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .legal-table th{
+    background:var(--tint);color:var(--ink);font-weight:700;
+    font-size:.88em;letter-spacing:.01em;
+  }
+  .legal-table tr:last-child td{border-bottom:0}
+  .legal-back{margin:34px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+  .legal-back a{color:var(--berry-dark);font-weight:700;text-decoration:none}
+  .legal-back a:hover{text-decoration:underline}
+
+  /* ── Consent, above the submit button ─────────────────────────────────
+     Required box is unticked by default; the optional image consent is
+     separate on purpose. See legal/GUARDIAN-CONSENT.md. */
+  .consent{
+    margin:18px 0 14px;padding:14px 16px;background:var(--tint);
+    border:1px solid var(--line);border-radius:12px;
+  }
+  .consent-row{
+    display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+    font-size:var(--fs-sm);line-height:1.55;color:var(--t-mid);
+  }
+  .consent-row + .consent-row{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .consent-row input[type="checkbox"]{
+    flex:0 0 auto;margin:2px 0 0;width:18px;height:18px;
+    accent-color:var(--berry);cursor:pointer;
+  }
+  .consent-row a{color:var(--berry-dark);font-weight:700;text-decoration:underline}
+  .consent-row a:hover{color:var(--ink)}
+  .consent-row--optional{color:var(--t-faint);font-size:.86rem}
+  .consent.is-error{background:#fef2f2;border-color:#fecaca}
+  @media(max-width:520px){
+    .legal-table{min-width:0}
+    .legal-table th,.legal-table td{padding:8px 10px;font-size:.9em}
+  }
   footer .hint kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;font-size:var(--fs-xs)}
 
   /* ---------- modal ---------- */
@@ -2224,6 +2306,14 @@
     <p class="school">Cordillera School of Digital Arts</p>
     <p class="addr">3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
     <p class="hint">Tip: click or tap any term panel to open it &mdash; <kbd>Esc</kbd> closes popups</p>
+    <!-- These three are the documents the enrollment form refers to. They are
+         linked from the footer AND from the review step, because the review
+         step is where a parent actually agrees to them. -->
+    <nav class="legal-links" aria-label="Policies">
+      <a href="#legal-terms">Terms &amp; Conditions</a>
+      <a href="#legal-privacy">Privacy Notice</a>
+      <a href="#legal-refunds">Refund &amp; Withdrawal</a>
+    </nav>
   </footer>
       </div>
     </section>
@@ -2323,6 +2413,259 @@
     </section>
 
     <!-- ░░ HELP ░░ -->
+<!-- ░░ LEGAL SECTIONS: generated by tools/legal-page.js from legal/*.md — do not edit by hand ░░ -->
+    <!-- ░░ LEGAL: TERMS ░░ -->
+    <section class="screen" id="legal-terms" data-screen="legal-terms" aria-labelledby="legal-termsTitle" hidden>
+      <div class="screen-pad legal-pad">
+        <h1 class="screen-title" id="legal-termsTitle">Terms &amp; Conditions</h1>
+        <p class="screen-lede">The agreement an enrollment makes, written to match what the site actually does.</p>
+        <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
+        <article class="legal-doc">
+<p class="legal-p"># Terms and Conditions of Enrollment</p>
+<p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+<p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong></p>
+<blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status — read this first.</strong> This document was drafted to match what the website actually does. It is not legal advice, and it has not been reviewed by a Philippine lawyer. Before it is relied on, a lawyer must review it and the school must complete the items marked <strong>[VERIFY]</strong> — those are facts only CSDA can confirm (registration details, deposit treatment, tax). See <code>AUDIT.md</code> §1 for the full list. Nothing here should be read as a substitute for that review.</p></blockquote>
+<hr class="legal-rule" />
+<h3 class="legal-h">1. Who these terms bind</h3>
+<p class="legal-p">These terms form the agreement between <strong>Cordillera School of Digital Arts, Inc.</strong> ("CSDA", "the school", "we") and the <strong>parent or legal guardian</strong> who submits an enrollment ("you"). The student is the person enrolling ("the student").</p>
+<p class="legal-p">By submitting an enrollment you confirm that:</p>
+<ol class="legal-list"><li>you are the student's parent or legal guardian, or the student is 18 or older</li></ol>
+<p class="legal-p">and is enrolling on their own behalf; and</p>
+<ol class="legal-list"><li>you have read these terms, the Privacy Policy, and the</li></ol>
+<p class="legal-p">Refund and Withdrawal Policy, and you accept them.</p>
+<p class="legal-p">If the student is under 18, the agreement is with you, not the student. We will deal with you on anything involving money, cancellation, or personal data.</p>
+<h3 class="legal-h">2. What an enrollment actually is</h3>
+<p class="legal-p"><strong>Submitting the form does not reserve a seat.</strong> It starts a registration.</p>
+<p class="legal-p">The sequence is fixed and is shown on the website, in the confirmation email, and on every receipt:</p>
+<ol class="legal-list"><li>You submit the form and receive a reference number (<code>CSDA-XXXXX-XXXX</code>).</li><li><strong>A registrar calls you</strong> to confirm the student, the term, and the exact</li></ol>
+<p class="legal-p">amount.</p>
+<ol class="legal-list"><li><strong>Only then do you pay.</strong></li><li>You screenshot the deposit slip or transfer receipt.</li><li>You reply to your confirmation email with that screenshot, quoting your</li></ol>
+<p class="legal-p">reference.</p>
+<p class="legal-p">A seat exists only when a registrar has confirmed it <strong>and</strong> payment has been received and matched against your reference.</p>
+<blockquote class="legal-quote"><p class="legal-quote-p"><strong>We will never ask you to deposit to a personal account.</strong> Money goes only to the corporate account in §6. If anyone asks you for a transfer to an individual's account, stop and call a registrar on the numbers in §12.</p></blockquote>
+<h3 class="legal-h">3. The program</h3>
+<p class="legal-p">The program is <strong>CSDA 2027 Term Classes</strong>, three 14-week terms delivered Monday, Wednesday and Friday in Baguio, with face-to-face sessions at the studio and fundamentals modules online in the evening.</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Term</th><th>Dates</th><th>Sessions</th></tr></thead><tbody><tr><td>Term 1 — Character Concept Design to 3D</td><td>11 Jan 2027 – 17 Apr 2027</td><td>42</td></tr><tr><td>Term 2 — Original Content Production and Worldbuilding</td><td>3 May 2027 – 6 Aug 2027</td><td>42</td></tr><tr><td>Term 3 — see the website</td><td>23 Aug 2027 – see the website</td><td>42</td></tr></tbody></table></div>
+<p class="legal-p">Dates, module content and faculty are as published on the website on the day you enroll. Minor changes to a session's time, room, or instructor do not entitle you to a refund, provided the total number of sessions and the term dates are met.</p>
+<p class="legal-p"><strong>[VERIFY]</strong> Confirm whether CSDA holds a current permit or registration to operate as an educational institution, and whether the relevant government agency (DepEd, CHED, TESDA, or none) applies. This affects what may lawfully be called a "school", "class", or "course", and it belongs in this section.</p>
+<h3 class="legal-h">4. Fees, discounts and what you are quoted</h3>
+<p class="legal-p">The price shown on the website is computed from the plan, the delivery mode, and any discount available at the moment you submit. The amount in your confirmation email is the amount a registrar will confirm by phone.</p>
+<ul class="legal-list"><li><strong>Only one promotional discount applies per enrollee.</strong> Tiers do not stack.</li><li><strong>Promotions are time-limited.</strong> An early-bird price is available only inside</li></ul>
+<p class="legal-p">its published window, and it ends when that window closes, whether or not you have paid. A registrar's confirmation of an early-bird price is valid only if the payment arrives inside the window.</p>
+<ul class="legal-list"><li><strong>We may correct an error.</strong> If the website or an email states a price that is</li></ul>
+<p class="legal-p">plainly wrong (a misplaced zero, a discount applied twice, a price from a past term), we may correct it before payment is made. If you have already paid, you may accept the corrected amount or withdraw for a full refund of what you paid.</p>
+<ul class="legal-list"><li><strong>The price is confirmed by a registrar before you pay.</strong> Do not pay an amount</li></ul>
+<p class="legal-p">that no registrar has confirmed to you.</p>
+<p class="legal-p"><strong>[VERIFY]</strong> State whether prices include VAT or other taxes, and whether CSDA issues an official receipt. If CSDA is VAT-registered, this section must say so and quote the VAT treatment.</p>
+<h3 class="legal-h">5. Payment</h3>
+<p class="legal-p">Payment is by bank deposit or transfer to the account in §6, in Philippine pesos. We do not take card payments on the website, and the website never handles card details.</p>
+<p class="legal-p">Your seat is not held until payment is received and matched to your reference. If you pay without a reference, or pay a different amount from the one confirmed, matching will take longer and a seat may be given to another student in the meantime.</p>
+<ul class="legal-list"><li>Instalment plans exist only where the website or a registrar has offered one</li></ul>
+<p class="legal-p">in writing, with named due dates. A missed instalment is a breach of this agreement.</p>
+<ul class="legal-list"><li>Bank charges are yours, not ours. Send the amount confirmed; a transfer that</li></ul>
+<p class="legal-p">arrives short because of fees is not paid in full.</p>
+<h3 class="legal-h">6. Where money goes</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
+<p class="legal-p">Always confirm these details with a registrar on the numbers in §12 before a first payment to a new account. We will announce any change to these details through the registrar's call and the school's official Facebook page — never through an email alone.</p>
+<h3 class="legal-h">7. Refunds and withdrawal</h3>
+<p class="legal-p">Refunds are governed by the Refund and Withdrawal Policy, which forms part of these terms. In short:</p>
+<ul class="legal-list"><li>Dropping out <strong>before the third session</strong> → <strong>50% refund</strong>.</li><li>Dropping out <strong>after the third session</strong> → <strong>no refund</strong>.</li><li>Promotional discounts are forfeited on withdrawal, and sessions already</li></ul>
+<p class="legal-p">attended are recomputed at the standard base rate.</p>
+<ul class="legal-list"><li>Test Drive enrollees: the same rule, less a <strong>₱350 administrative fee</strong>.</li></ul>
+<h3 class="legal-h">8. Cancellation and changes by CSDA</h3>
+<p class="legal-p">If CSDA cancels a term or a class before it starts, you may take a full refund of the fees paid for the cancelled portion, or transfer the amount to another term. If a class is cancelled mid-term, we will offer a make-up session or a pro-rata credit for the cancelled sessions, at your choice.</p>
+<p class="legal-p">We are not liable for a failure to deliver caused by events outside our reasonable control — natural disaster, government order, epidemic, utility failure, or civil unrest — but in that case we will still offer a make-up or a credit; we will not simply keep the fee.</p>
+<h3 class="legal-h">9. Conduct, attendance and safety</h3>
+<ul class="legal-list"><li>Students are expected to behave respectfully toward staff and other students.</li></ul>
+<p class="legal-p">Serious misconduct, or behaviour that endangers others, may end the enrollment without refund.</p>
+<ul class="legal-list"><li>Attendance is not compulsory, but missed sessions are not refunded and are not</li></ul>
+<p class="legal-p">rescheduled individually. Absences should be reported through the absence slip on the website before the session where possible.</p>
+<ul class="legal-list"><li>CSDA may photograph or record classes for teaching and promotional use.</li></ul>
+<p class="legal-p"><strong>[VERIFY]</strong> Confirm whether CSDA wishes to rely on this, and if so, the consent must be obtained separately — a guardian's blanket consent to marketing use of a minor's image is a distinct consent and must be an explicit opt-in, not a buried clause. Until that opt-in exists, no identifiable image of a student may be used in promotion.</p>
+<h3 class="legal-h">10. Equipment and studio</h3>
+<p class="legal-p">The studio provides workstations and pen displays during class. Students are responsible for their own property. CSDA is not liable for loss or damage to a student's personal equipment brought to the studio, except where the loss is caused by CSDA's negligence.</p>
+<h3 class="legal-h">11. Limits on liability</h3>
+<p class="legal-p">To the extent permitted by Philippine law, CSDA's total liability for any claim arising from an enrollment is limited to the fees you paid for the affected term. Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, or for anything else that cannot lawfully be limited.</p>
+<h3 class="legal-h">12. Contact and complaints</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Registrar</td><td>Noelle Quitos — 0956 5977 279</td></tr><tr><td>Registrar</td><td>Jofel Valencia — 0925 787 4791</td></tr><tr><td>Email</td><td>horizonenrollments.csda@gmail.com</td></tr><tr><td>Address</td><td>3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</td></tr></tbody></table></div>
+<p class="legal-p">If you have a complaint, raise it with a registrar first. We will acknowledge it within five working days and aim to resolve it within thirty days. If it is not resolved, you may escalate in writing to the address above.</p>
+<h3 class="legal-h">13. Privacy</h3>
+<p class="legal-p">We collect the student's name, the parent or guardian's name, email and phone number, and the enrollment choices you make. We use them to process the enrollment, to contact you, and to keep a record of the transaction. We do not sell your data, and we do not run advertising or analytics trackers on this site. The full detail — including your rights under the Data Privacy Act of 2012 (Republic Act No. 10173) and how to exercise them — is in the Privacy Policy.</p>
+<h3 class="legal-h">14. Changes to these terms</h3>
+<p class="legal-p">We may update these terms. The version that applies to your enrollment is the one published when you submitted your form; it is recorded in your confirmation email by version number and effective date. We will not change the terms of an enrollment already paid for, except where the law requires it.</p>
+<h3 class="legal-h">15. Governing law</h3>
+<p class="legal-p">These terms are governed by the laws of the Republic of the Philippines. The courts of Baguio City have exclusive jurisdiction over any dispute, without prejudice to your right to bring a complaint to the appropriate government agency.</p>
+<hr class="legal-rule" />
+<h3 class="legal-h">Document control</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Version</td><td>1.0</td></tr><tr><td>Effective</td><td>1 December 2026</td></tr><tr><td>Owner</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Review due</td><td>1 December 2027, or on any change to fees, refunds, or the law</td></tr><tr><td>Supersedes</td><td>nothing — this is the first published version</td></tr></tbody></table></div>
+<h3 class="legal-h">What must be finished before this is relied on</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Item</th><th>Section</th><th>Who</th></tr></thead><tbody><tr><td>Legal review by a Philippine lawyer</td><td>whole document</td><td>CSDA</td></tr><tr><td>Registration / permit position stated</td><td>§3</td><td>CSDA</td></tr><tr><td>VAT or tax treatment stated</td><td>§4</td><td>CSDA</td></tr><tr><td>Official receipt policy</td><td>§4, §5</td><td>CSDA</td></tr><tr><td>Image and marketing consent as a separate opt-in</td><td>§9</td><td>CSDA + engineering</td></tr><tr><td>Cookie/analytics confirmation (currently none)</td><td>§13</td><td>engineering (done: none)</td></tr></tbody></table></div>
+        </article>
+        <p class="legal-back"><a href="#help" data-nav="help">&larr; Back</a></p>
+      </div>
+    </section>
+
+    <!-- ░░ LEGAL: REFUNDS ░░ -->
+    <section class="screen" id="legal-refunds" data-screen="legal-refunds" aria-labelledby="legal-refundsTitle" hidden>
+      <div class="screen-pad legal-pad">
+        <h1 class="screen-title" id="legal-refundsTitle">Refund &amp; Withdrawal Policy</h1>
+        <p class="screen-lede">When a refund is due, how much, and what a promotional discount does to it.</p>
+        <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
+        <article class="legal-doc">
+<p class="legal-p"># Refund and Withdrawal Policy</p>
+<p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+<p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong> Part of the Terms and Conditions.</p>
+<blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status.</strong> This policy restates the rule the school already applies, which is published in the site's FAQ. It is not legal advice and needs a Philippine lawyer's review — see <code>AUDIT.md</code> §1.</p></blockquote>
+<hr class="legal-rule" />
+<h3 class="legal-h">1. The rule, in one table</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>When you withdraw</th><th>What you get back</th></tr></thead><tbody><tr><td>Before the <strong>third session</strong></td><td><strong>50% of the fees paid</strong></td></tr><tr><td>After the <strong>third session</strong></td><td><strong>Nothing</strong></td></tr><tr><td>CSDA cancels the class before the term starts</td><td><strong>100%</strong> of fees for the cancelled portion, or a transfer to another term</td></tr><tr><td>CSDA cancels a class mid-term</td><td>Make-up session <strong>or</strong> a pro-rata credit for the cancelled sessions — your choice</td></tr></tbody></table></div>
+<p class="legal-p">There is no other refund. In particular, missing sessions, changing your mind about the delivery mode, or being unable to attend because of a schedule clash is not a ground for a refund — it is a withdrawal, and the table above applies.</p>
+<h3 class="legal-h">1a. Where a refund is paid from, and to</h3>
+<p class="legal-p">Refunds are paid out of the same account fees are paid into:</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
+<p class="legal-p">The rule in §1 is: <strong>50% refund before the 3rd session; no refund after the 3rd session.</strong> The rest of this document explains how that is computed when a promotional discount was applied.</p>
+<h3 class="legal-h">2. What "50% refund" means once a discount is involved</h3>
+<p class="legal-p">This is the part that surprises people, so it is stated separately.</p>
+<p class="legal-p">If you enrolled on a promotional discount and then withdraw, two things happen before the 50% is calculated:</p>
+<ol class="legal-list"><li><strong>The promotional discount is forfeited.</strong> The fees are recomputed at the</li></ol>
+<p class="legal-p"><strong>standard base rate</strong>, not the discounted price you paid.</p>
+<ol class="legal-list"><li><strong>Sessions already attended are charged at that standard rate.</strong></li></ol>
+<p class="legal-p">The 50% is then applied to what remains. The practical effect is that a family who withdraws early in a discounted Term 1 may receive less than half of what they paid, and in some cases nothing, because the attended sessions at the standard rate can consume the amount paid.</p>
+<h3 class="legal-h">A worked example</h3>
+<blockquote class="legal-quote"><p class="legal-quote-p">A student enrolls in Term 1 at the early-bird price and withdraws after the second session.</p><ul class="legal-list"><li>Fees paid: the discounted amount.</li><li>Two sessions attended, charged at the <strong>standard</strong> rate.</li><li>The discount is forfeited.</li><li>50% applies to the balance.</li></ul><p class="legal-quote-p"><strong>The exact figures depend on the term's published standard rate. A registrar will compute and confirm the amount in writing before any refund is processed.</strong> You are entitled to that written computation, and to check it.</p></blockquote>
+<blockquote class="legal-quote"><p class="legal-quote-p"><strong>This example is deliberately not completed with numbers here.</strong> Any figure written into this document becomes a promise, and the rates change by term. The binding figure is the one a registrar confirms in writing when you withdraw.</p></blockquote>
+<h3 class="legal-h">3. Test Drive</h3>
+<p class="legal-p">A Test Drive enrollee follows the same rule, <strong>less a ₱350 administrative fee</strong>. The ₱1,150 Test Drive fee covers the three attended sessions, so a Test Drive withdrawal is normally nil.</p>
+<h3 class="legal-h">4. How to withdraw</h3>
+<p class="legal-p">Withdrawal must be <strong>in writing</strong>, so there is a record of the date — which decides whether it fell before or after the third session. Either:</p>
+<ul class="legal-list"><li>reply to your enrollment confirmation email, or</li><li>email <strong>horizonenrollments.csda@gmail.com</strong></li></ul>
+<p class="legal-p">with the student's name and your reference (<code>CSDA-XXXXX-XXXX</code>).</p>
+<p class="legal-p"><strong>The date we receive that email is the withdrawal date.</strong> A phone call to a registrar is not a withdrawal until it is confirmed in writing; call to tell us it is coming, then send the email.</p>
+<h3 class="legal-h">5. How long a refund takes</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Step</th><th>Time</th></tr></thead><tbody><tr><td>We acknowledge the withdrawal</td><td>Within 3 working days</td></tr><tr><td>We confirm the computation in writing</td><td>Within 5 working days</td></tr><tr><td>Refund released to the account you paid from</td><td>Within 15 working days of your written confirmation of the computation</td></tr></tbody></table></div>
+<p class="legal-p">Refunds go to the account the payment came from. We do not pay a refund to a different account without a written request from the parent or guardian and proof of identity, because that is a common fraud.</p>
+<p class="legal-p">Bank charges on a refund are deducted from the amount returned.</p>
+<h3 class="legal-h">6. Instalments</h3>
+<p class="legal-p">If you paid by instalment and withdraw:</p>
+<ul class="legal-list"><li>instalments already paid are treated as fees paid, and the rule in §1 applies</li></ul>
+<p class="legal-p">to them;</p>
+<ul class="legal-list"><li>instalments not yet due are cancelled and are not owed.</li></ul>
+<p class="legal-p">If you paid less than the full amount at the point of withdrawal, the computation starts from what you actually paid — you are not refunded for money you never sent, and you are not billed for fees you had not yet paid, except where §2 leaves a balance owed. A registrar will confirm in writing which of these applies.</p>
+<h3 class="legal-h">7. When we must refund in full</h3>
+<p class="legal-p">You are entitled to a full refund, without the 50% deduction, where:</p>
+<ol class="legal-list"><li>CSDA cancels the class or the term before it starts; or</li><li>CSDA has stated a price that is plainly wrong and you do not accept the</li></ol>
+<p class="legal-p">corrected price (see Terms §4); or</p>
+<ol class="legal-list"><li>CSDA has failed to deliver the sessions substantially as described, and has</li></ol>
+<p class="legal-p">not offered a make-up or credit that you accept; or</p>
+<ol class="legal-list"><li>the law requires it.</li></ol>
+<p class="legal-p"><strong>[VERIFY]</strong> Confirm whether CSDA's rules on refunds for a cancelled class are consistent with any government permit conditions that apply (see Terms §3).</p>
+<h3 class="legal-h">8. What this policy does not do</h3>
+<p class="legal-p">It does not override your rights under Philippine law, including the Consumer Act (Republic Act No. 7394) and, where applicable, the rules on contracts of adhesion. A clause that is unconscionable is not made fair by being written down.</p>
+<p class="legal-p">If you believe this policy has been applied wrongly, complain using Terms §12 first. If that does not resolve it, you may raise it with the appropriate government agency.</p>
+<h3 class="legal-h">9. Records</h3>
+<p class="legal-p">The computation a registrar confirms in writing, and the withdrawal email, are both kept as part of the enrollment record, for the retention period in the Privacy Policy §6.</p>
+<hr class="legal-rule" />
+<h3 class="legal-h">Document control</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Version</td><td>1.0</td></tr><tr><td>Effective</td><td>1 December 2026</td></tr><tr><td>Owner</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Review due</td><td>1 December 2027, or on any change to fees or discounts</td></tr><tr><td>Supersedes</td><td>nothing — this is the first published version</td></tr></tbody></table></div>
+<h3 class="legal-h">What must be finished before this is relied on</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Item</th><th>Section</th><th>Who</th></tr></thead><tbody><tr><td>Legal review by a Philippine lawyer</td><td>whole document</td><td>CSDA</td></tr><tr><td>The worked example completed with the term's real standard rate</td><td>§2</td><td>CSDA</td></tr><tr><td>Refund turnaround actually achievable</td><td>§5</td><td>CSDA</td></tr><tr><td>Consistency with any permit conditions</td><td>§7</td><td>CSDA</td></tr></tbody></table></div>
+        </article>
+        <p class="legal-back"><a href="#help" data-nav="help">&larr; Back</a></p>
+      </div>
+    </section>
+
+    <!-- ░░ LEGAL: PRIVACY ░░ -->
+    <section class="screen" id="legal-privacy" data-screen="legal-privacy" aria-labelledby="legal-privacyTitle" hidden>
+      <div class="screen-pad legal-pad">
+        <h1 class="screen-title" id="legal-privacyTitle">Privacy Notice</h1>
+        <p class="screen-lede">What we collect, who sees it, how long we keep it, and your rights under RA 10173.</p>
+        <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
+        <article class="legal-doc">
+<p class="legal-p"># Privacy Notice</p>
+<p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
+<p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong></p>
+<blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status.</strong> Drafted against what the website actually does, verified by reading the code. Not legal advice. A Philippine data-protection lawyer must review it before it is relied on — see <code>AUDIT.md</code> §1. Items marked <strong>[VERIFY]</strong> need a fact only CSDA holds.</p></blockquote>
+<hr class="legal-rule" />
+<h3 class="legal-h">1. In one page</h3>
+<p class="legal-p">When a family enrolls or joins a pool, we receive a student's name, a parent or guardian's name, email and phone number. We use it to run the enrollment, to contact the family, and to keep a record of the transaction. We store it in the school's email inbox. We do not sell it, and <strong>this website runs no advertising or analytics trackers and sets no cookies.</strong></p>
+<p class="legal-p">If you want your data corrected or deleted, email <strong>horizonenrollments.csda@gmail.com</strong> and we will act on it within the periods in §9.</p>
+<h3 class="legal-h">2. Who is responsible</h3>
+<p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> is the Personal Information Controller for the data described here. It decides what is collected and why.</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Contact</td><td>horizonenrollments.csda@gmail.com</td></tr><tr><td>Registrars</td><td>Noelle Quitos — 0956 5977 279 · Jofel Valencia — 0925 787 4791</td></tr><tr><td>Address</td><td>3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</td></tr></tbody></table></div>
+<p class="legal-p"><strong>[VERIFY]</strong> If CSDA has appointed a Data Protection Officer under RA 10173 and its Implementing Rules, name them here with a direct contact. A school that processes minors' data should have one.</p>
+<h3 class="legal-h">3. What we collect, and why</h3>
+<p class="legal-p">We collect only what the form asks for. Every field below is collected at the moment you submit.</p>
+<h3 class="legal-h">3.1 When you enroll a student</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Data</th><th>Why it is needed</th><th>What happens without it</th></tr></thead><tbody><tr><td>Student's full name</td><td>To identify who is enrolling and to put the name on the record</td><td>We cannot enroll the student</td></tr><tr><td>Parent/guardian name</td><td>To know who is responsible for the student and who we are contracting with</td><td>We cannot accept the enrollment</td></tr><tr><td>Parent/guardian email</td><td>The confirmation, the reference, and the payment instructions</td><td>We cannot send the confirmation</td></tr><tr><td>Parent/guardian phone</td><td>The registrar calls to confirm the seat before payment — this is a required step in the process</td><td>We cannot complete the confirmation call</td></tr><tr><td>Term, plan, delivery mode, modules</td><td>To compute the price and record what was bought</td><td>We cannot price the enrollment</td></tr><tr><td>The reference number we issue</td><td>To match a payment to a family, and to find the record later</td><td>Payments cannot be matched</td></tr><tr><td>Free-text notes, if you add any</td><td>To carry anything you choose to tell us</td><td>Nothing — this field is optional</td></tr></tbody></table></div>
+<p class="legal-p">We do not ask for, and ask that you do not send, a student's government ID, date of birth, home address, medical information, or a photo. If you email us sensitive information unprompted, we will keep it only as long as needed to deal with your query and then delete it.</p>
+<h3 class="legal-h">3.2 When you join a pool</h3>
+<p class="legal-p">Student name, parent email, parent phone, the term you are interested in, and an optional note. Same purposes: to contact you when that term opens.</p>
+<h3 class="legal-h">3.3 When you file an absence slip</h3>
+<p class="legal-p">Student name, the date, the reason, and the parent's email. Used to record the absence and reply to you.</p>
+<h3 class="legal-h">3.4 What we do <strong>not</strong> collect</h3>
+<p class="legal-p">Confirmed by reading the shipped code, not assumed:</p>
+<ul class="legal-list"><li><strong>No cookies.</strong> The site sets none — not for analytics, not for advertising,</li></ul>
+<p class="legal-p">not for session tracking.</p>
+<ul class="legal-list"><li><strong>No analytics or advertising trackers.</strong> No Google Analytics, no Meta Pixel,</li></ul>
+<p class="legal-p">no third-party tag manager.</p>
+<ul class="legal-list"><li><strong>No payment card data.</strong> The website never sees a card number; payment is by</li></ul>
+<p class="legal-p">bank deposit or transfer.</p>
+<ul class="legal-list"><li><strong>No IP-based profiling.</strong> The server uses the request IP only to rate-limit</li></ul>
+<p class="legal-p">form submissions, in memory, and does not store it.</p>
+<ul class="legal-list"><li><strong>No location data, no device fingerprinting, no cross-site tracking.</strong></li></ul>
+<p class="legal-p">If any of this ever changes, this notice changes first, and the version and effective date at the top change with it.</p>
+<h3 class="legal-h">4. Why we are allowed to process it (lawful basis)</h3>
+<p class="legal-p">Under the Data Privacy Act of 2012 (RA 10173) and its Implementing Rules:</p>
+<ul class="legal-list"><li><strong>Consent</strong> — you give it by submitting the form, having been shown this</li></ul>
+<p class="legal-p">notice and the terms. For a student under 18, the consent must come from the parent or guardian, which is why the form asks for one.</p>
+<ul class="legal-list"><li><strong>Performance of a contract</strong> — processing the enrollment you have asked for,</li></ul>
+<p class="legal-p">including confirming it and taking payment.</p>
+<ul class="legal-list"><li><strong>Legitimate interests</strong> — keeping a record of a transaction for accounting,</li></ul>
+<p class="legal-p">for resolving disputes, and for the safety of students in our care. We balance this against your rights, and you may object (§8).</p>
+<h3 class="legal-h">5. Who else sees it</h3>
+<p class="legal-p">We keep the list short and specific.</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Recipient</th><th>What they receive</th><th>Why</th></tr></thead><tbody><tr><td><strong>The school's registrar inbox</strong> (<code>horizonenrollments.csda@gmail.com</code>)</td><td>The full enrollment record</td><td>This is where the record lives and where a registrar acts on it</td></tr><tr><td><strong>Google (Gmail)</strong></td><td>The contents of every email we send or receive</td><td>The inbox is a Google service; Google processes and stores the mail as our email provider</td></tr><tr><td><strong>Vercel</strong></td><td>The contents of a submitted form, in transit through the server, and in short-lived logs</td><td>The website is hosted on Vercel; it must handle the request in order to run the form</td></tr><tr><td>The family</td><td>Their own confirmation email</td><td>So they have their reference and instructions</td></tr></tbody></table></div>
+<p class="legal-p">That is the whole list. We do not sell data, do not rent it, do not share it with advertisers, and do not transfer it to another country's business for its own purposes.</p>
+<p class="legal-p"><strong>[VERIFY]</strong> Confirm the current hosting and email arrangements and whether any other tool (a spreadsheet, a messaging group, a school information system) holds enrollment data outside this website. If so, each must be named here.</p>
+<h3 class="legal-h">6. Where it is stored, and for how long</h3>
+<p class="legal-p">There is <strong>no database</strong>. An enrollment exists as:</p>
+<ol class="legal-list"><li>the email in the registrar's inbox, and</li><li>on the visitor's own device, a local copy the page keeps so a family can</li></ol>
+<p class="legal-p">retrieve their reference if the network fails.</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Record</th><th>Where</th><th>How long</th></tr></thead><tbody><tr><td>Enrollment emails</td><td>Registrar Gmail inbox</td><td><strong>[VERIFY]</strong> 5 years recommended — long enough for an accounting and dispute period; delete after</td></tr><tr><td>Pool emails</td><td>Registrar Gmail inbox</td><td>Until the term you joined opens, plus 30 days. If you do not enroll, delete</td></tr><tr><td>Absence slips</td><td>Registrar Gmail inbox</td><td>End of the term, plus 30 days</td></tr><tr><td>The local copy on your device</td><td>Your own browser</td><td>Until you clear your browser data. <strong>We cannot delete this for you</strong> — see §9</td></tr></tbody></table></div>
+<p class="legal-p"><strong>[VERIFY]</strong> A retention period must be decided and written into this table, not left to habit. "As long as it is in the inbox" is not a retention policy.</p>
+<h3 class="legal-h">7. Sending it outside the Philippines</h3>
+<p class="legal-p">Google and Vercel store data on servers outside the Philippines, principally in the United States. They do so under their own standard contractual terms. By submitting the form you consent to this transfer, which is necessary for the service to work at all — an email inbox in Baguio is still a Google server somewhere else.</p>
+<h3 class="legal-h">8. Your rights</h3>
+<p class="legal-p">Under RA 10173 you have the right to be informed, to object, to access, to rectify, to erase or block, to damages, to data portability, and to complain to the National Privacy Commission.</p>
+<p class="legal-p">In plain terms, and what to do about each:</p>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Right</th><th>How to exercise it</th></tr></thead><tbody><tr><td><strong>Access</strong> — see what we hold about you</td><td>Email the inbox with the student's name and your reference; we will send you what we hold</td></tr><tr><td><strong>Correction</strong> — fix a wrong name, number or email</td><td>Email the inbox; a correction to a live enrollment is usually fastest by phone to a registrar</td></tr><tr><td><strong>Erasure</strong> — have it deleted</td><td>Email the inbox. We will delete the emails. Note the limit below</td></tr><tr><td><strong>Objection</strong> — stop a particular use</td><td>Email the inbox and say which use</td></tr><tr><td><strong>Portability</strong> — get a copy in a usable form</td><td>Email the inbox; we will send the record as a document</td></tr><tr><td><strong>Complaint</strong></td><td>National Privacy Commission, or email us first and we will try to resolve it</td></tr></tbody></table></div>
+<p class="legal-p"><strong>The limit you must know about.</strong> We can delete our copy. We cannot delete the copy your own browser saved on your device, and we cannot delete a record we are required by law to keep for accounting or tax. We will tell you which applies.</p>
+<p class="legal-p">We respond within <strong>15 working days</strong> of a request, and within <strong>10 working days</strong> for a request that a record is wrong. If we need longer, we will say so and say why.</p>
+<h3 class="legal-h">9. Security</h3>
+<p class="legal-p">Enrollment data travels to us over an encrypted connection (HTTPS) and rests in a Google account protected by a password and, when enabled, two-factor authentication. Access is limited to the registrars.</p>
+<p class="legal-p"><strong>[VERIFY]</strong> Turn on two-factor authentication on the registrar Gmail account and record the date here. An account holding children's names and parents' phone numbers, protected by a password alone, is the single most likely way this data is lost.</p>
+<p class="legal-p">No system is perfectly secure. If a breach occurs that is likely to give unauthorised access to personal data, we will notify the National Privacy Commission and the affected families as RA 10173 requires — within 72 hours of our becoming aware, where feasible.</p>
+<h3 class="legal-h">10. Children</h3>
+<p class="legal-p">The students are often minors, so most of this data is a child's. We collect it only from a parent or guardian, only for the purpose of enrolling and teaching the student, and we do not use it for marketing. We do not knowingly collect data about a child directly from the child through this website.</p>
+<p class="legal-p">If you believe a child's data reached us without a guardian's consent, email the inbox and we will delete it.</p>
+<h3 class="legal-h">11. Cookies and your browser</h3>
+<p class="legal-p"><strong>This site sets no cookies.</strong> If that changes, this section changes first and you will be asked before a non-essential cookie is set.</p>
+<p class="legal-p">The site does keep one thing in your own browser: a copy of your enrollment reference, so that a family whose confirmation email did not arrive can still see their reference. It never leaves your device and no one at CSDA can read it. Clearing your browser data removes it.</p>
+<h3 class="legal-h">12. Changes to this notice</h3>
+<p class="legal-p">We will update this notice when what we collect or who receives it changes. The version and effective date at the top will change with it. A change will not be applied retroactively to data already collected for a completed enrollment without telling you.</p>
+<h3 class="legal-h">13. How to complain</h3>
+<p class="legal-p">Start with us: <strong>horizonenrollments.csda@gmail.com</strong>, or a registrar on 0956 5977 279 / 0925 787 4791. We will acknowledge within five working days.</p>
+<p class="legal-p">If we do not resolve it, you may complain to the <strong>National Privacy Commission</strong> (privacy.gov.ph). You do not need our permission to do so.</p>
+<hr class="legal-rule" />
+<h3 class="legal-h">Document control</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Version</td><td>1.0</td></tr><tr><td>Effective</td><td>1 December 2026</td></tr><tr><td>Owner</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Review due</td><td>1 December 2027, or on any change to data handling</td></tr><tr><td>Supersedes</td><td>nothing — this is the first published version</td></tr></tbody></table></div>
+<h3 class="legal-h">What must be finished before this is relied on</h3>
+<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>Item</th><th>Section</th><th>Who</th></tr></thead><tbody><tr><td>Legal review by a Philippine data-protection lawyer</td><td>whole document</td><td>CSDA</td></tr><tr><td>Data Protection Officer named, if one is appointed</td><td>§2</td><td>CSDA</td></tr><tr><td>Retention periods decided and recorded</td><td>§6</td><td>CSDA</td></tr><tr><td>Two-factor authentication enabled and recorded</td><td>§9</td><td>CSDA</td></tr><tr><td>Other systems holding enrollment data identified</td><td>§5</td><td>CSDA</td></tr><tr><td>Confirmation that no cookies or trackers are in use</td><td>§3.4, §11</td><td>engineering (verified: none)</td></tr></tbody></table></div>
+        </article>
+        <p class="legal-back"><a href="#help" data-nav="help">&larr; Back</a></p>
+      </div>
+    </section>
+<!-- ░░ END LEGAL SECTIONS ░░ -->
     <section class="screen" data-screen="help" aria-labelledby="helpTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="helpTitle">Help</h1>
@@ -3878,6 +4221,28 @@
            </div>
            <p class="plan-note" id="plan-note"></p>
          </div>
+         <!-- The agreement this button makes, stated where it is made, with the
+              documents linked. Required and unticked by default: consent must be
+              an act, not a default. See legal/GUARDIAN-CONSENT.md. -->
+         <div class="consent">
+           <label class="consent-row">
+             <input type="checkbox" id="enroll-consent" required />
+             <span>
+               I am the parent or legal guardian of this student, or the student is
+               18 or over. I accept the
+               <a href="#legal-terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>,
+               the <a href="#legal-refunds" target="_blank" rel="noopener">Refund &amp; Withdrawal Policy</a>
+               and the <a href="#legal-privacy" target="_blank" rel="noopener">Privacy Notice</a>,
+               and I consent to CSDA processing this student's and my personal data
+               as described there.
+             </span>
+           </label>
+           <label class="consent-row consent-row--optional">
+             <input type="checkbox" id="enroll-photo" />
+             <span>(Optional) CSDA may use photos that include my child in promotional
+               material. Leaving this unticked changes nothing about the enrollment.</span>
+           </label>
+         </div>
          <button class="btn btn-primary enroll-submit" type="submit">Reserve My Slot <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.4L21 10.6l-6.8 2.2L12 19l-2.2-6.2L3 10.6l6.8-2.2z"/></svg></button>
          <button class="btn-back-review" type="button" id="back-to-review">
            <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4.6 3.4 12l7.4 7.4 1.5-1.5-4.8-4.8h12.9v-2.2H7.5l4.8-4.8z"/></svg> Back to review dates &amp; fees
@@ -3974,6 +4339,22 @@
       e.preventDefault();
       errorBox.hidden = true;
 
+      /* The consent gate. `required` on the input is a convenience for people
+         using the form normally; a page is not the only thing that can post to
+         the endpoint, so api/enroll.js enforces the same thing server-side.
+         See legal/GUARDIAN-CONSENT.md. */
+      const consentBox = document.getElementById('enroll-consent');
+      const consentWrap = consentBox ? consentBox.closest('.consent') : null;
+      if (consentBox && !consentBox.checked) {
+        if (consentWrap) consentWrap.classList.add('is-error');
+        errorBox.textContent = 'Please confirm you are the parent or guardian and '
+          + 'accept the terms, refund policy and privacy notice.';
+        errorBox.hidden = false;
+        consentBox.focus();
+        return;
+      }
+      if (consentWrap) consentWrap.classList.remove('is-error');
+
       const payload = {
         studentName: document.getElementById('f-name').value.trim(),
         grade: document.getElementById('f-grade').value,
@@ -3984,6 +4365,13 @@
         studentEmail: document.getElementById('f-email').value.trim(),
         notes: document.getElementById('f-notes').value.trim(),
         website: document.getElementById('f-website').value,
+        // The record of what was agreed, so the confirmation email can state it.
+        consent: {
+          accepted: true,
+          termsVersion: '1.0',
+          termsEffective: '2026-12-01',
+          photoMarketing: Boolean((document.getElementById('enroll-photo') || {}).checked)
+        },
         term: 'Term 1: Graphic Design',
         discounts: {
           earlyBird: discountState.earlyBird,
@@ -4910,13 +5298,20 @@
      the tab bar and any pushed detail are driven from the same hash, so a
      deep link (#fees, #term-2), a back gesture and a tab tap all agree.
      ══════════════════════════════════════════════════════════════════════ */
-  const SCREENS = ['home', 'terms', 'fees', 'enroll', 'help'];
+  /* The three legal screens are real screens, not overlays: a parent sent a
+     link to the terms must land on them, and the browser's Back button must
+     work. Their content is generated from legal/*.md. */
+  const SCREENS = ['home', 'terms', 'fees', 'enroll', 'help',
+                   'legal-terms', 'legal-refunds', 'legal-privacy'];
   const SCREEN_TITLES = {
     home:   'Creative Digital Arts',
     terms:  'Terms',
     fees:    'Fees',
     enroll:  'Enroll',
-    help:    'Help'
+    help:    'Help',
+    'legal-terms':   'Terms & Conditions',
+    'legal-refunds': 'Refund Policy',
+    'legal-privacy': 'Privacy Notice'
   };
   const screenEls = [...document.querySelectorAll('.screen[data-screen]')];
   const tabEls = [...document.querySelectorAll('.tab[data-screen-go]')];

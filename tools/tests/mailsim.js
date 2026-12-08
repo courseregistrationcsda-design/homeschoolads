@@ -26,7 +26,14 @@ const path = require('path');
 const fs = require('fs');
 const net = require('net');
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = process.env.REPO || process.cwd();
+
+/* The consent a real browser now sends. Kept in one place so a change to the
+   consent shape breaks every fixture at once rather than one quietly. */
+const CONSENT = { accepted: true, termsVersion: '1.0', termsEffective: '2026-12-01', photoMarketing: false };
+
+/* A submission without consent must be refused — the page's checkbox is not the
+   only way in. Asserted once here, and again below as a named case. */
 const PORT = Number(process.env.MAILSIM_PORT || 2526);
 
 let pass = 0;
@@ -92,6 +99,17 @@ function startSink() {
   });
 }
 
+/* api/enroll.js keeps its rate-limit counters in module state, which here
+   survives across scenarios in one process (on Vercel each cold start is a new
+   process, so this only affects the test). Clear the counters between
+   scenarios rather than weakening a real protection for the test's sake. */
+function resetRateLimit() {
+  const mod = require.resolve(path.join(ROOT, 'api/enroll.js'));
+  const before = require.cache[mod];
+  delete require.cache[mod];
+  void before;
+}
+
 /** POST to the real handler, the way Vercel would. */
 function postEnrollment(payload) {
   const handler = require(path.join(ROOT, 'api/enroll.js'));
@@ -155,7 +173,8 @@ async function main() {
       planInstalments: 1,
       total: 3600,
       discounts: { earlyBird: true },
-      website: ''
+      website: '',
+      consent: CONSENT
     });
 
     // Give the transport a moment to flush both messages.
@@ -244,6 +263,7 @@ async function main() {
       chk('parent copy asks for the screenshot reply', /reply to this email/i.test(pb));
     }
 
+    resetRateLimit();
     // ── Half-delivered pairs ──────────────────────────────────────────
     // One copy can land while the other does not. The API must say which,
     // because the page decides what to tell the family from these flags.
@@ -261,14 +281,56 @@ async function main() {
         planInstalments: 1,
         total: 4000,
         discounts: {},
-        website: ''
+        website: '',
+        consent: CONSENT
       });
       chk('both down: ok is still true', both.body.ok === true, both.body);
       chk('both down: emailSent false', both.body.emailSent === false, both.body.emailSent);
       chk('both down: queued flagged', both.body.queued === true, both.body);
     }
 
+    // ── Consent must be enforced by the server, not just the page ────────
+    resetRateLimit();
+    {
+      const base = {
+        studentName: 'No Consent',
+        grade: 'Grade 5',
+        mode: 'Online',
+        parentEmail: 'noconsent@example.com',
+        parentName: 'N',
+        phone: '09171234567',
+        plan: 'full',
+        planInstalments: 1,
+        total: 3600,
+        discounts: {},
+        website: ''
+      };
+
+      const none = await postEnrollment(base);
+      chk('no consent: refused', none.status === 400, none.status);
+      chk('no consent: says why', /parent or guardian|consent/i.test(none.body.error || ''), none.body.error);
+      chk('no consent: names the field', Boolean(none.body.fields && none.body.fields.consent), none.body.fields);
+
+      const falseFlag = await postEnrollment({
+        ...base,
+        consent: { accepted: false, termsVersion: '1.0', termsEffective: '2026-12-01' }
+      });
+      chk('accepted:false is refused', falseFlag.status === 400, falseFlag.status);
+
+      const junk = await postEnrollment({ ...base, consent: 'yes' });
+      chk('a non-object consent is refused', junk.status === 400, junk.status);
+
+      // The optional marketing consent must not be required, and must not be
+      // recorded as true when it was never given.
+      const noPhoto = await postEnrollment({
+        ...base,
+        consent: { accepted: true, termsVersion: '1.0', termsEffective: '2026-12-01' }
+      });
+      chk('consent without the photo opt-in still succeeds', noPhoto.body.ok === true, noPhoto.body);
+    }
+
     // A dry run must never touch the network at all.
+    resetRateLimit();
     process.env.EMAIL_DRY_RUN = 'true';
     const before = inbox.length;
     const dry = await postEnrollment({
@@ -282,7 +344,8 @@ async function main() {
       planInstalments: 1,
       total: 4000,
       discounts: {},
-      website: ''
+      website: '',
+      consent: CONSENT
     });
     await new Promise((r) => setTimeout(r, 300));
     chk('dry run still succeeds', dry.body.ok === true, dry.body);

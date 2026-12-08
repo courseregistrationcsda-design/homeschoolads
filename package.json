@@ -10,7 +10,11 @@
     "dev": "node server.js",
     "start": "node server.js",
     "check-email": "node scripts/check-email.js",
-    "setup-email": "node scripts/setup-vercel.mjs"
+    "setup-email": "node scripts/setup-vercel.mjs",
+    "legal": "node tools/legal-page.js",
+    "check-legal": "node tools/tests/legalcheck.js",
+    "check-pool": "node tools/tests/poolsim.js",
+    "check-mail": "node tools/tests/mailsim.js"
   },
   "dependencies": {
     "nodemailer": "^6.9.16"
