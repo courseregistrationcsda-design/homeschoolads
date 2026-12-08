@@ -35,14 +35,26 @@ module.exports = async (req, res) => {
   const smtpUser = process.env.SMTP_USER || '';
   const smtpPass = process.env.SMTP_PASS || '';
 
-  let nodemailerVersion = null;
+  /* Resolve nodemailer without reading its package.json. Requiring a JSON file
+     inside a bundled serverless function is the one read in this codebase that
+     the bundler has to resolve statically, and a build that inlines it as an
+     empty string fails the whole deployment with JSON.parse('') — which is
+     exactly the [JSON_PARSE] error this project kept hitting. The module itself
+     is all we need to know whether it is installed and usable. */
+  let nodemailer = null;
   let nodemailerOk = true;
   try {
     // eslint-disable-next-line global-require
-    nodemailerVersion = require('nodemailer/package.json').version;
+    nodemailer = require('nodemailer');
   } catch (error) {
     nodemailerOk = false;
   }
+  /* Report that the module resolved and exposes its API, not a version string:
+     the package exports no version property, and reaching for its package.json
+     is the read that broke the build. "installed" is the fact that matters. */
+  const nodemailerVersion =
+    nodemailer && typeof nodemailer.createTransport === 'function' ? 'installed' : null;
+  if (!nodemailerVersion) nodemailerOk = false;
 
   /* The checks that decide whether a parent's confirmation can actually leave
      this deployment. Each one has a fix, stated as the fix. */
