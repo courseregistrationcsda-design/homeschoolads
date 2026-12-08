@@ -2360,7 +2360,7 @@
     <section class="screen" data-screen="fees" aria-labelledby="feesTitle" hidden>
       <div class="screen-pad">
         <h1 class="screen-title" id="feesTitle">Fees</h1>
-        <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates run for the first 15 days each term opens &mdash; for Term 1 that means enrolling by December 27, 2026.</p>
+        <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates close on December 27, 2026 &mdash; book any term before then and that term keeps the early-bird price.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
 
         <!-- The year's dates used to live on a separate Terms tab. They answer a
@@ -2976,8 +2976,11 @@
                         the next 2 sessions"
        LATE_SESSIONS    enrollment stays open through this many class
                         sessions. It then closes until the next round.
-       EARLY_BIRD_DAYS  each term's promo lives for the first N days after it
-                        is published. Publication is the day its enrollment
+       EARLY_BIRD_FIXED_END  the agreed deadline, 2026-12-27, overriding the
+                        day-count. Term 1's early bird ends here, and a later
+                        term booked before it keeps the early-bird price.
+       EARLY_BIRD_DAYS  the fallback day-count for terms whose enrollment opens
+                        after that deadline. Publication is the day enrollment
                         opens: the term's `published` date for Term 1, and the
                         day the previous term's notice appears for the rest.
 

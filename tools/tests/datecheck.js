@@ -116,6 +116,16 @@ chk('parent email has no stale start',
 chk('school email has no stale start',
   !/January 8, 2027/.test(schoolMail.html + schoolMail.text));
 
+/* The old rule as prose, not as a date: these survived the date sweep because
+   they contain no date to sweep. A family reads "the first 15 days after a term
+   is published" and a deadline two paragraphs above it and cannot tell which
+   governs. Assert the rule is gone everywhere a reader can find it. */
+const PROSE_RULE = /first 15 days after the term|first 15 days after a term|first N days/i;
+chk('brochure does not describe the old day-count rule',
+  !PROSE_RULE.test(brochure), 'said "first 15 days" while naming Dec 27');
+chk('index.html does not describe the old day-count rule',
+  !PROSE_RULE.test(index));
+
 chk('brochure promises the class link by the materials date',
   brochure.includes('January 11, 2027'),
   'brochure must tell families when links arrive');

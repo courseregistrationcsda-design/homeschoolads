@@ -214,8 +214,9 @@ module.exports = (D, K) => {
 <section class="page">
   ${head('Offers', n)}
   <h2 class="h2">Ways to pay less</h2>
-  <p class="lede">Four offers, all available for Term 1. Only the early bird runs to a clock \u2014 the
-  first 15 days after a term is published. The rest run for as long as the programme does.</p>
+  <p class="lede">Four offers, all available for Term 1. Only the early bird runs to a clock \u2014 it
+  closes on ${K.deadlineShort}, and a term booked before then keeps that price. The rest run for
+  as long as the programme does.</p>
 
   <div class="promos">
     ${promo('Early bird', P.earlyBird.pct + '% off the term fee', [
