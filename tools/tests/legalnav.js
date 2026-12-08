@@ -168,11 +168,15 @@ async function main() {
     set('f-mode', 'Online');
     set('f-parent-name', 'P Cruz');
     set('f-phone', '09171234567');
-    set('f-parent', 'parent@example.com');
+    /* One email field: the form asks for the address the family reads, not a
+       separate student and parent address. 'f-parent' no longer exists. */
     set('f-email', 'ana@example.com');
 
-    const missing = ['f-name', 'f-grade', 'f-mode', 'f-parent-name', 'f-phone', 'f-parent']
+    const missing = ['f-name', 'f-grade', 'f-mode', 'f-parent-name', 'f-phone', 'f-email']
       .filter((id) => !doc.getElementById(id));
+    chk('there is exactly one email field',
+      doc.querySelectorAll('#enroll-form input[type=email]').length === 1,
+      doc.querySelectorAll('#enroll-form input[type=email]').length);
     chk('the required fields exist', missing.length === 0, missing);
 
     consent.checked = true;

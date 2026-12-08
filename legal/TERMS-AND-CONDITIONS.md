@@ -52,6 +52,29 @@ and on every receipt:
 A seat exists only when a registrar has confirmed it **and** payment has been
 received and matched against your reference.
 
+### What you are sent, and when
+
+- **Immediately on submitting the form**, and again when the seat is confirmed,
+  you receive a confirmation email with an **enrollment slip** attached. The
+  slip restates the course, the term, the session dates, the fee, any discount
+  applied, the total, and the payment schedule. It is the document a registrar
+  checks a payment against, and you should keep it.
+- **By 11 January 2027** — four days before the first session — you receive the
+  class link (Discord) and the Google Drive folder for materials, together with
+  a list of the software to install. If those have not arrived by that date,
+  write to the registrations inbox in §12 rather than waiting for the first
+  session.
+- **Within three days of a registrar confirming your seat**, you must send your
+  deposit slip or transfer receipt, by replying to your confirmation email with
+  the photograph attached and your reference in the subject. Your reply reaches
+  the school; the school's acknowledgement of that reply is your receipt of
+  having paid. Keep it.
+
+If the confirmation email has not arrived within a few hours of enrolling,
+check the spam folder, then write to the registrations inbox in §12. An
+enrollment whose confirmation was never received is not a seat — the reference
+is the only thing that identifies your payment.
+
 > **We will never ask you to deposit to a personal account.** Money goes only to
 > the corporate account in §6. If anyone asks you for a transfer to an
 > individual's account, stop and call a registrar on the numbers in §12.
