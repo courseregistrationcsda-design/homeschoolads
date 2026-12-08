@@ -32,16 +32,19 @@ const K = {
 };
 
 const D = data;
-// The early bird runs for a fixed number of days from the term's publication
-// date, not to a single hard-coded deadline — the deadline only ever suited
-// Term 1 and left every later printing quoting a date in the past.
+/* The early bird is now an advertised deadline, not a day-count from
+   publication: the site says 27 December 2026, so the printed brochure has to
+   say the same thing or the two disagree on the only date a parent checks.
+   `endsOn` is the last day you can still enroll; the boundary itself is
+   midnight at the start of the next day. Falls back to the old day-count for
+   any older data.json that has no endsOn. */
 const eb = D.pricing.earlyBird;
 const published = new Date(eb.published + 'T00:00:00+08:00');
-// minus a millisecond: the boundary is midnight, and the last day you can
-// still enroll is the day before it.
-const deadline = new Date(published.getTime() + eb.days * 86400000 - 1);
+const deadline = eb.endsOn
+  ? new Date(new Date(eb.endsOn + 'T00:00:00+08:00').getTime() + 86400000 - 1)
+  : new Date(published.getTime() + eb.days * 86400000 - 1);
 const fmt = (opts) => deadline.toLocaleDateString('en-PH', Object.assign({ timeZone: 'Asia/Manila' }, opts));
-K.ebWindow = fmt({ month: 'long', day: 'numeric' }) + ' (first ' + eb.days + ' days)';
+K.ebWindow = fmt({ month: 'long', day: 'numeric' }) + (eb.endsOn ? '' : ' (first ' + eb.days + ' days)');
 K.ebOpen = published.toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric' });
 K.deadlineFull = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 K.deadlineShort = fmt({ month: 'long', day: 'numeric', year: 'numeric' });

@@ -9,7 +9,8 @@
    "pct": 10,
    "days": 15,
    "published": "2026-12-01",
-   "note": "10% off the regular rate"
+   "note": "10% off the regular rate",
+   "endsOn": "2026-12-27"
   },
   "trial": {
    "label": "Trial Day",

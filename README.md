@@ -52,7 +52,7 @@ Open to the general public, not only homeschooled students.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
 - **Live countdown** to Term 1 start: **January 15, 2027, 3:00 PM (PHT)**.
-- Schedule bar: **8 sessions • Fridays 3:00–4:30 PM • Online / Face to Face**.
+- Schedule bar: **8 sessions • Fridays 3:30–5:00 PM • Online / Face to Face**.
 - Fully responsive (4 → 2 → 1 columns), keyboard friendly (`Esc` closes popups), print-friendly.
 
 ## Run locally
@@ -412,7 +412,7 @@ shows a one-time toast naming the new term.
 ## Handy details
 
 - **Term 1 start**: January 15, 2027, 3:00 PM PHT — drives the live countdown.
-- **Schedule**: 8 sessions, Fridays 3:00–4:30 PM, Online / Face to Face, Grades 4–10.
+- **Schedule**: 8 sessions, Fridays 3:30–5:00 PM, Online / Face to Face, Grades 4–10.
 - **Every picture is embedded in `index.html` as a `data:` URI** (WebP, 6 images,
   ~240 KB total). The page fetches nothing external, so it cannot show a broken
   or blank image no matter how it is hosted — Vercel, GitHub Pages, or opened

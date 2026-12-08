@@ -59,7 +59,7 @@ received and matched against your reference.
   slip restates the course, the term, the session dates, the fee, any discount
   applied, the total, and the payment schedule. It is the document a registrar
   checks a payment against, and you should keep it.
-- **By 11 January 2027** — four days before the first session — you receive the
+- **By January 11, 2027** — four days before the first session — you receive the
   class link (Discord) and the Google Drive folder for materials, together with
   a list of the software to install. If those have not arrived by that date,
   write to the registrations inbox in §12 rather than waiting for the first
@@ -90,10 +90,10 @@ drawing tablet are provided.
 
 | Term | Subject | Dates | Sessions |
 |---|---|---|---|
-| 1 | Graphic Design | 15 Jan 2027 – 5 Mar 2027 | 8 |
-| 2 | Digital Illustration | 19 Mar 2027 – 21 May 2027 | 8 |
-| 3 | Motion Graphics | 4 Jun 2027 – 23 Jul 2027 | 8 |
-| 4 | Video Editing | 6 Aug 2027 – 24 Sep 2027 | 8 |
+| 1 | Graphic Design | January 15, 2027 – March 5, 2027 | 8 |
+| 2 | Digital Illustration | March 19, 2027 – May 21, 2027 | 8 |
+| 3 | Motion Graphics | June 4, 2027 – July 23, 2027 | 8 |
+| 4 | Video Editing | August 6, 2027 – September 24, 2027 | 8 |
 
 Terms run consecutively with a one-week break between them. **Where a scheduled
 session would fall on a Philippine public holiday, that session moves to the

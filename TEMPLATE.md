@@ -418,12 +418,15 @@ only place that decides whether a term can take a student:
 Two consequences that are easy to get wrong:
 
 - **Publication cascades.** Term 1's date is explicit; every later term is
-  published on the previous term's notice date. So Term 2 opens Jan 1, 2027,
+  published on the previous term's notice date. So Term 2 opens Jan 8, 2027,
   which is also the day Term 1's notice appears.
-- **Early bird follows publication, not the calendar.** `earlyBirdFor(term)`
-  returns `[published, published + 15 days)` — an exclusive end. Every label
-  subtracts a millisecond so "until Dec 15" names the last day the promo is
-  live rather than the midnight after it.
+- **Early bird is a fixed deadline for Term 1: `EARLY_BIRD_FIXED_END =
+  '2026-12-27'`.** `earlyBirdFor(term)` returns an exclusive end; every label
+  subtracts a millisecond so "until Dec 27" names the last day the promo is
+  live rather than the midnight after it. Later terms keep their own 15-day
+  window from publication, because their enrollment opens after the deadline —
+  the rule is: book any term before Dec 27 and that term's early bird is
+  honoured.
 
 **Never** put a deadline back in `PRICING.earlyBird`. The single hard-coded
 `2026-12-28` deadline it used to hold was quoted on five surfaces and could only
