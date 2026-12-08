@@ -13,6 +13,13 @@
 
 const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
 const { schoolNotification, studentConfirmation } = require('../lib/templates');
+const { buildAttachment } = require('../lib/slip');
+const { PROGRAM } = require('../lib/email');
+const { TERM1 } = require('../lib/calendar');
+
+/* Term 1's eight session dates, from the same rule the page uses. The slip
+   lists them so a family can see exactly which Fridays they are buying. */
+const TERM1_DATES = TERM1.dates;
 
 const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 const VALID_MODES = ['Online', 'Face to Face'];
@@ -229,6 +236,28 @@ module.exports = async function handler(req, res) {
   const schoolMessage = schoolNotification(registration);
   const studentMessage = studentConfirmation(registration);
 
+  /* One slip, attached to both copies. It is rendered from the same
+     registration the emails describe, and the figures on it are computed by
+     lib/slip.js — not read off the page — so the PDF-equivalent a parent saves
+     and the document a registrar files cannot disagree. */
+  const slipAttachment = buildAttachment({
+    registration,
+    program: PROGRAM,
+    total: quotedTotal || 0,
+    // Term 1's eight dates, so the slip lists what is actually being bought.
+    sessionDates: TERM1_DATES,
+    termTitle: PROGRAM.term,
+    firstSession: TERM1_DATES[0],
+    lastSession: TERM1_DATES[TERM1_DATES.length - 1],
+    scheduleLabel: PROGRAM.sessions + ' \u00b7 ' + PROGRAM.schedule,
+    generatedOn: nowManila().slice(0, 10),
+    instruction: {
+      registrars: PROGRAM.registrars
+        .map((r) => r.name + ' \u00b7 ' + r.phone)
+        .join(' \u00b7 ')
+    }
+  });
+
   const schoolTo =
     schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
 
@@ -243,11 +272,13 @@ module.exports = async function handler(req, res) {
     sendMail({
       ...schoolMessage,
       to: schoolTo,
+      attachments: [slipAttachment],
       reason: 'school-notification',
       reference: registration.reference
     }),
     sendMail({
       ...studentMessage,
+      attachments: [slipAttachment],
       reason: 'student-confirmation',
       channel: studentChannel,
       reference: registration.reference

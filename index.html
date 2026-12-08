@@ -957,6 +957,39 @@
     font-size:var(--fs-base);color:var(--t-faint);line-height:var(--lh-body);margin:12px 0 0;
     text-transform:none;letter-spacing:0;
   }
+  /* ── Save the confirmation, then open the email ──────────────────────
+     Two steps, in that order, because the slip is what gets sent back with
+     the deposit. The second block stays hidden until the first is done, so
+     nobody is asked to reply to an email before they have the document. */
+  .save-block{
+    margin:18px 0 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);
+    background:#fcfcfa;text-align:left;
+  }
+  .save-title,.next-title{
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:800;
+    font-size:var(--fs-md);color:var(--ink);margin:0 0 4px;text-transform:none;letter-spacing:0;
+  }
+  .save-lede,.next-lede{
+    font-size:var(--fs-base);color:var(--t-body);line-height:var(--lh-body);
+    margin:0 0 12px;text-transform:none;letter-spacing:0;
+  }
+  .save-actions,.next-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .save-actions .btn,.next-actions .btn{flex:1 1 190px;margin:0}
+  .btn-quiet{
+    flex:0 0 auto;padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong,#d9cdba);
+    background:#fff;color:var(--ink);font:inherit;font-size:var(--fs-base);font-weight:700;
+    cursor:pointer;white-space:nowrap;
+  }
+  .btn-quiet:hover{background:#f4f1ea}
+  .save-hint{margin:10px 0 0;font-size:var(--fs-sm);color:var(--t-money);line-height:1.5}
+  .next-block{
+    margin:14px 0 0;padding:16px;border:1px solid #cfe4ea;border-radius:var(--r);
+    background:#f4fbfd;text-align:left;
+  }
+  .next-hint{margin:10px 0 0;font-size:var(--fs-sm);color:var(--t-muted);line-height:1.5}
+  /* The element that gets photographed. A little padding and a white plate,
+     so the saved image is readable on its own rather than a cut-off column. */
+  .is-capturing{background:#fff!important;padding:20px 18px!important;border-radius:0!important}
   .toast{
     position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:210;
     background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:var(--fs-base);font-weight:600;
@@ -4322,6 +4355,43 @@
          </div>
          <p class="success-note" id="enroll-note"></p>
          <p class="ref" id="enroll-ref"></p>
+
+         <!-- ── Save the confirmation ────────────────────────────────────
+              The family leaves with a document, not just a screen that
+              disappears when they close the tab. Saved first, then the email
+              is opened for them: the slip is what they send back with the
+              deposit, so it has to exist before they are asked to reply. -->
+         <div class="save-block" id="save-block">
+           <p class="save-title">Keep your confirmation</p>
+           <p class="save-lede">Save a picture of this confirmation, or print it. You will send
+             it back with your deposit slip, and it is what a registrar checks the seat against.</p>
+           <div class="save-actions">
+             <button type="button" class="btn btn-primary" id="save-shot">
+               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6 7.8 5.4H4.2A1.2 1.2 0 0 0 3 6.6v13.2a1.2 1.2 0 0 0 1.2 1.2h15.6a1.2 1.2 0 0 0 1.2-1.2V6.6a1.2 1.2 0 0 0-1.2-1.2h-3.6L15 3.6zm3 4.2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 1.8a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"/></svg>
+               Save screenshot
+             </button>
+             <button type="button" class="btn-quiet" id="print-slip">Print / save as PDF</button>
+           </div>
+           <p class="save-hint" id="save-hint" hidden></p>
+         </div>
+
+         <!-- Opens only once they have saved. -->
+         <div class="next-block" id="next-block" hidden>
+           <p class="next-title">Next: send us your deposit slip</p>
+           <p class="next-lede">Reply to the confirmation email with a photo of your deposit slip.
+             Both copies are filed automatically &mdash; the school gets yours, and their
+             acknowledgement comes back to you.</p>
+           <div class="next-actions">
+             <a class="btn btn-primary" id="open-mail" href="#" target="_blank" rel="noopener">
+               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.4h18v13.2H3zm2 2.6v1l7 4.2 7-4.2V8l-7 4.2z"/></svg>
+               Open my email
+             </a>
+             <button type="button" class="btn-quiet" id="copy-ref" data-ref="">Copy reference</button>
+           </div>
+           <p class="next-hint">A confirmation with your enrollment slip attached is on its way.
+             If it has not arrived in a few minutes, check Spam &mdash; then reply to it.</p>
+         </div>
+
          <a class="fallback-link" id="enroll-mailto" href="#" hidden>
            Also send this by email
          </a>
@@ -4362,6 +4432,35 @@
   function wireEnrollment(){
     const enrollForm = document.getElementById('enroll-form');
     const errorBox = document.getElementById('enroll-error');
+
+    /* Save-then-reply. The buttons live on the success card, which is in the
+       DOM from the start, so they are wired here rather than after submit —
+       a listener added after the fact would need the whole form rewired. */
+    const saveBtn = document.getElementById('save-shot');
+    if (saveBtn) saveBtn.addEventListener('click', saveReceiptImage);
+
+    const printBtn = document.getElementById('print-slip');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        revealNextStep();
+        window.print();
+      });
+    }
+
+    const copyBtn = document.getElementById('copy-ref');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const ref = copyBtn.dataset.ref || '';
+        try {
+          await navigator.clipboard.writeText(ref);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy reference'; }, 1800);
+        } catch (err) {
+          // Clipboard needs a secure context; say so instead of failing silently.
+          copyBtn.textContent = 'Select: ' + ref;
+        }
+      });
+    }
 
     // Step back to review dates and fees without leaving the walkthrough.
     const backBtn = document.getElementById('back-to-review');
@@ -4674,6 +4773,271 @@
       document.getElementById('enroll-success').classList.add('show');
       toast('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-14 9 9zM15 3l1.2 3.2L19.5 7.5l-3.3 1.2L15 12l-1.2-3.3L10.5 7.5l3.3-1.3z"/></svg> Enrollment received!');
     });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     SAVE THE CONFIRMATION AS AN IMAGE
+     ──────────────────────────────────────────────────────────────────────
+     A screenshot library is 200 KB of dependency to photograph a receipt
+     that is already known structure: a heading, a list of label/value rows,
+     and a total. So the receipt is drawn onto a canvas directly, from the
+     same data that filled the DOM — which means the saved image cannot
+     disagree with the screen.
+
+     The fallback matters more than the feature: if canvas drawing fails for
+     any reason (an old browser, a font that will not load, a blocked
+     download), the family still gets a printable slip rather than a dead
+     button. Nothing here is load-bearing for the enrollment itself.
+     ══════════════════════════════════════════════════════════════════════ */
+  function drawReceiptCanvas(){
+    const W = 1080;                 // 2x of a 540px card: sharp on any phone
+    const PAD = 64;
+    const LINE_H = 46;
+
+    const rows = [
+      ['Student', document.getElementById('rc-student').textContent],
+      ['Grade', document.getElementById('rc-grade').textContent]
+    ];
+    const sibRow = document.getElementById('rc-sib-row');
+    if (sibRow && !sibRow.hidden) rows.push(['2nd child', document.getElementById('rc-sibling').textContent]);
+    rows.push(['Mode', document.getElementById('rc-mode').textContent]);
+    rows.push(['Term', 'Term 1 \u00b7 Graphic Design']);
+    rows.push(['Schedule', 'Fridays 3:30\u20135:00pm']);
+
+    const sessions = [...document.querySelectorAll('#rc-session-list li')]
+      .map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+
+    const discount = document.getElementById('rc-discount');
+    const totalLabel = document.getElementById('rc-total-label');
+    const total = document.getElementById('rc-total');
+    const plan = document.getElementById('rc-plan');
+    const ref = (document.getElementById('enroll-ref').textContent || '').replace(/^Reference:\s*/, '');
+    const note = document.getElementById('enroll-note').textContent || '';
+
+    // Measure first: the canvas is exactly as tall as the content.
+    const height = PAD * 2 + 150                       // header
+      + rows.length * LINE_H
+      + 56 + sessions.length * 40 + 40                 // session list
+      + 70 + 3 * LINE_H                               // money block
+      + 44 + 2 * 40                                    // ref + note
+      + 90;                                            // footer
+
+    const canvas = document.createElement('canvas');
+    const dpr = 2;
+    canvas.width = W * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    // Plate
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, height);
+
+    // Header band
+    ctx.fillStyle = '#221a3a';
+    ctx.fillRect(0, 0, W, 150);
+    ctx.fillStyle = '#9fc6d4';
+    ctx.font = '700 20px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('CORDILLERA SCHOOL OF DIGITAL ARTS', PAD, PAD + 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 38px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('Enrollment confirmed', PAD, PAD + 66);
+    ctx.fillStyle = '#c9bfe0';
+    ctx.font = '400 21px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('Creative Digital Arts Program', PAD, PAD + 100);
+
+    let y = 150 + PAD + 10;
+
+    const label = (t) => {
+      ctx.fillStyle = '#7b7270';
+      ctx.font = '700 19px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillText(t.toUpperCase(), PAD, y);
+      y += 30;
+    };
+    const value = (t, color, size, weight) => {
+      ctx.fillStyle = color || '#221a3a';
+      ctx.font = (weight || '400') + ' ' + (size || 25) + 'px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillText(t, PAD, y);
+      y += LINE_H;
+    };
+    const rule = () => {
+      ctx.strokeStyle = '#e9e0d4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(PAD, y - 12); ctx.lineTo(W - PAD, y - 12); ctx.stroke();
+    };
+
+    label('Enrollment');
+    rows.forEach(([k, v], i) => {
+      ctx.fillStyle = '#4a3b41';
+      ctx.font = '400 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillText(k, PAD, y);
+      ctx.fillStyle = '#221a3a';
+      ctx.font = '700 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(v || '\u2014'), W - PAD, y);
+      ctx.textAlign = 'left';
+      y += LINE_H;
+      if (i < rows.length - 1) rule();
+    });
+
+    y += 20;
+    label('Sessions');
+    sessions.forEach((s) => {
+      ctx.fillStyle = '#3f3a38';
+      ctx.font = '400 23px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillText(s, PAD, y);
+      y += 40;
+    });
+
+    y += 26;
+    ctx.strokeStyle = '#221a3a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(PAD, y - 26); ctx.lineTo(W - PAD, y - 26); ctx.stroke();
+
+    ctx.fillStyle = '#4a3b41';
+    ctx.font = '400 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('Discount', PAD, y);
+    ctx.fillStyle = '#025e46';
+    ctx.font = '700 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(discount ? discount.textContent : '\u2014', W - PAD, y);
+    y += LINE_H;
+
+    ctx.fillStyle = '#4a3b41';
+    ctx.font = '400 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Payment plan', PAD, y);
+    ctx.fillStyle = '#221a3a';
+    ctx.font = '700 25px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(plan ? plan.textContent : '\u2014', W - PAD, y);
+    ctx.textAlign = 'left';
+    y += LINE_H + 8;
+
+    ctx.fillStyle = '#221a3a';
+    ctx.font = '800 28px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText(totalLabel ? totalLabel.textContent : 'Total', PAD, y);
+    ctx.font = '800 40px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(total ? total.textContent : '\u2014', W - PAD, y + 4);
+    ctx.textAlign = 'left';
+    y += 74;
+
+    // Reference plate
+    ctx.fillStyle = '#eef6f8';
+    ctx.fillRect(PAD, y - 20, W - PAD * 2, 76);
+    ctx.fillStyle = '#2a6577';
+    ctx.font = '700 19px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('REFERENCE', PAD + 20, y + 8);
+    ctx.fillStyle = '#17414d';
+    ctx.font = '800 30px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillText(ref, PAD + 20, y + 42);
+    y += 96;
+
+    if (note) {
+      ctx.fillStyle = '#7b7270';
+      ctx.font = '400 20px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      wrapText(ctx, note, PAD, y, W - PAD * 2, 30);
+    }
+
+    // Footer
+    ctx.fillStyle = '#7b7270';
+    ctx.font = '400 19px -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+    ctx.fillText('Not final until a registrar confirms and payment is receipted.', PAD, height - PAD - 26);
+    ctx.fillText('Keep this image \u2014 send it back with your deposit slip.', PAD, height - PAD);
+
+    return { canvas, height };
+  }
+
+  /* Greedy word wrap — canvas has no notion of paragraphs. */
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    const words = String(text).split(/\s+/);
+    let line = '';
+    let cursor = y;
+    words.forEach((word) => {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, cursor);
+        cursor += lineHeight;
+        line = word;
+      } else {
+        line = test;
+      }
+    });
+    if (line) ctx.fillText(line, x, cursor);
+    return cursor + lineHeight;
+  }
+
+  function saveReceiptImage(){
+    const hint = document.getElementById('save-hint');
+    try {
+      const { canvas } = drawReceiptCanvas();
+      const ref = (document.getElementById('enroll-ref').textContent || '')
+        .replace(/^Reference:\s*/, '').replace(/[^A-Za-z0-9-]/g, '');
+      const name = 'CSDA-Enrollment-' + (ref || 'confirmation') + '.png';
+
+      canvas.toBlob((blob) => {
+        if (!blob) { offerPrint(hint); return; }
+        // Download first.
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        if (hint) {
+          hint.hidden = false;
+          hint.textContent = 'Saved as ' + name + '. It is in your Downloads or Photos.';
+        }
+        revealNextStep();
+      }, 'image/png');
+    } catch (error) {
+      /* Never a dead end: if the image cannot be drawn, the same receipt
+         prints to PDF, which is the document a registrar actually wants. */
+      console.warn('[confirm] image save failed, offering print', error);
+      offerPrint(hint);
+    }
+  }
+
+  function offerPrint(hint){
+    revealNextStep();
+    if (hint) {
+      hint.hidden = false;
+      hint.textContent = 'This browser could not save an image. Use "Print / save as PDF" '
+        + 'to keep the same confirmation \u2014 it is accepted in place of a screenshot.';
+    }
+    window.print();
+  }
+
+  /* The email prompt only appears once the family has something to send. */
+  function revealNextStep(){
+    const next = document.getElementById('next-block');
+    if (!next || !next.hidden) return;
+    next.hidden = false;
+    // The mailto is built here, not on load, so it carries the reference the
+    // server actually returned.
+    const ref = (document.getElementById('enroll-ref').textContent || '')
+      .replace(/^Reference:\s*/, '').trim();
+    const copy = document.getElementById('copy-ref');
+    if (copy) copy.dataset.ref = ref;
+    const open = document.getElementById('open-mail');
+    if (open && ref) {
+      open.href = 'mailto:' + (CONFIG.schoolEmail || 'horizonenrollments.csda@gmail.com')
+        + '?subject=' + encodeURIComponent('Deposit slip \u2014 ' + ref)
+        + '&body=' + encodeURIComponent(
+          'Hi CSDA,\n\nAttached is my deposit slip for ' + ref + '.\n\n'
+          + 'Student: ' + (document.getElementById('rc-student').textContent || '') + '\n'
+          + 'Amount: ' + (document.getElementById('rc-total').textContent || '') + '\n\n'
+          + 'Thank you.'
+        );
+    }
+    // Guarded: scrollIntoView is missing in some embedded webviews, and a
+    // missing method here would throw after the image had already saved.
+    if (typeof next.scrollIntoView === 'function') {
+      next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   /* Mounts the form once; later visits keep whatever state the visitor left

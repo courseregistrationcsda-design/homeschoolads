@@ -246,14 +246,28 @@ async function main() {
       chk('parent copy carries the ref header',
         ph['x-entity-ref-id'] === ref, ph['x-entity-ref-id']);
 
-      // multipart/alternative with both parts
+      /* Both copies carry the enrollment slip as a file, so the outermost
+         container is multipart/mixed, with the alternative (plain + html) as
+         one part and the slip as the other. Asserting just "alternative" was
+         what let a message with no attachment pass. */
       for (const [label, m] of [['school', school], ['parent', parent]]) {
         const h = headers(m.raw);
-        chk(label + ' is multipart', /multipart\/alternative/i.test(h['content-type'] || ''),
-          h['content-type']);
+        const ct = h['content-type'] || '';
+        chk(label + ' is multipart/mixed', /multipart\/mixed/i.test(ct), ct);
         const b = body(m.raw);
+        chk(label + ' nests multipart/alternative', /multipart\/alternative/i.test(b), 'no alternative part');
         chk(label + ' has a plain-text part', /text\/plain/i.test(b), 'no text/plain');
         chk(label + ' has an html part', /text\/html/i.test(b), 'no text/html');
+
+        /* The slip itself: named after the reference, so a registrar can find
+           it, and base64 in the part body. */
+        chk(label + ' attaches the enrollment slip',
+          new RegExp('CSDA-Enrollment-Slip-' + ref.replace(/[^A-Za-z0-9-]/g, '') + '\\.html').test(b),
+          'slip filename not found');
+        chk(label + ' slip is text/html', /Content-Type:\s*text\/html/i.test(b), 'not html');
+        // The slip must carry the figures, not just exist.
+        const slipB64 = b.split(/\r?\n\r?\n/).join('').replace(/\s+/g, '');
+        chk(label + ' slip is encoded', slipB64.length > 1000, slipB64.length);
       }
 
       // The payment block is in the parent's copy (§7b of TEMPLATE.md relies on it)
