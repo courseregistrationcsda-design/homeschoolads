@@ -51,8 +51,8 @@ Open to the general public, not only homeschooled students.
   poster stays pinned beside the copy on wide screens.
 - **Terms 2–4** are **locked**: clicking any panel or card opens a **Coming Soon** popup with the term's topics, output, and a "Notify Me" email form.
 - **Launch animation**: header, term banners, tagline, detail cards, and footer stagger in on load; panels gently float, the title shimmers, and the "Now Enrolling" dot pulses. Respects `prefers-reduced-motion`.
-- **Live countdown** to Term 1 start: **January 8, 2027, 3:00 PM (PHT)**.
-- Schedule bar: **8 sessions • Fridays 3:00–4:30 PM • Online / Face to Face**.
+- **Live countdown** to Term 1 start: **January 15, 2027, 3:00 PM (PHT)**.
+- Schedule bar: **8 sessions • Fridays 3:30–5:00 PM • Online / Face to Face**.
 - Fully responsive (4 → 2 → 1 columns), keyboard friendly (`Esc` closes popups), print-friendly.
 
 ## Run locally
@@ -109,47 +109,55 @@ address instead of a fake success — no registration is ever silently lost.
 ## Customize
 
 - **Activate a new term**: in `index.html`, set `active: true` for that term in the `TERMS` object and swap the badge/lock classes on its panel.
-- **Change the start date**: update the `target` date in the countdown script (`2027-01-08T15:00:00+08:00`).
+- **Change the start date**: update the `target` date in the countdown script (`2027-01-15T15:00:00+08:00`).
 - **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `horizonenrollments.csda@gmail.com`).
 - **Email copy**: edit `lib/templates.js`. Plain-text versions live beside each HTML template.
 
 ## Email configuration
 
-**Recommended: split mode** for a Gmail-only account with no domain.
-Walkthrough: **[START-HERE-EMAIL.md](START-HERE-EMAIL.md)**.
-
-| Message | Channel | Requires |
-|---|---|---|
-| School alert | Resend | `RESEND_API_KEY` |
-| Parent confirmation | Gmail SMTP | `SMTP_USER` + `SMTP_PASS` |
-
-Set both and the code routes automatically — Resend for reliability, Gmail
-because Resend needs a verified domain to email anyone but the account owner.
+**Gmail SMTP is the channel.** One submit sends **two** emails at the same
+moment — the registrar's copy and the parent's confirmation — both from
+`horizonenrollments.csda@gmail.com`, sharing one reference.
 
 ```bash
 SCHOOL_EMAIL=horizonenrollments.csda@gmail.com
-RESEND_API_KEY=re_...
-EMAIL_PROVIDER=resend
+SMTP_USER=horizonenrollments.csda@gmail.com
+SMTP_PASS=<16-character Google App Password>
 EMAIL_DRY_RUN=false
 ```
 
-The provider is chosen automatically: if `RESEND_API_KEY` is set, Resend is used;
-otherwise Gmail SMTP. Force either with `EMAIL_PROVIDER=resend|smtp`.
+That is the whole configuration. `EMAIL_PROVIDER` is not needed: with
+`SMTP_USER` and `SMTP_PASS` present, SMTP is chosen. Walkthrough in
+**[EMAIL-SETUP.md](EMAIL-SETUP.md)**; the deliverability details, which matter
+more than the credentials, are in §4 there.
 
-**Fallback: Gmail SMTP** — free and needs no domain, but parents may see occasional
-spam placement. Setup in **[EMAIL-SETUP.md](EMAIL-SETUP.md)**.
+| Message | Goes to | Reply-To |
+|---|---|---|
+| Registrar's copy | `SCHOOL_EMAIL` | the parent |
+| Parent's confirmation | the parent | the school |
+
+Why not Resend by default: without a verified domain it can only deliver to the
+account that owns it, so a parent's confirmation is *refused*, not delayed. It
+remains available for a future domain — set `RESEND_API_KEY` and
+`EMAIL_PROVIDER=resend`.
+
+**Check a deployment without sending anything:**
 
 ```bash
-EMAIL_PROVIDER=smtp
-SMTP_USER=horizonenrollments.csda@gmail.com
-SMTP_PASS=<16-character Google App Password>
+curl -s https://your-site.vercel.app/api/status | jq
 ```
 
-> **Resend's domain rule:** without a verified domain at `resend.com/domains`,
-> Resend only delivers to the account owner. That is why split mode exists: the
-> school alert goes through Resend, the parent confirmation through Gmail. With
-> only `RESEND_API_KEY` set, parents receive nothing automatically — enrollments
-> still complete, but the parent gets a manual "send by email" link instead.
+It answers `emailLive: true|false` and lists what is missing — no secrets, no
+test email. Worth hitting after any redeploy.
+
+**Verify the emails themselves** (needs `npm install --no-save smtp-server`):
+
+```bash
+node tools/tests/mailsim.js     # 38 assertions against a real local SMTP server
+```
+
+It posts an enrollment, receives both messages over a socket, and checks the
+headers, subjects, both parts of the body, and the half-delivered cases.
 
 ## Discounts & pricing
 
@@ -268,10 +276,10 @@ even when holidays push a term later.
 
 | Term | Dates |
 |---|---|
-| 1 · Graphic Design | Jan 8 – Feb 26, 2027 |
-| 2 · Digital Illustration | Mar 12 – May 14, 2027 |
-| 3 · Motion Graphics | May 28 – Jul 16, 2027 |
-| 4 · Video Editing | Jul 30 – Sep 17, 2027 |
+| 1 · Graphic Design | Jan 15 – Mar 5, 2027 |
+| 2 · Digital Illustration | Mar 19 – May 21, 2027 (skips Mar 26, Apr 9) |
+| 3 · Motion Graphics | Jun 4 – Jul 23, 2027 |
+| 4 · Video Editing | Aug 6 – Sep 24, 2027 |
 
 **Holidays are handled by cancellation, not by shifting a single class.** A Friday
 that lands on a holiday is skipped and the term runs one week longer, so the
@@ -403,8 +411,8 @@ shows a one-time toast naming the new term.
 
 ## Handy details
 
-- **Term 1 start**: January 8, 2027, 3:00 PM PHT — drives the live countdown.
-- **Schedule**: 8 sessions, Fridays 3:00–4:30 PM, Online / Face to Face, Grades 4–10.
+- **Term 1 start**: January 15, 2027, 3:00 PM PHT — drives the live countdown.
+- **Schedule**: 8 sessions, Fridays 3:30–5:00 PM, Online / Face to Face, Grades 4–10.
 - **Every picture is embedded in `index.html` as a `data:` URI** (WebP, 6 images,
   ~240 KB total). The page fetches nothing external, so it cannot show a broken
   or blank image no matter how it is hosted — Vercel, GitHub Pages, or opened

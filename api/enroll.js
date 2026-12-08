@@ -13,6 +13,13 @@
 
 const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
 const { schoolNotification, studentConfirmation } = require('../lib/templates');
+const { buildAttachment } = require('../lib/slip');
+const { PROGRAM } = require('../lib/email');
+const { TERM1 } = require('../lib/calendar');
+
+/* Term 1's eight session dates, from the same rule the page uses. The slip
+   lists them so a family can see exactly which Fridays they are buying. */
+const TERM1_DATES = TERM1.dates;
 
 const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 const VALID_MODES = ['Online', 'Face to Face'];
@@ -156,6 +163,23 @@ module.exports = async function handler(req, res) {
     errors.studentEmail = 'Please enter a valid student email address, or leave it blank.';
   }
 
+  /* Consent is a required field, not a nicety. The page has a ticked-by-the-
+     visitor checkbox, but the page is not the only thing that can call this
+     endpoint — curl can, and so can an old cached version of the page. A
+     client-side-only gate would be decoration.
+     See legal/GUARDIAN-CONSENT.md for what is being agreed and why the
+     marketing-image consent is separate. */
+  const consent = body.consent && typeof body.consent === 'object' ? body.consent : null;
+  if (!consent || consent.accepted !== true) {
+    res.status(400).json({
+      ok: false,
+      error: 'Please confirm that you are the parent or guardian and accept the '
+        + 'terms, refund policy and privacy notice.',
+      fields: { consent: 'Required.' }
+    });
+    return;
+  }
+
   if (Object.keys(errors).length) {
     res.status(400).json({
       ok: false,
@@ -187,7 +211,15 @@ module.exports = async function handler(req, res) {
     siblingName,
     siblingGrade,
     quotedTotal,
-    submittedAt: nowManila()
+    submittedAt: nowManila(),
+    // What was agreed, kept with the record so the confirmation can restate it
+    // and so the version can be proved later.
+    consent: {
+      termsVersion: clean(consent.termsVersion, 20) || '1.0',
+      termsEffective: clean(consent.termsEffective, 20) || '2026-12-01',
+      photoMarketing: consent.photoMarketing === true,
+      acceptedAt: nowManila()
+    }
   };
 
   console.log('[enroll] received', {
@@ -196,23 +228,61 @@ module.exports = async function handler(req, res) {
     mode
   });
 
-  // ── Send both emails ──────────────────────────────────────────────────
+  // ── Both emails, from one trigger ──────────────────────────────────────
+  // The family and the school hear about the same enrollment at the same
+  // moment. They are sent in parallel, and each carries the same reference, so
+  // the registrar's copy and the parent's copy are the same event — not two
+  // things that have to be reconciled later.
   const schoolMessage = schoolNotification(registration);
   const studentMessage = studentConfirmation(registration);
+
+  /* One slip, attached to both copies. It is rendered from the same
+     registration the emails describe, and the figures on it are computed by
+     lib/slip.js — not read off the page — so the PDF-equivalent a parent saves
+     and the document a registrar files cannot disagree. */
+  const slipAttachment = buildAttachment({
+    registration,
+    program: PROGRAM,
+    total: quotedTotal || 0,
+    // Term 1's eight dates, so the slip lists what is actually being bought.
+    sessionDates: TERM1_DATES,
+    termTitle: PROGRAM.term,
+    firstSession: TERM1_DATES[0],
+    lastSession: TERM1_DATES[TERM1_DATES.length - 1],
+    scheduleLabel: PROGRAM.sessions + ' \u00b7 ' + PROGRAM.schedule,
+    generatedOn: nowManila().slice(0, 10),
+    instruction: {
+      registrars: PROGRAM.registrars
+        .map((r) => r.name + ' \u00b7 ' + r.phone)
+        .join(' \u00b7 ')
+    }
+  });
 
   const schoolTo =
     schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
 
-  /* When both Resend and Gmail are configured but no domain is verified,
-     Resend can only reach the school's own address. In that case alert the
-     school through Resend (most reliable) and reach the parent through Gmail
-     (Resend cannot deliver to them without a domain). */
-  const studentChannel = config.split ? 'smtp' : undefined;
+  /* Both copies use the configured provider. They are not split across two
+     services on purpose: two senders means two reputations, and the copy that
+     used to travel separately was the one landing in Spam. `config.provider`
+     decides, once, for both. */
+  const studentChannel = undefined;
 
   // Run in parallel; one failing must not silently swallow the other.
   const [schoolResult, studentResult] = await Promise.all([
-    sendMail({ ...schoolMessage, to: schoolTo, reason: 'school-notification' }),
-    sendMail({ ...studentMessage, reason: 'student-confirmation', channel: studentChannel })
+    sendMail({
+      ...schoolMessage,
+      to: schoolTo,
+      attachments: [slipAttachment],
+      reason: 'school-notification',
+      reference: registration.reference
+    }),
+    sendMail({
+      ...studentMessage,
+      attachments: [slipAttachment],
+      reason: 'student-confirmation',
+      channel: studentChannel,
+      reference: registration.reference
+    })
   ]);
 
   const schoolOk = schoolResult.ok;
@@ -252,10 +322,16 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  /* `emailSent` is what the page reads to decide whether to show the manual
+     mailto link, so it must reflect the FAMILY's copy — that is the one they
+     would otherwise have to send themselves. `schoolSent` is reported
+     separately so an operator can see a half-delivered pair in the logs
+     instead of assuming the whole thing worked. */
   res.status(200).json({
     ok: true,
     reference: registration.reference,
     emailSent: studentOk,
+    schoolSent: schoolOk,
     message: studentOk
       ? `Confirmation sent to ${parentEmail}.`
       : `Enrollment recorded. The confirmation to ${parentEmail} could not be sent — our team will follow up.`

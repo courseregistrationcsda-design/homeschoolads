@@ -165,9 +165,10 @@ Three things this fixed that were quotes, not code:
   until that term starts, then hands over to the next one — which is also when
   the next term's early bird opens.
 
-Term 1 is published Dec 1, 2026, so: early bird Dec 1–15, notice Jan 1, late
-enrollment Jan 8–21, closed from Jan 22. Term 2 publishes Jan 1 (the day Term 1's
-notice appears), early bird Jan 1–15, first session Mar 12.
+Term 1 is published Dec 1, 2026, and its early bird runs to a fixed deadline of
+**Dec 27, 2026** — not a day-count — so: early bird Dec 1–27, notice Jan 8, late
+enrollment Jan 15–28, closed from Jan 29. Term 2 publishes Jan 8 (the day Term 1's
+notice appears), early bird Jan 8–22, first session Mar 19.
 
 ---
 
