@@ -17,6 +17,7 @@
     "check-mail": "node tools/tests/mailsim.js"
   },
   "dependencies": {
-    "nodemailer": "^6.9.16"
+    "nodemailer": "^6.9.16",
+    "pdf-lib": "^1.17.1"
   }
 }

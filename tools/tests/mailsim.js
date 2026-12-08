@@ -260,14 +260,103 @@ async function main() {
         chk(label + ' has an html part', /text\/html/i.test(b), 'no text/html');
 
         /* The slip itself: named after the reference, so a registrar can find
-           it, and base64 in the part body. */
+           it, and base64 in the part body.
+
+           It must be a PDF. The HTML version could not be previewed by Gmail
+           on a phone, which meant a parent could not read the receipt they had
+           just been sent — the attachment existed and was useless. */
+        const slipName = 'CSDA-Enrollment-Slip-' + ref.replace(/[^A-Za-z0-9-]/g, '') + '.pdf';
         chk(label + ' attaches the enrollment slip',
-          new RegExp('CSDA-Enrollment-Slip-' + ref.replace(/[^A-Za-z0-9-]/g, '') + '\\.html').test(b),
+          new RegExp(slipName.replace(/\./g, '\\.')).test(b),
           'slip filename not found');
-        chk(label + ' slip is text/html', /Content-Type:\s*text\/html/i.test(b), 'not html');
-        // The slip must carry the figures, not just exist.
-        const slipB64 = b.split(/\r?\n\r?\n/).join('').replace(/\s+/g, '');
-        chk(label + ' slip is encoded', slipB64.length > 1000, slipB64.length);
+        chk(label + ' slip is a PDF', /Content-Type:\s*application\/pdf/i.test(b),
+          'not application/pdf');
+
+        /* Decode the part and check it is a real PDF, not just bytes labelled
+           application/pdf. A corrupt slip is the failure this test exists for.
+
+           nodemailer FOLDS long headers, so the part reads:
+               Content-Type: application/pdf;
+                name=CSDA-Enrollment-Slip-....pdf
+           A naive "Content-Type: application/pdf" split lands before the
+           folded name and the body slice starts inside a header — which is
+           exactly how this assertion first failed. Match the header wherever
+           it is folded, then take the first base64 run, not "everything after
+           the blank line". */
+        const pdfAt = b.search(/Content-Type:\s*application\/pdf/i);
+        const afterPdfHeader = pdfAt >= 0 ? b.slice(pdfAt) : '';
+        /* The base64 is wrapped at 76 columns, so a regex looking for one long
+           run finds nothing, and `b` may contain an earlier nested part. Scope
+           to THIS part by reading its opening boundary from the line above the
+           Content-Type, then take everything up to that same boundary. */
+        const beforePdf = b.slice(0, b.search(/Content-Type:\s*application\/pdf/i));
+        /* The boundary sits on the line immediately before this part header. */
+        const linesBefore = beforePdf.split(/\r?\n/).filter((l) => l.trim() !== '');
+        const lastLine = linesBefore[linesBefore.length - 1] || '';
+        const boundary = /^--[\w-]{8,}/.test(lastLine.trim()) ? lastLine.trim() : null;
+        const rawLines = afterPdfHeader.split(/\r?\n/);
+        let blank = rawLines.findIndex((l, i) => i > 0 && l === '');
+        if (blank === -1) blank = rawLines.length;
+        const upToBoundary = [];
+        for (const line of rawLines.slice(blank + 1)) {
+          if (boundary && line.trim() === boundary) break;
+          if (!boundary && /^--/.test(line)) break;
+          upToBoundary.push(line);
+        }
+        const b64Only = upToBoundary.join('').replace(/[^A-Za-z0-9+/=]/g, '');
+        let decoded = Buffer.alloc(0);
+        try { decoded = Buffer.from(b64Only, 'base64'); } catch (e) { /* stays empty */ }
+        chk(label + ' slip decodes to PDF bytes',
+          decoded.length > 800 && decoded.slice(0, 5).toString() === '%PDF-',
+          'got ' + decoded.length + ' bytes, header ' + JSON.stringify(decoded.slice(0, 5).toString()));
+        /* The page content is a compressed stream, so the words are not
+           literally in the bytes — searching for "Total to pay" here would
+           only ever fail. Check the structures a reader needs instead: the
+           font table (so there IS text, not a picture of text) and a page. */
+        /* pdf-lib packs its object dictionaries into COMPRESSED object
+           streams, so "/BaseFont" and "/Type /Page" are not plain strings in
+           the file — searching for them only ever fails. What is reliably
+           present, and what actually matters to a reader, is the decompressed
+           content stream: text drawn with a Tf operator, no image XObject. */
+        const zlib = require('zlib');
+        const streams = [];
+        const re = /stream\r?\n([\s\S]*?)endstream/g;
+        let m2;
+        while ((m2 = re.exec(decoded.toString('latin1'))) !== null) {
+          try { streams.push(zlib.inflateSync(Buffer.from(m2[1], 'latin1')).toString('latin1')); } catch (e) {}
+        }
+        const allText = streams.join('\n');
+        chk(label + ' slip draws text (a Tj operator is present)',
+          /\bTj\b/.test(allText),
+          'no text operators found');
+        /* pdf-lib writes /Helvetica-1234 22 Tf — the font name carries a
+           numeric suffix, and bold uses /Helvetica-Bold-1234. Match the shape,
+           not one literal name. */
+        chk(label + ' slip selects a font (a Tf operator is present)',
+          /\/[A-Za-z-]+(?:-\d+)?\s+[\d.]+\s+Tf/.test(allText),
+          'no font selected');
+
+        /* Text is drawn as hex strings: <456E726F...> Tj. Decode them, then
+           assert the slip actually names the money and the dates a family
+           needs — a slip that decodes but says nothing useful is no better
+           than no slip. */
+        const drawn = [];
+        const tjRe = /<([0-9A-Fa-f]+)>\s*Tj/g;
+        let tj;
+        while ((tj = tjRe.exec(allText)) !== null) {
+          try { drawn.push(Buffer.from(tj[1], 'hex').toString('latin1')); } catch (e) {}
+        }
+        const visible = drawn.join(' | ');
+        chk(label + ' slip shows a peso total',
+          /PHP\s[\d,]+/.test(visible), 'no PHP figure drawn');
+        chk(label + ' slip names the term dates',
+          /2027/.test(visible), 'no 2027 date drawn');
+        chk(label + ' slip prints the reference',
+          visible.includes(ref), 'the reference is not on the slip');
+        chk(label + ' slip is not just a picture of a receipt',
+          !/\/Subtype\s*\/Image/.test(decoded.toString('latin1')) &&
+            !/\bDo\b/.test(allText),
+          'the slip embeds an image instead of text');
       }
 
       // The payment block is in the parent's copy (§7b of TEMPLATE.md relies on it)

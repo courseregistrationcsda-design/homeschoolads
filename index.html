@@ -3002,6 +3002,12 @@
   const EARLY_BIRD_DAYS = 15;
   const EARLY_BIRD_FIXED_END = '2026-12-27';   // Term 1; all terms derive from it
 
+  /* The day the class link and Drive folder reach the family — four days before
+     the first session, deliberately not the morning of it. Stated in the terms,
+     the brochure and the emails; kept here so the saved receipt can print the
+     same string the family was promised. */
+  const MATERIALS_DATE = 'January 11, 2027';
+
   const SESSIONS_PER_TERM = 8;
   const BREAK_WEEKS = 1;
 
@@ -4346,10 +4352,11 @@
          <dl class="receipt" id="enroll-receipt">
            <div><dt>Student</dt><dd id="rc-student"></dd></div>
            <div><dt>Grade</dt><dd id="rc-grade"></dd></div>
+           <div><dt>Confirmed to</dt><dd id="rc-email"></dd></div>
            <div id="rc-sib-row" hidden><dt>2nd child</dt><dd id="rc-sibling"></dd></div>
            <div><dt>Mode</dt><dd id="rc-mode"></dd></div>
-           <div><dt>Term</dt><dd>Term 1 &middot; Graphic Design</dd></div>
-           <div><dt>Schedule</dt><dd>Fridays 3:30&ndash;5:00pm</dd></div>
+           <div><dt>Term</dt><dd id="rc-term">Term 1 &middot; Graphic Design</dd></div>
+           <div><dt>Schedule</dt><dd id="rc-schedule">Fridays 3:30&ndash;5:00pm</dd></div>
            <div class="rc-sessions">
              <dt>All 8 sessions</dt>
              <dd><ol id="rc-session-list" class="session-list"></ol></dd>
@@ -4397,6 +4404,7 @@
                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.4h18v13.2H3zm2 2.6v1l7 4.2 7-4.2V8l-7 4.2z"/></svg>
                Open my email
              </a>
+             <a class="btn-quiet" id="open-mail-reply" href="#">Reply with my deposit slip</a>
              <button type="button" class="btn-quiet" id="copy-ref" data-ref="">Copy reference</button>
            </div>
            <p class="next-hint">A confirmation with your enrollment slip attached is on its way.
@@ -4484,8 +4492,17 @@
       });
     }
 
-    // availability depends on today's date, so rebuild every time
-    discountState = { earlyBird: false, trial: false, sibling: false, friend: false };
+    /* The best available promo is ticked for the family, not left for them to
+       find. If the early bird is live today, an enrolling parent is entitled to
+       it and should not lose 10% because a checkbox was small and unticked.
+
+       Only the early bird is preselected: it is the one the calendar can prove.
+       A sibling, a trial day or a friend is a fact about the family that only
+       they can assert, so those stay opt-in rather than guessed.
+       (lib/calendar.js owns the rule; this reads the same state the Fees screen
+       paints, so the two cannot disagree about whether the promo is open.) */
+    const ebNow = earlyBirdState(CALENDARS[0].term);
+    discountState = { earlyBird: ebNow.active, trial: false, sibling: false, friend: false };
     renderDiscounts();
 
     enrollForm.addEventListener('submit', async (e) => {
@@ -4658,6 +4675,9 @@
       document.getElementById('rc-student').textContent = payload.studentName;
       document.getElementById('rc-grade').textContent = payload.grade;
       document.getElementById('rc-mode').textContent = payload.mode;
+      // The address the confirmation actually went to. "Open my email" reads
+      // this, and the family can check at a glance that it is their inbox.
+      document.getElementById('rc-email').textContent = payload.parentEmail || '';
 
       document.getElementById('rc-total-label').textContent =
         payload.discounts.sibling ? 'Total · 2 students' : 'Total';
@@ -4800,6 +4820,42 @@
      download), the family still gets a printable slip rather than a dead
      button. Nothing here is load-bearing for the enrollment itself.
      ══════════════════════════════════════════════════════════════════════ */
+  /* Where "open my email" should go.
+
+     A mailto: to your own address is a no-op in every webmail client — it
+     drafts a message TO you rather than showing your inbox. So known providers
+     get the URL that actually lands in the inbox, searched for the reference so
+     the confirmation is the first thing on screen. Anything else (an Exchange
+     address, a school domain, a self-hosted inbox) falls back to mailto:, which
+     at least opens the configured mail app rather than doing nothing. */
+  function inboxUrlFor(addr, reference){
+    const email = String(addr || '').trim();
+    const q = reference ? String(reference) : '';
+    const domain = (email.split('@')[1] || '').toLowerCase();
+
+    if (!email) {
+      // No address captured: open the inbox the enrollment was sent from.
+      return 'https://mail.google.com/mail/u/0/#inbox';
+    }
+    if (/^(gmail\.com|googlemail\.com)$/.test(domain)) {
+      return 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(q || email);
+    }
+    if (/^(outlook\.com|hotmail\.com|live\.com|msn\.com)$/.test(domain)) {
+      return 'https://outlook.live.com/mail/0/inbox';
+    }
+    if (/^(yahoo\.com|ymail\.com)$/.test(domain)) {
+      return 'https://mail.yahoo.com/';
+    }
+    if (/^(protonmail\.com|proton\.me)$/.test(domain)) {
+      return 'https://mail.proton.me/u/0/inbox';
+    }
+    if (/^(icloud\.com|me\.com|mac\.com)$/.test(domain)) {
+      return 'https://www.icloud.com/mail';
+    }
+    // Unknown provider: hand it to the OS mail app, addressed to the family.
+    return 'mailto:' + email + (q ? '?subject=' + encodeURIComponent(q) : '');
+  }
+
   function drawReceiptCanvas(){
     const W = 1080;                 // 2x of a 540px card: sharp on any phone
     const PAD = 64;
@@ -4807,13 +4863,31 @@
 
     const rows = [
       ['Student', document.getElementById('rc-student').textContent],
-      ['Grade', document.getElementById('rc-grade').textContent]
+      ['Grade', document.getElementById('rc-grade').textContent],
+      ['Confirmed to', document.getElementById('rc-email').textContent]
     ];
     const sibRow = document.getElementById('rc-sib-row');
     if (sibRow && !sibRow.hidden) rows.push(['2nd child', document.getElementById('rc-sibling').textContent]);
     rows.push(['Mode', document.getElementById('rc-mode').textContent]);
-    rows.push(['Term', 'Term 1 \u00b7 Graphic Design']);
-    rows.push(['Schedule', 'Fridays 3:30\u20135:00pm']);
+    /* Read the term and schedule off the receipt rather than retyping them.
+       Typed copies are how a saved image ends up advertising last year's dates
+       long after the screen has moved on. */
+    const termEl = document.getElementById('rc-term');
+    const schedEl = document.getElementById('rc-schedule');
+    rows.push(['Term', termEl ? termEl.textContent : '']);
+    rows.push(['Schedule', schedEl ? schedEl.textContent : '']);
+    /* The dates a family needs to act on, taken from the calendar rather than
+       typed. A saved receipt that lists the sessions but not the deadline or
+       the day the links arrive answers "what did I buy" and not "what do I do
+       next", which is the question the screenshot exists for. */
+    try {
+      const t1 = CALENDARS[0];
+      const asMs = (isoDate) => new Date(isoDate + 'T00:00:00+08:00').getTime();
+      rows.push(['Term runs', longDate(asMs(t1.dates[0])) + ' \u2013 ' + longDate(asMs(t1.dates[t1.dates.length - 1]))]);
+      rows.push(['Materials by', MATERIALS_DATE]);
+      const ebNow = earlyBirdState(1);
+      if (ebNow.active) rows.push(['Early bird until', longDate(earlyBirdFor(1).end - 1)]);
+    } catch (e) { /* a receipt without these still beats no receipt */ }
 
     const sessions = [...document.querySelectorAll('#rc-session-list li')]
       .map((li) => li.textContent.replace(/\s+/g, ' ').trim());
@@ -5033,9 +5107,32 @@
       .replace(/^Reference:\s*/, '').trim();
     const copy = document.getElementById('copy-ref');
     if (copy) copy.dataset.ref = ref;
+    /* "Open my email" opens the FAMILY's inbox, not a draft to the school.
+
+       It used to build a mailto: addressed to the registrar, so pressing it
+       opened an empty compose window — useful for exactly one of the two
+       things the button promises, and confusing for the other. The family
+       needs to find the confirmation that was just sent to *their* address
+       (the one they typed into the form), read it, and reply to it. A compose
+       window hides that email rather than showing it.
+
+       So: address the mailbox the enrollment used. Gmail gets its own search
+       URL because a bare mailto: with your own address does nothing in Gmail —
+       it opens a compose window to yourself.
+       A separate "reply with the deposit slip" link still drafts to the
+       school, because that is a different job and it belongs to the reply. */
     const open = document.getElementById('open-mail');
-    if (open && ref) {
-      open.href = 'mailto:' + (CONFIG.schoolEmail || 'horizonenrollments.csda@gmail.com')
+    const reply = document.getElementById('open-mail-reply');
+    const familyEmail = (document.getElementById('f-email') || {}).value
+      || (document.getElementById('rc-email') || {}).textContent
+      || '';
+    const addr = String(familyEmail).trim();
+
+    if (open) {
+      open.href = inboxUrlFor(addr, ref);
+    }
+    if (reply && ref) {
+      reply.href = 'mailto:' + (CONFIG.schoolEmail || 'horizonenrollments.csda@gmail.com')
         + '?subject=' + encodeURIComponent('Deposit slip \u2014 ' + ref)
         + '&body=' + encodeURIComponent(
           'Hi CSDA,\n\nAttached is my deposit slip for ' + ref + '.\n\n'

@@ -13,7 +13,8 @@
 
 const { isValidEmail, clean, getConfig, sendMail } = require('../lib/email');
 const { schoolNotification, studentConfirmation } = require('../lib/templates');
-const { buildAttachment } = require('../lib/slip');
+const { buildSchedule, buildLines } = require('../lib/slip');
+const { renderSlipPdf } = require('../lib/slip-pdf');
 const { PROGRAM } = require('../lib/email');
 const { TERM1 } = require('../lib/calendar');
 
@@ -23,6 +24,16 @@ const TERM1_DATES = TERM1.dates;
 
 const VALID_GRADES = ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 const VALID_MODES = ['Online', 'Face to Face'];
+
+/* The rate before any discount, per mode. Kept beside VALID_MODES so a future
+   mode cannot be added to one list and forgotten in the other — a missing entry
+   would silently print a slip with no standard fee on it, hiding the discount
+   the family was given. */
+const STANDARD_RATES = { Online: 4000, 'Face to Face': 5200 };
+
+function standardRateFor(mode) {
+  return STANDARD_RATES[mode] || STANDARD_RATES.Online;
+}
 const PLAN_IDS = ['full', 'two', 'three'];
 const PLAN_LABELS = { full: 'Full payment', two: 'Two installments (50/50)', three: 'Three stages (50/30/20)' };
 
@@ -240,7 +251,7 @@ module.exports = async function handler(req, res) {
      registration the emails describe, and the figures on it are computed by
      lib/slip.js — not read off the page — so the PDF-equivalent a parent saves
      and the document a registrar files cannot disagree. */
-  const slipAttachment = buildAttachment({
+  const slipInput = {
     registration,
     program: PROGRAM,
     total: quotedTotal || 0,
@@ -256,7 +267,38 @@ module.exports = async function handler(req, res) {
         .map((r) => r.name + ' \u00b7 ' + r.phone)
         .join(' \u00b7 ')
     }
+  };
+
+  /* The family is sent a PDF, not the HTML slip.
+
+     HTML attachments are the one common format Gmail will not preview on a
+     phone — it offers a download and nothing else — so a parent checking what
+     they owe could not open their own receipt. A PDF opens in the mail client,
+     in the browser, in Preview, and on a phone without leaving the message. */
+  const pdfBytes = await renderSlipPdf({
+    ...slipInput,
+    lines: buildLines({
+      rate: quotedTotal || 0,
+      standardRate: standardRateFor(registration.mode),
+      discounts: registration.discounts || {}
+    }),
+    schedule: buildSchedule({
+      plan: registration.plan,
+      total: quotedTotal || 0,
+      sessionDates: TERM1_DATES
+    }),
+    firstSession: PROGRAM.startDate,
+    lastSession: PROGRAM.endDate,
+    materialsDate: PROGRAM.materialsDate
   });
+
+  const safeRef = String(registration.reference || 'enrollment').replace(/[^A-Za-z0-9-]/g, '');
+  const slipAttachment = {
+    filename: 'CSDA-Enrollment-Slip-' + safeRef + '.pdf',
+    // Raw bytes. lib/email.js encodes them once, per transport.
+    content: Buffer.from(pdfBytes),
+    contentType: 'application/pdf'
+  };
 
   const schoolTo =
     schoolMessage.to === 'school' ? config.schoolEmail : schoolMessage.to;
