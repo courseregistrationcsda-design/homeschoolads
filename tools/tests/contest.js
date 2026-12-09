@@ -77,9 +77,22 @@ const ACCT_NAME='Cordillera School of Digital Arts, Inc.';
      pay.txt.indexOf('Call the registrar')>-1 && pay.txt.indexOf('Call the registrar')<pay.txt.indexOf('Only then deposit'));
  chk('warning is the first thing', pay.warnFirst);
  chk('anti-fraud promise', /never ask you to deposit to a personal account/.test(pay.warn), pay.warn);
- chk('bank in Fees', pay.txt.includes(BANK), BANK);
- chk('account name in Fees', pay.txt.includes(ACCT_NAME), ACCT_NAME);
- chk('account number in Fees', pay.txt.includes(ACCT), ACCT);
+ /* The account number is deliberately NOT on the public Fees tab any more: a
+    page that prints a bank account is a page a scammer can copy, and a family
+    cannot tell a copied number from the real one. It is in the confirmation
+    email instead, with the family's own reference beside it. So the assertion
+    is the reverse of what it used to be. */
+ /* Nothing that identifies the account appears on this page: not the number,
+    not the account name, not the bank. A public page that lists them is a page
+    a scammer can copy, and a family cannot tell a copied number from the real
+    one. The confirmation email carries all three. */
+ chk('account number is not published in Fees', !pay.txt.includes(ACCT), ACCT);
+ chk('account name is not published in Fees', !pay.txt.includes(ACCT_NAME), ACCT_NAME);
+ chk('bank name is not published in Fees', !pay.txt.includes(BANK), BANK);
+ chk('Fees says where the details come from',
+     /confirmation email/.test(pay.txt), pay.txt.slice(0, 240));
+ chk('Fees no longer points at an account "below"',
+     !/account below/i.test(pay.txt));
  chk('no errors', errs.length===0, errs);
  await b.close();
 

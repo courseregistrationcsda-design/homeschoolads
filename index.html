@@ -1930,20 +1930,9 @@
     margin:0 0 8px;font-size:var(--fs-sm);line-height:1.5;
   }
   .pay-steps li:last-child{margin-bottom:0}
-  .pay-bank{margin:0 0 10px;border:1px solid #e4e0d6;border-radius:10px;overflow:hidden}
-  .pay-bank > div{
-    display:flex;justify-content:space-between;gap:12px;
-    padding:9px 12px;font-size:var(--fs-sm);
-  }
-  .pay-bank > div + div{border-top:1px solid #efebe2}
-  .pay-bank dt{color:var(--t-muted);font-weight:600;flex:0 0 auto}
-  .pay-bank dd{margin:0;font-weight:800;text-align:right;word-break:break-word}
-  /* A number a parent will read out over the phone: tabular, and roomy enough
-     that 0000007820893 is not mistaken for 0000007820839. */
-  .pay-acct{
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
-    font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;
-  }
+  /* No .pay-bank / .pay-acct here any more: the account number is not printed
+     on a public page. It is in the confirmation email, where it arrives with
+     the family's own reference beside it. */
   .pay-note-sm{margin:0;font-size:var(--fs-xs);line-height:1.5;color:var(--t-muted)}
 
   .contact-card__lines{margin:10px 0 12px;display:flex;flex-direction:column;gap:8px}
@@ -2365,12 +2354,10 @@
         <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates close on December 27, 2026 &mdash; book any term before then and that term keeps the early-bird price.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
 
-        <!-- The year's dates used to live on a separate Terms tab. They answer a
-             fees question — what am I buying, and when — so they sit here, on
-             the same screen as the price, rather than in a tab of their own. -->
-        <h2 class="eyebrow-sm" style="margin-top:26px">The year at a glance</h2>
-        <div class="term-table" id="term-table" aria-label="The four terms and their dates"></div>
-        <p class="panel-hint panel-hint--app" id="panel-hint">Tap a term to see what&rsquo;s inside</p>
+        <!-- The four-term table used to sit here too. It repeated the Home
+             screen's "year, term by term" list, and a fees screen that restates
+             the calendar pushes the thing people came for — the price — down out
+             of sight. The terms and their dates live on Home. -->
       </div>
     </section>
 
@@ -2443,8 +2430,8 @@
 <ul class="legal-list"><li>Bank charges are yours, not ours. Send the amount confirmed; a transfer that</li></ul>
 <p class="legal-p">arrives short because of fees is not paid in full.</p>
 <h3 class="legal-h">6. Where money goes</h3>
-<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
-<p class="legal-p">Always confirm these details with a registrar on the numbers in §12 before a first payment to a new account. We will announce any change to these details through the registrar's call and the school's official Facebook page — never through an email alone.</p>
+<p class="legal-p">The account details are not published on this website or in the brochure. They are sent to you <strong>by email, after you reserve a seat</strong>: the confirmation email carries the bank, the account name and the account number together with your own reference number. A bank account printed on a public page is one anyone can copy, and a family cannot tell a copied number from the real one.</p>
+<p class="legal-p">Always confirm the details in that email with a registrar on the numbers in §12 before a first payment. We will announce any change to the account through the registrar's call and the school's official Facebook page — never through an email alone.</p>
 <h3 class="legal-h">7. Refunds and withdrawal</h3>
 <p class="legal-p">Refunds are governed by the Refund and Withdrawal Policy, which forms part of these terms. In short:</p>
 <ul class="legal-list"><li>Dropping out <strong>before the third session</strong> → <strong>50% refund</strong>.</li><li>Dropping out <strong>after the third session</strong> → <strong>no refund</strong>.</li><li>Promotional discounts are forfeited on withdrawal, and sessions already</li></ul>
@@ -2498,8 +2485,7 @@
 <div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>When you withdraw</th><th>What you get back</th></tr></thead><tbody><tr><td>Before the <strong>third session</strong></td><td><strong>50% of the fees paid</strong></td></tr><tr><td>After the <strong>third session</strong></td><td><strong>Nothing</strong></td></tr><tr><td>CSDA cancels the class before the term starts</td><td><strong>100%</strong> of fees for the cancelled portion, or a transfer to another term</td></tr><tr><td>CSDA cancels a class mid-term</td><td>Make-up session <strong>or</strong> a pro-rata credit for the cancelled sessions — your choice</td></tr></tbody></table></div>
 <p class="legal-p">There is no other refund. In particular, missing sessions, changing your mind about the delivery mode, or being unable to attend because of a schedule clash is not a ground for a refund — it is a withdrawal, and the table above applies.</p>
 <h3 class="legal-h">1a. Where a refund is paid from, and to</h3>
-<p class="legal-p">Refunds are paid out of the same account fees are paid into:</p>
-<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
+<p class="legal-p">Refunds are paid out of the same account that fees are paid into. The account details are not printed in this document: they are sent by email when a seat is reserved, and a refund is only ever paid back to the account the fee came from.</p>
 <p class="legal-p">The rule in §1 is: <strong>50% refund before the 3rd session; no refund after the 3rd session.</strong> The rest of this document explains how that is computed when a promotional discount was applied.</p>
 <h3 class="legal-h">2. What "50% refund" means once a discount is involved</h3>
 <p class="legal-p">This is the part that surprises people, so it is stated separately.</p>
@@ -2928,17 +2914,19 @@
     /* Money only moves after a registrar has confirmed the seat. The order in
        `steps` is the policy, not a layout choice: call first, deposit second.
        CSDA will never ask for a deposit to a personal account. */
+    /* No bank name, account name or account number here on purpose: the site
+       never prints them. lib/email.js carries the authoritative copy, and the
+       confirmation email is the only place a family is given the number. */
     payment: {
-      bank: 'Security Bank Corporation',
-      accountName: 'Cordillera School of Digital Arts, Inc.',
-      accountNumber: '0000007820893',
       warning: 'Before you send money: do not send money before you have spoken '
         + 'to a registrar. A seat is not verified until that call happens, and '
         + 'CSDA will never ask you to deposit to a personal account.',
       steps: [
         'Call the registrar \u2014 {{registrars}}.',
         'Confirm the student, the term and the exact amount with them.',
-        'Only then deposit or transfer to the CSDA account below.',
+        'Only then deposit or transfer. The account details are in your confirmation '
+          + 'email, next to your reference \u2014 they are not published here, because a '
+          + 'number on a public page is a number anyone can copy.',
         'Screenshot the deposit slip or the bank transfer receipt.',
         'Email that screenshot to us, quoting your reference, so the payment can be matched to the seat.'
       ]
@@ -6123,11 +6111,17 @@
             ${CONFIG.payment.steps.map((step) =>
               `<li>${step.replace('{{registrars}}', registrarLine())}</li>`).join('')}
           </ol>
-          <dl class="pay-bank">
-            <div><dt>Bank</dt><dd>${CONFIG.payment.bank}</dd></div>
-            <div><dt>Account name</dt><dd>${CONFIG.payment.accountName}</dd></div>
-            <div><dt>Account number</dt><dd class="pay-acct">${CONFIG.payment.accountNumber}</dd></div>
-          </dl>
+          <!-- The account number is deliberately NOT on this page.
+               A public page that lists a bank account is a page a scammer can
+               copy; the number belongs in the reply to a family who has already
+               reserved a seat and spoken to a registrar, where it arrives with
+               their own reference attached. The confirmation email carries it
+               (lib/templates.js, "Where the money goes"). -->
+          <p class="pay-note-sm"><strong>The account details are sent by email.</strong>
+            They arrive with your confirmation, alongside your reference number,
+            and only after you have reserved a seat. We do not publish the account
+            here: a number on a public page is a number anyone can copy, and CSDA
+            will never ask you to deposit to a personal account.</p>
           <p class="pay-note-sm">Put your reference number on the deposit slip and in the
             subject of your email, so a payment that arrives without context can
             still be matched to a seat.</p>`, false, 'Bank transfer \u00b7 5 steps')}
