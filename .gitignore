@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.vercel
+.env
+.env*.local
+
+# scratch files from local checks
+*.tmp.js
+ui-test.tmp.js
