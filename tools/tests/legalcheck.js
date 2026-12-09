@@ -81,11 +81,17 @@ for (const [key, file] of Object.entries(docs)) {
     text.includes(FACTS.inbox) || /privacy|refund|guardian/.test(key),
     FACTS.inbox);
 
-  // Every money document must carry the real account, not a placeholder.
+  /* Money documents must NAME the account policy, and must not PUBLISH the
+     account. The number is sent by email once a seat is reserved; printing it
+     in a document anyone can download is how a family ends up paying a copied
+     account. This used to assert the opposite. */
   if (key === 'refunds' || key === 'terms') {
-    chk(`${key}: correct bank`, text.includes(FACTS.bank));
-    chk(`${key}: correct account name`, text.includes(FACTS.accountName));
-    chk(`${key}: correct account number`, text.includes(FACTS.accountNumber), FACTS.accountNumber);
+    chk(`${key}: does not publish the account number`,
+      !text.includes(FACTS.accountNumber), FACTS.accountNumber);
+    chk(`${key}: does not publish the bank`,
+      !text.includes(FACTS.bank), FACTS.bank);
+    chk(`${key}: says the details arrive by email`,
+      /by email|confirmation email/i.test(text), 'no email route stated');
   }
 
   // A policy with no effective date is not a policy; it cannot be referred to.

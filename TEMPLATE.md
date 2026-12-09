@@ -342,9 +342,13 @@ Every release should be checked against these. Full scores in
    never before.
 7. **Refunds are stated, not omitted.** Silence reads as a red flag to the
    sceptic persona.
-8. **Outdated artwork is imagery, not spec.** `poster.jpg` says "FRIDAYS 3:00 -
-   4:30" and `v1-term1-details.jpg` says PHP 1,000; both are student-work
-   imagery. Never cite them.
+8. **Artwork is imagery, not spec — and it can go stale silently.** `poster.jpg`
+   used to print "FRIDAYS 3:00 - 4:30" and "TERM 1 Starts JANUARY 8, 2027",
+   left over from before the dates were corrected; `v1-term1-details.jpg` still
+   prints PHP 1,000 and the old start date. The live poster has been repainted,
+   but treat every flattened image as a claim that no text search can check:
+   never lift a date, time or price out of artwork, and after changing a date,
+   read the posters again (see `datecheck.js` §8, which pins their hashes).
 9. **Glyphs are inline SVG paths.** No icon fonts, no emoji, no Unicode
    symbols — they break offline and render differently per OS.
 
@@ -826,8 +830,9 @@ statement shape, and every SOP above.
 ### Do not copy
 
 - The **ten impostors** — no placeholder price or date may survive into a build.
-- The **outdated artwork** (`poster.jpg`, `v1-term1-details.jpg`) — its printed
-  prices contradict the data.
+- The **outdated artwork** (`v1-term1-details.jpg` still prints PHP 1,000 and
+  January 8) — its printed prices and dates contradict the data. `poster.jpg`
+  has been repainted to January 15 / 3:30–5:00 and is safe to share.
 - The **Test Drive refund wording** — unresolved; leave it out until confirmed.
 
 ### Sanity check before you call it done

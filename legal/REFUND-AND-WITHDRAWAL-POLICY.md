@@ -28,13 +28,9 @@ is not a ground for a refund — it is a withdrawal, and the table above applies
 
 ## 1a. Where a refund is paid from, and to
 
-Refunds are paid out of the same account fees are paid into:
-
-| | |
-|---|---|
-| Bank | Security Bank Corporation |
-| Account name | Cordillera School of Digital Arts, Inc. |
-| Account number | 0000007820893 |
+Refunds are paid out of the same account that fees are paid into. The account
+details are not printed in this document: they are sent by email when a seat is
+reserved, and a refund is only ever paid back to the account the fee came from.
 
 The rule in §1 is: **50% refund before the 3rd session; no refund after the 3rd
 session.** The rest of this document explains how that is computed when a

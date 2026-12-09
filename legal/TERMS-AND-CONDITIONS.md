@@ -156,16 +156,16 @@ in the meantime.
 
 ## 6. Where money goes
 
-| | |
-|---|---|
-| Bank | Security Bank Corporation |
-| Account name | Cordillera School of Digital Arts, Inc. |
-| Account number | 0000007820893 |
+The account details are not published on this website or in the brochure. They
+are sent to you **by email, after you reserve a seat**: the confirmation email
+carries the bank, the account name and the account number together with your own
+reference number. A bank account printed on a public page is one anyone can copy,
+and a family cannot tell a copied number from the real one.
 
-Always confirm these details with a registrar on the numbers in §12 before a
-first payment to a new account. We will announce any change to these details
-through the registrar's call and the school's official Facebook page — never
-through an email alone.
+Always confirm the details in that email with a registrar on the numbers in §12
+before a first payment. We will announce any change to the account through the
+registrar's call and the school's official Facebook page — never through an email
+alone.
 
 ## 7. Refunds and withdrawal
 

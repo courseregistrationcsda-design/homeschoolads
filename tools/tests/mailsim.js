@@ -353,10 +353,16 @@ async function main() {
           /2027/.test(visible), 'no 2027 date drawn');
         chk(label + ' slip prints the reference',
           visible.includes(ref), 'the reference is not on the slip');
-        chk(label + ' slip is not just a picture of a receipt',
-          !/\/Subtype\s*\/Image/.test(decoded.toString('latin1')) &&
-            !/\bDo\b/.test(allText),
-          'the slip embeds an image instead of text');
+        /* The slip is text, not a scan of a receipt. It does carry the school
+           mark now — a receipt without the school's logo, address and a number
+           to ring is a receipt you cannot act on — so the rule is that the
+           WORDS are text, not that no image exists at all. */
+        const bodyText = allText;
+        chk(label + ' slip draws its words as text, not as one picture',
+          /Tf/.test(bodyText) && /TJ|Tj/.test(bodyText),
+          'the slip has no text operators');
+        chk(label + ' slip is small enough to be a letterhead, not a scan',
+          decoded.length < 900 * 1024, decoded.length + ' bytes');
       }
 
       // The payment block is in the parent's copy (§7b of TEMPLATE.md relies on it)

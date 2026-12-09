@@ -31,19 +31,19 @@ body{font-family:var(--body);color:var(--ink);font-size:9.2pt;line-height:1.45;b
 /* running header */
 .ph{display:flex;justify-content:space-between;align-items:baseline;
   border-bottom:1.2pt solid var(--ink);padding-bottom:2mm;margin-bottom:5.5mm}
-.ph-k{font-family:var(--display);font-weight:800;font-size:7pt;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--green-dk)}
+.ph-k{font-family:var(--display);font-weight:800;font-size:7pt;letter-spacing:.04em;
+  color:var(--green-dk)}
 .ph-n{font-family:var(--display);font-weight:900;font-size:8pt;color:var(--faint)}
 
 h1,h2,h3{font-family:var(--display);margin:0}
-.h2{font-weight:900;font-size:22pt;line-height:.95;letter-spacing:-.015em;text-transform:uppercase;margin-bottom:2.5mm}
+.h2{font-weight:900;font-size:22pt;line-height:.95;letter-spacing:-.015em;margin-bottom:2.5mm}
 .h2 em{font-style:normal;font-weight:700;font-size:9.6pt;letter-spacing:.02em;color:var(--faint);
   text-transform:none;margin-left:2mm}
-.sh{font-weight:800;font-size:9.2pt;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+.sh{font-weight:800;font-size:9.2pt;letter-spacing:.1em;color:var(--ink);
   margin:5.5mm 0 2.5mm;padding-bottom:1.2mm;border-bottom:.8pt solid var(--line)}
 .lede{font-size:9.8pt;line-height:1.55;color:#3b3648;margin:0 0 4.5mm}
 .fine{font-size:7.2pt;line-height:1.5;color:var(--faint);margin:2.5mm 0 0}
-.ch{font-weight:800;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+.ch{font-weight:800;font-size:7pt;letter-spacing:.04em;color:var(--faint);
   margin:0 0 1.5mm}
 
 /* ── cover ── */
@@ -51,24 +51,25 @@ h1,h2,h3{font-family:var(--display);margin:0}
 .cover-rule{position:absolute;top:0;left:0;right:0;height:6mm;background:var(--green)}
 .cover-logo{width:72mm;margin-top:26mm}
 .cover-kicker{font-family:var(--display);font-weight:800;font-size:7.4pt;letter-spacing:.3em;
-  text-transform:uppercase;color:var(--green-dk);margin:11mm 0 4mm}
-/* Three-line all-caps lockup. line-height .86 put the lines inside each other —
-   the ink gap measured 0.18x the cap height. 1.04 is 0.44x, normal for display
-   caps. letter-spacing -.035em also closed up the word spaces; -.015em keeps the
-   lockup solid without the crowding. */
-.cover-title{font-weight:900;font-size:41pt;line-height:1.04;letter-spacing:-.015em;text-transform:uppercase}
+  color:var(--green-dk);margin:11mm 0 4mm}
+/* Three-line lockup, sentence case (it read as a shout in caps).
+   line-height .86 put the lines inside each other — the ink gap measured 0.18x
+   the cap height. 1.04 is 0.44x, normal for display type. letter-spacing
+   -.035em also closed up the word spaces; -.015em keeps the lockup solid
+   without the crowding. */
+.cover-title{font-weight:900;font-size:41pt;line-height:1.04;letter-spacing:-.015em}
 .cover-title span{color:var(--green)}
 .cover-sub{font-size:10.6pt;line-height:1.5;color:#4b4658;margin:6mm 0 0;font-weight:500}
 .cover-terms{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%;margin:20mm 0 0;padding:0 15mm}
 .cover-terms div{border-top:1.6pt solid var(--ink);padding:2.5mm 3mm 0 0;text-align:left}
 .cover-terms span{display:block;font-family:var(--display);font-weight:800;font-size:6.4pt;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--green-dk)}
+  letter-spacing:.04em;color:var(--green-dk)}
 .cover-terms b{display:block;font-family:var(--display);font-weight:900;font-size:9pt;line-height:1.15;margin:.8mm 0 .6mm}
 .cover-terms i{display:block;font-style:normal;font-size:7pt;color:var(--faint)}
 .cover-strap{display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin:12mm 0 0;padding:0 15mm;gap:0}
 .cover-strap div{text-align:center;padding:0 1mm}
 .cover-strap b{display:block;font-family:var(--display);font-weight:900;font-size:15pt;line-height:1}
-.cover-strap span{display:block;font-size:6.8pt;letter-spacing:.08em;text-transform:uppercase;
+.cover-strap span{display:block;font-size:6.8pt;letter-spacing:.03em;
   color:var(--faint);font-weight:700;margin-top:1mm}
 .cover-note{margin:8mm 0 0;padding-top:3.5mm;border-top:.8pt solid var(--line);padding:0 15mm;font-size:7.4pt;color:var(--faint);text-align:center;letter-spacing:.02em}
 .cover-strip{position:absolute;left:0;right:0;bottom:0;height:92mm;overflow:hidden}
@@ -85,14 +86,14 @@ ul.plain li::before{content:"";position:absolute;left:0;top:1.5mm;width:1.5mm;he
 .kv{display:grid}
 .kv > div{display:grid;grid-template-columns:24mm 1fr;gap:3mm;padding:1.7mm 0;border-bottom:.6pt solid var(--line)}
 .kv > div:first-child{border-top:.6pt solid var(--line)}
-.kv span{font-family:var(--display);font-weight:800;font-size:6.4pt;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--faint);padding-top:.6mm}
+.kv span{font-family:var(--display);font-weight:800;font-size:6.4pt;letter-spacing:.04em;
+  color:var(--faint);padding-top:.6mm}
 .kv b{font-size:8.4pt;font-weight:600;color:var(--ink);line-height:1.4}
 
 /* ── tables ── */
 .tbl{width:100%;border-collapse:collapse;font-size:8.2pt}
-.tbl thead th{font-family:var(--display);font-weight:800;font-size:6.4pt;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--faint);text-align:left;padding:0 2mm 1.6mm;border-bottom:1pt solid var(--ink)}
+.tbl thead th{font-family:var(--display);font-weight:800;font-size:6.4pt;letter-spacing:.04em;
+  color:var(--faint);text-align:left;padding:0 2mm 1.6mm;border-bottom:1pt solid var(--ink)}
 .tbl tbody td{padding:2.1mm 2mm;border-bottom:.6pt solid var(--line);vertical-align:top;color:#3b3648}
 .tbl tbody td b{color:var(--ink);font-weight:700;font-size:8.4pt}
 .tbl tbody td i{display:block;font-style:normal;font-size:7pt;color:var(--faint);margin-top:.3mm}
@@ -118,12 +119,12 @@ ul.plain li::before{content:"";position:absolute;left:0;top:1.5mm;width:1.5mm;he
 .side .kv > div{grid-template-columns:13mm 1fr;padding:1.5mm 0}
 .side .kv b{font-size:8pt}
 .out{margin-top:3.5mm;background:var(--ink);color:#fff;border-radius:2mm;padding:3mm 3.5mm}
-.out span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.14em;
-  text-transform:uppercase;color:#b7e06a;margin-bottom:1mm}
+.out span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.04em;
+  color:#b7e06a;margin-bottom:1mm}
 .out b{font-size:8.4pt;font-weight:700;line-height:1.35}
 .cal{margin-top:3.5mm;border:.8pt solid var(--line);border-radius:2mm;padding:3mm 3.5mm;background:var(--wash)}
-.cal > span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--faint);margin-bottom:1.8mm}
+.cal > span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.04em;
+  color:var(--faint);margin-bottom:1.8mm}
 .cal ul{margin:0;padding:0;list-style:none}
 .cal li{display:grid;grid-template-columns:4.5mm 1fr;gap:1.5mm;font-size:7.4pt;color:#3b3648;padding:.65mm 0}
 .cal li b{font-family:var(--display);font-weight:900;color:var(--green-dk);font-size:6.8pt}
@@ -145,7 +146,7 @@ ol.ol li em{display:block;font-style:normal;font-family:var(--display);font-weig
 .plan{border:.8pt solid var(--line);border-radius:2.4mm;padding:3.2mm 3.5mm;background:#fff}
 .plan.chosen{border-color:#c9dfae;background:#f7faf1;box-shadow:0 0 0 .8pt #c9dfae}
 .pname{display:block;font-family:var(--display);font-weight:900;font-size:6.4pt;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--green-dk);line-height:1.3;min-height:6mm}
+  color:var(--green-dk);line-height:1.3;min-height:6mm}
 .plan > b{display:block;font-family:var(--display);font-weight:900;font-size:16pt;line-height:1.1;margin:.5mm 0 0}
 .pmeta{display:block;font-size:6.8pt;color:var(--faint);line-height:1.35}
 .bar{display:flex;height:3.4mm;margin:2.6mm 0 1.6mm;border-radius:.6mm;overflow:hidden}
@@ -159,8 +160,8 @@ ol.ol li em{display:block;font-style:normal;font-family:var(--display);font-weig
 /* ── promos ── */
 .promos{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
 .promo{border:.8pt solid var(--line);border-radius:2.4mm;padding:3.4mm 4mm;background:var(--wash)}
-.promo .tag{display:inline-block;font-family:var(--display);font-weight:900;font-size:6pt;letter-spacing:.14em;
-  text-transform:uppercase;background:var(--ink);color:#b7e06a;border-radius:1mm;padding:.9mm 2mm;margin-bottom:2mm}
+.promo .tag{display:inline-block;font-family:var(--display);font-weight:900;font-size:6pt;letter-spacing:.04em;
+  background:var(--ink);color:#b7e06a;border-radius:1mm;padding:.9mm 2mm;margin-bottom:2mm}
 .promo b{display:block;font-family:var(--display);font-weight:900;font-size:10pt;line-height:1.15;margin-bottom:1.5mm}
 .promo p{margin:0 0 1mm;font-size:7.8pt;line-height:1.45;color:#4b4658}
 .promo p b{display:inline;font-family:var(--body);font-weight:800;font-size:7.8pt}
@@ -181,8 +182,8 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
    email instead. */
 .contact{display:grid;grid-template-columns:auto 1fr 1fr;gap:3mm 5mm;margin-top:auto;
   border-top:1.4pt solid var(--ink);padding-top:2.6mm;align-items:start}
-.contact span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--faint);margin-bottom:1.2mm}
+.contact span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.04em;
+  color:var(--faint);margin-bottom:1.2mm}
 .contact b{font-size:8.6pt;font-weight:700;line-height:1.4}
 .contact i{display:block;font-style:normal;font-size:6.8pt;color:var(--faint);margin-top:.6mm;
   line-height:1.3}
@@ -193,9 +194,9 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 .hero-txt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
   padding:4.5mm 5mm;background:linear-gradient(to top,rgba(13,11,18,.92) 8%,rgba(13,11,18,.15) 72%)}
 .hero-k{font-family:var(--display);font-weight:800;font-size:6.4pt;letter-spacing:.2em;
-  text-transform:uppercase;color:var(--lime);margin-bottom:1mm}
+  color:var(--lime);margin-bottom:1mm}
 .hero .h2,.hero h2{color:#fff;font-weight:900;font-size:30pt;line-height:.94;letter-spacing:-.02em;
-  text-transform:uppercase;margin:0}
+  margin:0}
 .hero-tag{font-size:9pt;color:#b8b3c8;font-weight:600;margin-top:1mm}
 .hero-lede{margin-bottom:4mm}
 
@@ -203,8 +204,8 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 .dates8{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
 .dates8 div{border-top:1.6pt solid var(--ink);padding-top:1.8mm}
 .dates8 b{font-family:var(--display);font-weight:900;font-size:11pt;line-height:1;color:var(--green-dk)}
-.dates8 span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--faint);margin:.6mm 0 .4mm}
+.dates8 span{display:block;font-family:var(--display);font-weight:800;font-size:6pt;letter-spacing:.04em;
+  color:var(--faint);margin:.6mm 0 .4mm}
 .dates8 em{display:block;font-style:normal;font-size:7.4pt;font-weight:600;color:var(--ink);line-height:1.3}
 
 /* ── full-width artwork ── */
@@ -223,24 +224,24 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
 .back{background:var(--ink);color:#fff;padding:0}
 .back-inner{padding:17mm 18mm 12mm;display:flex;flex-direction:column;height:100%}
 .back-logo{width:52mm;filter:brightness(0) invert(1);opacity:.95}
-.back h2{font-weight:900;font-size:30pt;line-height:.95;letter-spacing:-.02em;text-transform:uppercase;margin:9mm 0 3.5mm}
+.back h2{font-weight:900;font-size:30pt;line-height:.95;letter-spacing:-.02em;margin:9mm 0 3.5mm}
 .back .lede{color:#cfc9dd;font-size:10pt;max-width:130mm}
 .back-fees{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:6mm 0 0;
   border-top:.8pt solid rgba(255,255,255,.2);border-bottom:.8pt solid rgba(255,255,255,.2);padding:4mm 0}
-.back-fees span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--lime);margin-bottom:1mm}
+.back-fees span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.04em;
+  color:var(--lime);margin-bottom:1mm}
 .back-fees b{display:block;font-family:var(--display);font-weight:900;font-size:15pt;line-height:1.1}
 .back-fees i{display:block;font-style:normal;font-size:6.8pt;color:#a49fbd;margin-top:.6mm}
 .back-cta{margin:6mm 0 0}
-.back-cta > span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--lime);margin-bottom:2mm}
+.back-cta > span{display:block;font-family:var(--display);font-weight:800;font-size:6.2pt;letter-spacing:.04em;
+  color:var(--lime);margin-bottom:2mm}
 .back-cta ul{margin:0;padding:0;list-style:none}
 .back-cta li{font-size:8.4pt;color:#d8d3e6;padding:1.4mm 0;border-bottom:.5pt solid rgba(255,255,255,.12);line-height:1.4}
 .back-refund{margin:2.4mm 0 0;font-size:7pt;line-height:1.4;color:#d8d3e6;
   border-top:.5pt solid rgba(255,255,255,.12);padding-top:2mm}
 .back-refund b{color:#fff}
 .back-cta li b{color:#fff;display:inline-block;min-width:22mm;font-family:var(--display);font-weight:800;font-size:7pt;
-  letter-spacing:.1em;text-transform:uppercase}
+  letter-spacing:.1em}
 .back .shot{margin:auto -18mm 0;padding-top:6mm}
 .back .shot img{height:96mm;border-radius:0}
 .back .shot figcaption{color:#8d88a6;margin:2mm 18mm 0}
@@ -718,11 +719,15 @@ ol.steps li em{font-style:normal;font-weight:700;color:var(--green-dk)}
       committed for the term. Any promotional discount is waived and the tuition is
       recomputed at the PHP 650 per-session rate before the 50% is applied. From the
       3rd session onward, no refund is due.</p>
+      <!-- The brochure is a public document, so it deliberately names no bank and
+           no account number. Those arrive in the confirmation email, with the
+           family's own reference beside them, once a seat is reserved. -->
       <p class="back-refund"><b>How to pay</b> — call a registrar and confirm the amount
-      first, then deposit or transfer to <b>Security Bank Corporation</b>, account name
-      <b>Cordillera School of Digital Arts, Inc.</b>, account number
-      <b>0000007820893</b>. Reply with your deposit slip so the payment can be
-      matched to the seat. CSDA will never ask you to deposit to a personal account.</p>
+      first. The account details then arrive in your confirmation email, together with
+      your reference number; they are not printed here, because a bank account in a
+      public document is one anyone can copy. Reply to that email with your deposit slip
+      so the payment can be matched to the seat. CSDA will never ask you to deposit to a
+      personal account.</p>
     </div>
 
     <figure class="shot tall">

@@ -65,6 +65,12 @@ function mdToHtml(md) {
       continue;
     }
 
+    /* The document's own `# Title` line is not a heading the reader needs: the
+       screen already has an H1 with the same words, and emitting it as a
+       paragraph printed a literal "# Terms and Conditions of Enrollment" above
+       the letterhead. Drop it. */
+    if (/^#\s+/.test(line)) { i += 1; continue; }
+
     /* heading — H2 becomes H3 on the page, since the screen title is H1 */
     const h = /^(#{2,4})\s+(.*)$/.exec(line);
     if (h) {

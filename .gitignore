@@ -3,3 +3,7 @@ node_modules/
 .vercel
 .env
 .env*.local
+
+# scratch files from local checks
+*.tmp.js
+ui-test.tmp.js

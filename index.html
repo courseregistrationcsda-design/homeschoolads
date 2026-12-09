@@ -450,6 +450,20 @@
   .modal-head h2{font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-size:var(--fs-2xl);line-height:var(--lh-tight);margin:8px 0 6px;text-transform:uppercase}
   .modal-head p{color:var(--t-body);font-size:var(--fs-md);line-height:var(--lh-body)}
   .modal-body{padding:18px 26px 26px}
+  /* Brochure popup: a short contents list and two clear ways out. */
+  .brochure-list{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
+  .brochure-list li{
+    position:relative;padding-left:20px;font-size:var(--fs-sm);
+    line-height:1.5;color:var(--t-mid);
+  }
+  .brochure-list li::before{
+    content:"";position:absolute;left:4px;top:.52em;width:6px;height:6px;
+    border-radius:50%;background:var(--green);
+  }
+  .brochure-list strong{color:var(--ink);font-weight:800}
+  .brochure-actions{display:grid;gap:9px}
+  .brochure-actions .btn{width:100%;justify-content:center}
+  .brochure-hint{margin:14px 0 0;font-size:var(--fs-xs);color:var(--t-faint);line-height:1.5}
   /* Long syllabus text stays readable rather than stretching full width. */
   .outline-head{max-width:100%}
   .outline-list{max-width:100%}
@@ -566,7 +580,13 @@
     font-size:var(--fs-xs);line-height:var(--lh-body);color:var(--t-faint);font-weight:600;
   }
   .form{display:grid;gap:10px;margin-top:14px}
-  .form label{font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t-body)}
+  /* Field labels are a word or two and read fine in small caps. Consent rows
+     are full sentences of legal text, and were being shouted — they are
+     matched by their own class below and overridden back to sentence case. */
+  .form label[for]{font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--t-body)}
+  .form label.consent-row{font-size:var(--fs-sm);font-weight:500;letter-spacing:0;
+    text-transform:none;line-height:1.55;color:var(--t-mid)}
   .form input,.form select{
     width:100%;padding:12px 14px;border:1px solid #d1d5db;border-radius:12px;
     font:inherit;font-size:var(--fs-md);background:#fff;
@@ -1460,9 +1480,16 @@
   }
 
   /* ---------- app bar ---------- */
+  /* Three tracks: back | title | logo, with the two outer tracks given the same
+     width (1fr / auto / 1fr). Equal outer tracks are what actually centres the
+     middle one — the title is a grid track, not a leftover flex item, so it sits
+     on the bar's centre line and can never slide under the logo. Before this the
+     title was `flex:1` after a 34px back button and a 93px logo, so it centred in
+     the remaining 236px of a 390px bar: 77px right of centre. */
   .app-bar{
     position:relative;z-index:30;flex:0 0 auto;
-    height:var(--bar);display:flex;align-items:center;gap:10px;
+    height:var(--bar);
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
     padding:0 14px;
     background:rgba(255,250,244,.86);
     backdrop-filter:blur(14px) saturate(1.4);
@@ -1472,31 +1499,30 @@
   /* the logo is a link to the Page — keep its hit area at 44px without
      changing the 60px app bar */
   .app-bar__logo-link{
-    flex:0 0 auto;display:flex;align-items:center;
+    grid-column:3;grid-row:1;justify-self:end;
+    display:flex;align-items:center;
     min-height:44px;padding:0 2px;border-radius:8px;
   }
-  .app-bar__logo-link:focus-visible,
-  .app-bar__fb:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-  .app-bar__fb{
-    flex:0 0 auto;display:grid;place-items:center;
-    width:44px;height:44px;border-radius:50%;
-    color:var(--t-muted);background:none;border:none;
+  .app-bar__logo-link:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+  /* The title spans the whole bar and is inset by the same amount on both
+     sides, so its centre IS the bar's centre — while the equal insets stop a
+     long title ever reaching the logo. */
+  .app-bar__title{
+    grid-column:1 / -1;grid-row:1;justify-self:stretch;align-self:center;
+    padding:0 100px;min-width:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;
+    pointer-events:none;   /* the logo link stays clickable underneath */
   }
-  .app-bar__fb svg{width:22px;height:22px;fill:currentColor}
-  .app-bar__fb:hover{color:var(--berry);background:#f6efe7}
-  .app-bar__title{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1}
   /* Two lines, not one truncated one: app names are read, not scanned. */
   .app-bar__title strong{
     font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;font-weight:900;
     font-size:var(--fs-base);color:var(--ink);letter-spacing:-.01em;line-height:1.15;
-  }
-  .app-bar__pill{
-    flex:0 0 auto;font-size:var(--fs-xs);font-weight:800;letter-spacing:.06em;
-    color:var(--green);background:var(--green-soft);
-    border:1px solid #cfe6da;border-radius:999px;padding:5px 10px;
+    max-width:100%;overflow-wrap:anywhere;
   }
   .app-bar__back{
-    flex:0 0 auto;width:34px;height:34px;margin-left:-6px;display:grid;place-items:center;
+    grid-column:1;grid-row:1;justify-self:start;
+    width:34px;height:34px;margin-left:-6px;display:grid;place-items:center;
     border:none;background:transparent;border-radius:50%;cursor:pointer;color:var(--ink);
   }
   .app-bar__back:hover{background:#f1ece2}
@@ -1612,31 +1638,28 @@
     .phone .count-card{padding:10px 12px}
     .phone .count-card__foot,.phone .count-next{margin-top:6px}
   }
-  /* The brochure is a secondary action: a full-width bordered card made it
-     look like a second primary button and cost the fold. As a plain link it
-     still reads, and "Reserve a seat" is unmistakably the one thing to press. */
+  /* The brochure started life as a plain underlined link, on the theory that a
+     bordered card would compete with "Reserve a seat". In practice a family
+     read the page and never found the brochure at all, which is the whole
+     complaint. It is now a real secondary button: outlined in the brand
+     colour, on its own row, with an icon — findable at a glance, still clearly
+     the quieter of the two. */
   .phone .cta-brochure{
-    /* align-self:center shrank the box to its min-content width, which broke
-       "Open the brochure" over two lines and left the page-count stranded in
-       the middle of the row. Full width + centred content keeps it on one line. */
     display:flex;justify-content:center;align-items:center;align-self:stretch;flex-wrap:nowrap;
-    padding:6px 4px;border:none;background:none;gap:6px;
-    font-size:var(--fs-sm);font-weight:700;color:var(--t-muted);
+    padding:12px 14px;gap:9px;
+    font-size:var(--fs-base);font-weight:800;
     text-decoration:none;white-space:nowrap;
   }
-  .phone .cta-brochure__label{
-    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
-  }
-  .phone .cta-brochure:hover{background:none;color:var(--ink)}
+  .phone .cta-brochure__label{text-decoration:none}
   .phone .cta-brochure .btn-sub{
-    border-left:none;padding-left:0;font-size:var(--fs-sm);font-weight:600;
-    white-space:nowrap;
+    border-left:1px solid currentColor;padding-left:9px;font-size:var(--fs-xs);
+    font-weight:600;white-space:nowrap;
   }
+  .phone .cta-brochure{min-height:48px}
   /* 44px minimum for anything a finger has to hit. "Change" was 13px tall and
      "Back to review" 27px; both are navigation, so a miss is costly. */
   .phone .pay-change{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
   .phone .btn-back-review{min-height:44px}
-  .phone .cta-brochure{min-height:44px}
   .hero-tag{
     font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;color:var(--ink);
     background:var(--paper);border:1px solid var(--line);
@@ -1649,7 +1672,7 @@
     background:linear-gradient(160deg,#046b51,#024836);
     color:#fff;box-shadow:0 12px 26px -16px rgba(2,94,70,.9);
   }
-  /* The counter script writes "Term 1 starts in" plus a .count-sub date block
+  /* The counter script writes "Term 1 countdown" plus a .count-sub course name
      into #count-label, so this line must stay a normal block: a flex row would
      turn the injected <span> into a sibling column. */
   .count-card__eyebrow{
@@ -1724,15 +1747,22 @@
   .cta-primary:active{transform:translateY(0)}
   .cta-primary svg{width:20px;height:20px;fill:currentColor;flex:0 0 auto}
   .cta-brochure{
-    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-    padding:11px 14px;border-radius:var(--r);text-decoration:none;
-    border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);
-    font-size:var(--fs-base);font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;
+    padding:13px 16px;border-radius:var(--r);text-decoration:none;
+    border:1.5px solid var(--berry);background:#fff;color:var(--berry);
+    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
+    font-size:var(--fs-base);font-weight:800;
+    box-shadow:0 2px 0 rgba(153,3,64,.10);
+    transition:background .18s var(--ease),color .18s var(--ease),
+               border-color .18s var(--ease),transform .18s var(--ease);
   }
-  .cta-brochure:hover{background:#f4ede1;color:var(--ink)}
+  .cta-brochure:hover{background:var(--berry);color:#fff;border-color:var(--berry)}
+  .cta-brochure svg{width:18px;height:18px;fill:currentColor;flex:0 0 auto}
+  .cta-brochure .cta-brochure__label{white-space:nowrap}
   .cta-brochure .btn-sub{
-    font-size:var(--fs-xs);font-weight:600;color:var(--t-muted);
-    border-left:1px solid var(--line);padding-left:8px;
+    font-size:var(--fs-xs);font-weight:600;color:inherit;opacity:.8;
+    border-left:1px solid currentColor;padding-left:10px;line-height:1.3;
+    white-space:nowrap;
   }
 
   /* ---------- section head with an action ---------- */
@@ -1922,20 +1952,9 @@
     margin:0 0 8px;font-size:var(--fs-sm);line-height:1.5;
   }
   .pay-steps li:last-child{margin-bottom:0}
-  .pay-bank{margin:0 0 10px;border:1px solid #e4e0d6;border-radius:10px;overflow:hidden}
-  .pay-bank > div{
-    display:flex;justify-content:space-between;gap:12px;
-    padding:9px 12px;font-size:var(--fs-sm);
-  }
-  .pay-bank > div + div{border-top:1px solid #efebe2}
-  .pay-bank dt{color:var(--t-muted);font-weight:600;flex:0 0 auto}
-  .pay-bank dd{margin:0;font-weight:800;text-align:right;word-break:break-word}
-  /* A number a parent will read out over the phone: tabular, and roomy enough
-     that 0000007820893 is not mistaken for 0000007820839. */
-  .pay-acct{
-    font-family:'Archivo','Noto Sans','DejaVu Sans',sans-serif;
-    font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap;
-  }
+  /* No .pay-bank / .pay-acct here any more: the account number is not printed
+     on a public page. It is in the confirmation email, where it arrives with
+     the family's own reference beside it. */
   .pay-note-sm{margin:0;font-size:var(--fs-xs);line-height:1.5;color:var(--t-muted)}
 
   .contact-card__lines{margin:10px 0 12px;display:flex;flex-direction:column;gap:8px}
@@ -2022,7 +2041,7 @@
      tap Home. */
   .tabbar{
     position:relative;z-index:80;flex:0 0 auto;
-    display:grid;grid-template-columns:repeat(4,1fr);
+    display:grid;grid-template-columns:repeat(5,1fr);
     height:calc(var(--tabs) + env(safe-area-inset-bottom,0px));
     padding-bottom:env(safe-area-inset-bottom,0px);
     background:rgba(255,250,244,.94);backdrop-filter:blur(14px);
@@ -2032,7 +2051,11 @@
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:3px;padding:8px 2px 0;border:none;background:none;cursor:pointer;
     color:var(--t-muted);font-size:10px;font-weight:800;letter-spacing:.03em;
+    text-decoration:none;-webkit-tap-highlight-color:transparent;
   }
+  .tab--link{color:var(--t-muted)}
+  .tab--link:hover,.tab--link:active{color:var(--berry)}
+  .tab--link:focus-visible{outline:3px solid var(--green);outline-offset:-3px;border-radius:10px}
   .tab svg{width:22px;height:22px;fill:currentColor}
   .tab:hover{color:var(--ink)}
   .tab.is-active{color:var(--berry)}
@@ -2229,16 +2252,6 @@
     <div class="app-bar__title">
       <strong id="bar-title">Creative Digital Arts</strong>
     </div>
-    <!-- "Click the logo for Facebook" is invisible unless it is labelled; the
-         icon says it. m.me opens a Messenger chat, facebook.com opens the Page
-         — they are different endings, so both are here. -->
-    <a class="app-bar__fb" href="https://m.me/CordilleraSchoolofDigitalArts"
-       target="_blank" rel="noopener"
-       aria-label="Message the school on Facebook Messenger (opens in a new tab)"
-       title="Message us on Messenger">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.3 2 2 6 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.3-1.8c.9.2 1.9.4 3 .4 5.7 0 10-4 10-9.2S17.7 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.4-5.8 2.6 2.7 4.9-2.7z"/></svg>
-    </a>
-    <span class="app-bar__pill" id="bar-pill">2027</span>
   </header>
 
   <!-- ── the only scrolling area ──────────────────────────────────────── -->
@@ -2265,7 +2278,7 @@
         </div>
 
         <section class="count-card" aria-label="Term 1 countdown">
-          <p class="count-card__eyebrow"><span id="count-label">Term 1 starts in</span></p>
+          <p class="count-card__eyebrow"><span id="count-label">Term 1 countdown</span></p>
           <p class="count-line" id="count-line" aria-live="polite"></p>
           <div class="countdown" id="countdown" aria-live="polite">
             <div class="cell"><div class="num" id="cd-d">&mdash;</div><div class="lbl">Days</div></div>
@@ -2286,7 +2299,7 @@
 
 <div class="cta-row">
           <button class="cta-primary" data-journey><span id="cta-label">Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
-          <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener"><span class="cta-brochure__label">Open the brochure</span> <span class="btn-sub">10 pages &middot; print to PDF</span></a>
+          <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.6C10.1 4.2 7.6 3.6 4.6 3.6v14.8c3 0 5.5.6 7.4 2 1.9-1.4 4.4-2 7.4-2V3.6c-3 0-5.5.6-7.4 2zm0 2.6c1.3-.7 2.8-1.1 4.6-1.2v11c-1.6.2-3 .6-4.6 1.3zM7.4 7c1.8.1 3.3.5 4.6 1.2v11.1c-1.6-.7-3-1.1-4.6-1.3z"/></svg><span class="cta-brochure__label">Open the brochure</span><span class="btn-sub">10 pages</span></a>
         </div>
         <div class="sec-head">
           <h2>The year, term by term</h2>
@@ -2363,12 +2376,10 @@
         <p class="screen-lede" id="fees-lede">Per term of eight sessions. Early-bird rates close on December 27, 2026 &mdash; book any term before then and that term keeps the early-bird price.</p>
         <div id="fees-screen-body"><!-- filled from PRICING --></div>
 
-        <!-- The year's dates used to live on a separate Terms tab. They answer a
-             fees question — what am I buying, and when — so they sit here, on
-             the same screen as the price, rather than in a tab of their own. -->
-        <h2 class="eyebrow-sm" style="margin-top:26px">The year at a glance</h2>
-        <div class="term-table" id="term-table" aria-label="The four terms and their dates"></div>
-        <p class="panel-hint panel-hint--app" id="panel-hint">Tap a term to see what&rsquo;s inside</p>
+        <!-- The four-term table used to sit here too. It repeated the Home
+             screen's "year, term by term" list, and a fees screen that restates
+             the calendar pushes the thing people came for — the price — down out
+             of sight. The terms and their dates live on Home. -->
       </div>
     </section>
 
@@ -2388,7 +2399,6 @@
         <p class="screen-lede">The agreement an enrollment makes, written to match what the site actually does.</p>
         <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
         <article class="legal-doc">
-<p class="legal-p"># Terms and Conditions of Enrollment</p>
 <p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
 <p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong></p>
 <blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status — read this first.</strong> This document was drafted to match what the website actually does. It is not legal advice, and it has not been reviewed by a Philippine lawyer. Before it is relied on, a lawyer must review it and the school must complete the items marked <strong>[VERIFY]</strong> — those are facts only CSDA can confirm (registration details, deposit treatment, tax). See <code>AUDIT.md</code> §1 for the full list. Nothing here should be read as a substitute for that review.</p></blockquote>
@@ -2442,8 +2452,8 @@
 <ul class="legal-list"><li>Bank charges are yours, not ours. Send the amount confirmed; a transfer that</li></ul>
 <p class="legal-p">arrives short because of fees is not paid in full.</p>
 <h3 class="legal-h">6. Where money goes</h3>
-<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
-<p class="legal-p">Always confirm these details with a registrar on the numbers in §12 before a first payment to a new account. We will announce any change to these details through the registrar's call and the school's official Facebook page — never through an email alone.</p>
+<p class="legal-p">The account details are not published on this website or in the brochure. They are sent to you <strong>by email, after you reserve a seat</strong>: the confirmation email carries the bank, the account name and the account number together with your own reference number. A bank account printed on a public page is one anyone can copy, and a family cannot tell a copied number from the real one.</p>
+<p class="legal-p">Always confirm the details in that email with a registrar on the numbers in §12 before a first payment. We will announce any change to the account through the registrar's call and the school's official Facebook page — never through an email alone.</p>
 <h3 class="legal-h">7. Refunds and withdrawal</h3>
 <p class="legal-p">Refunds are governed by the Refund and Withdrawal Policy, which forms part of these terms. In short:</p>
 <ul class="legal-list"><li>Dropping out <strong>before the third session</strong> → <strong>50% refund</strong>.</li><li>Dropping out <strong>after the third session</strong> → <strong>no refund</strong>.</li><li>Promotional discounts are forfeited on withdrawal, and sessions already</li></ul>
@@ -2489,7 +2499,6 @@
         <p class="screen-lede">When a refund is due, how much, and what a promotional discount does to it.</p>
         <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
         <article class="legal-doc">
-<p class="legal-p"># Refund and Withdrawal Policy</p>
 <p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
 <p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong> Part of the Terms and Conditions.</p>
 <blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status.</strong> This policy restates the rule the school already applies, which is published in the site's FAQ. It is not legal advice and needs a Philippine lawyer's review — see <code>AUDIT.md</code> §1.</p></blockquote>
@@ -2498,8 +2507,7 @@
 <div class="legal-table-wrap"><table class="legal-table"><thead><tr><th>When you withdraw</th><th>What you get back</th></tr></thead><tbody><tr><td>Before the <strong>third session</strong></td><td><strong>50% of the fees paid</strong></td></tr><tr><td>After the <strong>third session</strong></td><td><strong>Nothing</strong></td></tr><tr><td>CSDA cancels the class before the term starts</td><td><strong>100%</strong> of fees for the cancelled portion, or a transfer to another term</td></tr><tr><td>CSDA cancels a class mid-term</td><td>Make-up session <strong>or</strong> a pro-rata credit for the cancelled sessions — your choice</td></tr></tbody></table></div>
 <p class="legal-p">There is no other refund. In particular, missing sessions, changing your mind about the delivery mode, or being unable to attend because of a schedule clash is not a ground for a refund — it is a withdrawal, and the table above applies.</p>
 <h3 class="legal-h">1a. Where a refund is paid from, and to</h3>
-<p class="legal-p">Refunds are paid out of the same account fees are paid into:</p>
-<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Bank</td><td>Security Bank Corporation</td></tr><tr><td>Account name</td><td>Cordillera School of Digital Arts, Inc.</td></tr><tr><td>Account number</td><td>0000007820893</td></tr></tbody></table></div>
+<p class="legal-p">Refunds are paid out of the same account that fees are paid into. The account details are not printed in this document: they are sent by email when a seat is reserved, and a refund is only ever paid back to the account the fee came from.</p>
 <p class="legal-p">The rule in §1 is: <strong>50% refund before the 3rd session; no refund after the 3rd session.</strong> The rest of this document explains how that is computed when a promotional discount was applied.</p>
 <h3 class="legal-h">2. What "50% refund" means once a discount is involved</h3>
 <p class="legal-p">This is the part that surprises people, so it is stated separately.</p>
@@ -2558,7 +2566,6 @@
         <p class="screen-lede">What we collect, who sees it, how long we keep it, and your rights under RA 10173.</p>
         <p class="legal-meta">Cordillera School of Digital Arts, Inc. &middot; Version 1.0 &middot; Effective 1 December 2026</p>
         <article class="legal-doc">
-<p class="legal-p"># Privacy Notice</p>
 <p class="legal-p"><strong>Cordillera School of Digital Arts, Inc.</strong> 3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600</p>
 <p class="legal-p"><strong>Effective: 1 December 2026</strong> <strong>Version: 1.0</strong></p>
 <blockquote class="legal-quote"><p class="legal-quote-p"><strong>Status.</strong> Drafted against what the website actually does, verified by reading the code. Not legal advice. A Philippine data-protection lawyer must review it before it is relied on — see <code>AUDIT.md</code> §1. Items marked <strong>[VERIFY]</strong> need a fact only CSDA holds.</p></blockquote>
@@ -2702,6 +2709,16 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4A9.6 9.6 0 1 0 21.6 12 9.6 9.6 0 0 0 12 2.4zm1 14.2h-2v-1.5h2zm1.5-4.6-1 1v.9h-2v-1.6l1.4-1.4a1.5 1.5 0 1 0-2.6-1.1l-1.7-.7a3.3 3.3 0 1 1 5.9 2.9z"/></svg>
       <span>Help</span>
     </button>
+    <!-- Messenger sits beside Help because that is where a family looks when
+         the page has not answered the question. It is a link, not a tab: it
+         leaves the app for a chat, so it has no aria-selected state. -->
+    <a class="tab tab--link" href="https://m.me/CordilleraSchoolofDigitalArts"
+       target="_blank" rel="noopener"
+       aria-label="Message the school on Facebook Messenger (opens in a new tab)"
+       title="Message us on Messenger">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.3 2 2 6 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.3-1.8c.9.2 1.9.4 3 .4 5.7 0 10-4 10-9.2S17.7 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.4-5.8 2.6 2.7 4.9-2.7z"/></svg>
+      <span>Message</span>
+    </a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2919,17 +2936,19 @@
     /* Money only moves after a registrar has confirmed the seat. The order in
        `steps` is the policy, not a layout choice: call first, deposit second.
        CSDA will never ask for a deposit to a personal account. */
+    /* No bank name, account name or account number here on purpose: the site
+       never prints them. lib/email.js carries the authoritative copy, and the
+       confirmation email is the only place a family is given the number. */
     payment: {
-      bank: 'Security Bank Corporation',
-      accountName: 'Cordillera School of Digital Arts, Inc.',
-      accountNumber: '0000007820893',
       warning: 'Before you send money: do not send money before you have spoken '
         + 'to a registrar. A seat is not verified until that call happens, and '
         + 'CSDA will never ask you to deposit to a personal account.',
       steps: [
         'Call the registrar \u2014 {{registrars}}.',
         'Confirm the student, the term and the exact amount with them.',
-        'Only then deposit or transfer to the CSDA account below.',
+        'Only then deposit or transfer. The account details are in your confirmation '
+          + 'email, next to your reference \u2014 they are not published here, because a '
+          + 'number on a public page is a number anyone can copy.',
         'Screenshot the deposit slip or the bank transfer receipt.',
         'Email that screenshot to us, quoting your reference, so the payment can be matched to the seat.'
       ]
@@ -3717,6 +3736,64 @@
   }
   closeBtn.addEventListener('click', closeModal);
 
+  /* ── the brochure ────────────────────────────────────────────────────────
+     "Open the brochure" used to jump straight into a 10-page A4 document in a
+     new tab, which is where a link like that gets lost: no context, no way
+     back, and on a phone a print-layout page at 40% zoom. It now opens a short
+     card that says what is inside, offers the two things people actually want
+     (read it, or keep a copy), and only then leaves the app.
+
+     The <a> keeps its href. With the script off, or on a middle-click, the
+     document still opens; this handler only intercepts a plain left click. */
+  {
+    const brochureLink = document.getElementById('brochure-link');
+    const BROCHURE = '/assets/CSDA-Creative-Digital-Arts-Brochure.html';
+
+    const brochureBody = () => `
+      <p style="margin:0 0 14px;color:var(--t-body);line-height:var(--lh-body)">
+        Everything on this page, on paper: the four terms with their dates, what
+        each course covers session by session, the fees and the discounts, how
+        to pay, and who to call.
+      </p>
+      <ul class="brochure-list">
+        <li><strong>10 A4 pages</strong> &mdash; one term per spread</li>
+        <li><strong>Fees and payment plans</strong> &mdash; online and on-site rates</li>
+        <li><strong>Term 1 dates</strong> &mdash; January 15 to March 5, 2027</li>
+        <li><strong>Contacts</strong> &mdash; registrars, address, phone numbers</li>
+      </ul>
+      <div class="brochure-actions">
+        <a class="btn btn-primary" href="${BROCHURE}" target="_blank" rel="noopener"
+           data-brochure-open>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.6h8.4L20 8.2V21.4H6zM13.8 3.4v5h5z"/></svg>
+          Read the brochure
+        </a>
+        <a class="btn btn-ghost" href="${BROCHURE}" download
+           data-brochure-download>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2l3.4-3.4 1.4 1.4-5.8 5.8-5.8-5.8 1.4-1.4L10 13.2V3zM4 18.6h16V21H4z"/></svg>
+          Save a copy
+        </a>
+      </div>
+      <p class="brochure-hint">
+        The brochure opens in a new tab. To keep it, print it to PDF &mdash; the
+        layout is already set to A4.
+      </p>`;
+
+    if (brochureLink) {
+      brochureLink.addEventListener('click', (e) => {
+        // Only a plain left click. Cmd/Ctrl/Shift/middle are the user asking
+        // for the real link, and pre-empting them would break the download.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        openModal(
+          `<p class="kicker" style="color:var(--green)">The brochure</p>
+           <h2 id="modal-title" style="color:var(--ink)">Take the whole year with you</h2>
+           <p>Ten pages, no login, nothing to install.</p>`,
+          brochureBody()
+        );
+      });
+    }
+  }
+
   // Close on the backdrop only when the press starts AND ends there.
   // A plain `click` is not enough: the browser fires it on the nearest common
   // ancestor of mousedown and mouseup, so dragging the modal's scrollbar (or
@@ -4395,20 +4472,18 @@
 
          <!-- Opens only once they have saved. -->
          <div class="next-block" id="next-block" hidden>
-           <p class="next-title">Next: send us your deposit slip</p>
-           <p class="next-lede">Reply to the confirmation email with a photo of your deposit slip.
-             Both copies are filed automatically &mdash; the school gets yours, and their
-             acknowledgement comes back to you.</p>
+<p class="next-title">Your confirmation is on its way</p>
+           <p class="next-lede">It goes to the address you entered, with your enrollment slip
+             attached. Keep the slip &mdash; a registrar matches your payment against it.</p>
            <div class="next-actions">
              <a class="btn btn-primary" id="open-mail" href="#" target="_blank" rel="noopener">
                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.4h18v13.2H3zm2 2.6v1l7 4.2 7-4.2V8l-7 4.2z"/></svg>
                Open my email
              </a>
-             <a class="btn-quiet" id="open-mail-reply" href="#">Reply with my deposit slip</a>
              <button type="button" class="btn-quiet" id="copy-ref" data-ref="">Copy reference</button>
            </div>
-           <p class="next-hint">A confirmation with your enrollment slip attached is on its way.
-             If it has not arrived in a few minutes, check Spam &mdash; then reply to it.</p>
+           <p class="next-hint">If it has not arrived in a few minutes, check Spam. The email
+             tells you what to reply with &mdash; that reply is where a deposit slip belongs.</p>
          </div>
 
          <a class="fallback-link" id="enroll-mailto" href="#" hidden>
@@ -5119,10 +5194,12 @@
        So: address the mailbox the enrollment used. Gmail gets its own search
        URL because a bare mailto: with your own address does nothing in Gmail —
        it opens a compose window to yourself.
-       A separate "reply with the deposit slip" link still drafts to the
-       school, because that is a different job and it belongs to the reply. */
+
+       Only one button now. The deposit-slip instruction belongs in the email
+       the family can reply to; a "draft the reply for me" shortcut here sends
+       a message that is not a reply to anything, which breaks the very
+       threading the instruction depends on. */
     const open = document.getElementById('open-mail');
-    const reply = document.getElementById('open-mail-reply');
     const familyEmail = (document.getElementById('f-email') || {}).value
       || (document.getElementById('rc-email') || {}).textContent
       || '';
@@ -5130,16 +5207,6 @@
 
     if (open) {
       open.href = inboxUrlFor(addr, ref);
-    }
-    if (reply && ref) {
-      reply.href = 'mailto:' + (CONFIG.schoolEmail || 'horizonenrollments.csda@gmail.com')
-        + '?subject=' + encodeURIComponent('Deposit slip \u2014 ' + ref)
-        + '&body=' + encodeURIComponent(
-          'Hi CSDA,\n\nAttached is my deposit slip for ' + ref + '.\n\n'
-          + 'Student: ' + (document.getElementById('rc-student').textContent || '') + '\n'
-          + 'Amount: ' + (document.getElementById('rc-total').textContent || '') + '\n\n'
-          + 'Thank you.'
-        );
     }
     // Guarded: scrollIntoView is missing in some embedded webviews, and a
     // missing method here would throw after the image had already saved.
@@ -5778,7 +5845,7 @@
       // The date lives in the .hero-date pill on this screen, so the heading
       // carries only the term and its course — repeating the date twice in one
       // card was noise.
-      countLabel.innerHTML = 'Term ' + info.n + ' starts in'
+      countLabel.innerHTML = 'Term ' + info.n + ' countdown'
         + '<span class="count-sub">' + info.title + '</span>';
 
       // Same reason: the foot line named Graphic Design even after the card
@@ -5877,9 +5944,9 @@
     fees:    'Fees',
     enroll:  'Enroll',
     help:    'Help',
-    'legal-terms':   'Terms & Conditions',
-    'legal-refunds': 'Refund Policy',
-    'legal-privacy': 'Privacy Notice'
+    'legal-terms':   'Terms',
+    'legal-refunds': 'Refunds',
+    'legal-privacy': 'Privacy'
   };
   const screenEls = [...document.querySelectorAll('.screen[data-screen]')];
   const tabEls = [...document.querySelectorAll('.tab[data-screen-go]')];
@@ -6066,11 +6133,17 @@
             ${CONFIG.payment.steps.map((step) =>
               `<li>${step.replace('{{registrars}}', registrarLine())}</li>`).join('')}
           </ol>
-          <dl class="pay-bank">
-            <div><dt>Bank</dt><dd>${CONFIG.payment.bank}</dd></div>
-            <div><dt>Account name</dt><dd>${CONFIG.payment.accountName}</dd></div>
-            <div><dt>Account number</dt><dd class="pay-acct">${CONFIG.payment.accountNumber}</dd></div>
-          </dl>
+          <!-- The account number is deliberately NOT on this page.
+               A public page that lists a bank account is a page a scammer can
+               copy; the number belongs in the reply to a family who has already
+               reserved a seat and spoken to a registrar, where it arrives with
+               their own reference attached. The confirmation email carries it
+               (lib/templates.js, "Where the money goes"). -->
+          <p class="pay-note-sm"><strong>The account details are sent by email.</strong>
+            They arrive with your confirmation, alongside your reference number,
+            and only after you have reserved a seat. We do not publish the account
+            here: a number on a public page is a number anyone can copy, and CSDA
+            will never ask you to deposit to a personal account.</p>
           <p class="pay-note-sm">Put your reference number on the deposit slip and in the
             subject of your email, so a payment that arrives without context can
             still be matched to a seat.</p>`, false, 'Bank transfer \u00b7 5 steps')}

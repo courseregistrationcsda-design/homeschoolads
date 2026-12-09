@@ -77,6 +77,12 @@ function visibleText(pdf) {
       school: 'Cordillera School of Digital Arts',
       name: 'Creative Digital Arts Program',
       schedule: 'Fridays, 3:30-5:00 PM',
+      address: '3rd Level, 237 Avenue by GAV Bldg., Upper Bonifacio St., Holy Ghost Proper, Baguio 2600',
+      email: 'horizonenrollments.csda@gmail.com',
+      registrars: [
+        { name: 'Noelle Quitos', phone: '0956 5977 279', dial: '+639565977279' },
+        { name: 'Jofel Valencia', phone: '0925 787 4791', dial: '+639257874791' }
+      ],
       bank: { bank: 'Security Bank Corporation', name: 'Cordillera School of Digital Arts, Inc.', account: '0000007820893' }
     },
     registration: {
@@ -111,7 +117,21 @@ function visibleText(pdf) {
   /* ── 2. The text is text, not a picture of text ───────────────────────── */
   const text = visibleText(bytes);
   chk('draws visible text', text.length > 100, text.length + ' chars');
-  chk('is not a rasterised image', !/\/Subtype\s*\/Image/.test(raw));
+  /* The school mark is an image and belongs here. The rule that matters is
+     that the slip's own words are drawn as text: a page pasted in as one big
+     picture cannot be searched, selected or read by a screen reader. So allow
+     images, but only small ones — the logo, not a screenshot of the page. */
+  const content = visibleStreams(bytes).join('\n');
+  chk('draws text, not a picture of the page',
+    /TJ|Tj/.test(content), 'no text operators');
+  chk('carries the school mark', /\/Subtype\s*\/Image/.test(raw), 'no image object');
+  /* The letterhead: a receipt without an address is a receipt you cannot act
+     on. These are the three things a parent would need to find the school. */
+  chk('names the school address', /237 Avenue by GAV/.test(text), 'address missing');
+  chk('gives a registrar to call', /0956 5977 279|0925 787 4791/.test(text),
+    'no registrar number');
+  chk('gives the school email', /horizonenrollments\.csda@gmail\.com/.test(text),
+    'no school email');
   /* Standard PDF font names appear in the compressed object stream too, so
      assert on the operator that actually selects a font in the content stream
      (see below) rather than on the font dictionary. */

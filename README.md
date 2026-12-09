@@ -459,10 +459,14 @@ shows a one-time toast naming the new term.
   never pin a stale response — bump it if you replace the artwork.
 - **Asset caching**: `/assets/*` is served `max-age=0, must-revalidate`. Do not
   re-add `immutable` unless filenames are versioned.
-- **⚠ Schedule discrepancy in the source art**: the Term 1 poster says
-  *Fridays 3:00–4:30 PM*, but the Program Details page says *3:30–5:00 PM*.
-  The site uses **3:30–5:00 PM** (the details page) everywhere. If 3:00–4:30 is
-  correct, change it in `index.html` (search `3:30`).
+- **⚠ The poster artwork was the last stale copy.** `poster.jpg` printed
+  *Fridays 3:00–4:30 PM* and *TERM 1 Starts JANUARY 8, 2027* long after both
+  were corrected everywhere else — a flattened JPEG is invisible to every text
+  search, so nothing caught it. It has been repainted to **January 15, 2027** and
+  **Fridays 3:30–5:00 PM** in place, at the original position, size and colour.
+  `v1-term1-details.jpg` still carries the old date and price and is archival
+  only — do not publish it. `datecheck.js` §8 pins both files by hash so the
+  next edit has to restate what they print.
 - **Brochure**: the page's secondary button opens
   `assets/CSDA-Creative-Digital-Arts-Brochure.html` — a ten-page A4 brochure
   (cover, the year at a glance, all four course outlines with every session date,

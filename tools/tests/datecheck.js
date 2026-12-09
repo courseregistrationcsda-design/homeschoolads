@@ -158,5 +158,36 @@ chk('slip shows the total', slipHtml.includes('PHP 3,600'), 'total missing');
 chk('slip carries the reference', slipHtml.includes('CSDA-TEST-0001'));
 chk('slip does not show a stale date', !slipHtml.includes('January 8, 2027'));
 
+/* ── 8. The printed artwork ───────────────────────────────────────────────
+   The posters are flattened JPEGs. Every string check in this file passed for
+   weeks while assets/poster.jpg — the social-share image, and the poster that
+   was handed out — still announced "TERM 1 Starts JANUARY 8, 2027" and
+   "FRIDAYS 3:00 - 4:30pm". No grep in the repo could see it.
+
+   A test cannot read the pixels back into words without OCR, and a pixel
+   similarity check is not a proof: antialiasing and JPEG noise drown a single
+   digit. What it CAN do is refuse to let the file change silently. The two
+   corrected posters are pinned by content hash, with the corrected wording
+   recorded next to the hash, so any future edit to either file has to come
+   here and restate what the artwork says. That is the review that was missing.
+   ────────────────────────────────────────────────────────────────────────── */
+const crypto = require('crypto');
+
+/* sha256 of each poster as corrected. If you re-export the artwork, replace the
+   hash AND read the new file to confirm the printed date is January 15, 2027
+   and the schedule is 3:30 - 5:00pm. */
+const PRINTED_ARTWORK = [
+  { file: 'assets/poster.jpg', sha256: 'c2b9054f98cf64d4270930bd1c2468ee8f00c01a8eaba067b0c4b6e975c24576',
+    says: 'TERM 1 Starts JANUARY 15, 2027 · FRIDAYS 3:30 - 5:00pm' },
+  { file: 'assets/v1-term1-poster.jpg', sha256: '8a0cc7daa4bc7ccfe0da681d63f5ff08f60c2b77c5e5757de6326984c5db4b50',
+    says: 'TERM 1 Starts JANUARY 15, 2027' }
+];
+
+for (const art of PRINTED_ARTWORK) {
+  const digest = crypto.createHash('sha256')
+    .update(fs.readFileSync(path.join(REPO, art.file))).digest('hex');
+  chk(art.file + ' is the reviewed artwork (prints "' + art.says + '")',
+    digest === art.sha256, digest);
+}
 console.log(`\n═══ ${pass} passed, ${fail} failed ═══\n`);
 process.exit(fail ? 1 : 0);

@@ -363,11 +363,15 @@ module.exports = (D, K) => {
       committed for the term. Any promotional discount is waived and the tuition is
       recomputed at the PHP 650 per-session rate before the 50% is applied. From the
       3rd session onward, no refund is due.</p>
+      <!-- The brochure is a public document, so it deliberately names no bank and
+           no account number. Those arrive in the confirmation email, with the
+           family's own reference beside them, once a seat is reserved. -->
       <p class="back-refund"><b>How to pay</b> — call a registrar and confirm the amount
-      first, then deposit or transfer to <b>${D.payment.bank}</b>, account name
-      <b>${D.payment.accountName}</b>, account number
-      <b>${D.payment.accountNumber}</b>. Reply with your deposit slip so the payment can be
-      matched to the seat. CSDA will never ask you to deposit to a personal account.</p>
+      first. The account details then arrive in your confirmation email, together with
+      your reference number; they are not printed here, because a bank account in a
+      public document is one anyone can copy. Reply to that email with your deposit slip
+      so the payment can be matched to the seat. CSDA will never ask you to deposit to a
+      personal account.</p>
     </div>
 
     <figure class="shot tall">
