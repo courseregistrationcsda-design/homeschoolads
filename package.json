@@ -18,7 +18,8 @@
     "check-layout": "node tools/tests/layout-sim.js",
     "check-padding": "node tools/tests/padding-sweep.js",
     "check-responsive": "node tools/tests/responsive-audit.js",
-    "check-ui": "npm run check-responsive && npm run check-layout && npm run check-padding"
+    "check-ui": "npm run check-responsive && npm run check-layout && npm run check-hero && npm run check-padding",
+    "check-hero": "node tools/tests/hero-overlap.js"
   },
   "dependencies": {
     "nodemailer": "^6.9.16",
