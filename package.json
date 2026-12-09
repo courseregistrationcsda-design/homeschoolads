@@ -14,7 +14,11 @@
     "legal": "node tools/legal-page.js",
     "check-legal": "node tools/tests/legalcheck.js",
     "check-pool": "node tools/tests/poolsim.js",
-    "check-mail": "node tools/tests/mailsim.js"
+    "check-mail": "node tools/tests/mailsim.js",
+    "check-layout": "node tools/tests/layout-sim.js",
+    "check-padding": "node tools/tests/padding-sweep.js",
+    "check-responsive": "node tools/tests/responsive-audit.js",
+    "check-ui": "npm run check-responsive && npm run check-layout && npm run check-padding"
   },
   "dependencies": {
     "nodemailer": "^6.9.16",

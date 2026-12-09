@@ -2139,23 +2139,38 @@
   }
   .phone .toast.show{transform:translate(-50%,0)}
 
-  /* ---------- the journey, now a push overlay ---------- */
-  .journey-view{
-    position:absolute;inset:0;z-index:40;
-    border-radius:0;background:var(--paper);
-  }
-  .journey-topbar{display:none}
-  .journey-scroll{padding:0!important}
-  .journey-shell{
-    border:none;border-radius:0;box-shadow:none;
-    /* The stack is inset to the bottom of the screen, so this column scrolls
-       under the frosted tab bar. End it a full bar plus the knob's 19px
-       overhang below the last control, so "Program details: fees & dates"
-       can always be scrolled fully clear of the blur. */
-    padding:14px var(--pad) calc(var(--tabs) + 19px + env(safe-area-inset-bottom,0px))!important;
-    max-width:none;background:transparent;
+  /* ---------- the journey, as a push overlay ----------
+     PHONE ONLY, and it has to say so. These rules used to be unconditional,
+     which meant they also applied on a laptop: the whole journey became a
+     position:absolute panel with `padding:0` on its scroll area, the two-column
+     page-grid was forced into a single stack, and the artwork was stretched to
+     16:9. That is the "hidden text and oversized images" seen in the Graphic
+     Design window — the copy was still there, just clipped by a shell with
+     overflow:hidden and no padding to breathe in.
+     Above the rail breakpoint the journey is a full-screen reading view again,
+     so the block is fenced to widths where the phone layout is the layout. */
+  @media (max-width:819px){
+    .journey-view{
+      position:absolute;inset:0;z-index:40;
+      border-radius:0;background:var(--paper);
+    }
+    .journey-topbar{display:none}
+    .journey-scroll{padding:0!important}
+    .journey-shell{
+      border:none;border-radius:0;box-shadow:none;
+      /* The stack is inset to the bottom of the screen, so this column scrolls
+         under the frosted tab bar. End it a full bar plus the knob's 19px
+         overhang below the last control, so "Program details: fees & dates"
+         can always be scrolled fully clear of the blur. */
+      padding:14px var(--pad) calc(var(--tabs) + 19px + env(safe-area-inset-bottom,0px))!important;
+      max-width:none;background:transparent;
+    }
   }
   .journey-shell::before{display:none}
+  /* Everything the phone needs to reshape for the journey lives in the same
+     fence as the panel above: the close button the desktop top bar would have
+     given it, the single-column page grid, and the 16:9 artwork. */
+  @media (max-width:819px){
   /* The desktop top bar (with its Back and ✕) is hidden inside the phone, so
      the rail carries a close button of its own. It sits in the rail's own row
      rather than over the copy: a floating ✕ over the poster's first line is
@@ -2194,6 +2209,7 @@
   .page-grid{display:flex!important;flex-direction:column;gap:14px}
   .page-art{margin:0;order:-1}
   .art-loop{aspect-ratio:16/9!important;height:auto!important;border-radius:var(--r)!important}
+  }  /* end phone-only journey shaping */
 
 
   /* ---------- form rhythm inside the phone ------------------------------
@@ -2427,6 +2443,91 @@
        modal needs to stop assuming it owns the whole width. */
     .modal{max-width:760px}
     .stack-inner{max-width:var(--content);margin-inline:auto}
+
+    /* ---- overlays must not paint over the rail -------------------------
+       On a phone every overlay is inset to the shell, which IS the screen, so
+       `inset:0` is correct. In the rail layout the shell is only the content
+       column, and a fixed or absolute layer anchored to it slid under the
+       navigation — a white panel across the rail, with its own close button
+       sitting at 50% of the *viewport*, not of the content. Both are pinned to
+       the content column now, and every inner container carries a gutter so no
+       text can touch an edge. */
+    .overlay{
+      left:var(--rail);right:0;top:0;bottom:0;
+    }
+    .modal{max-width:min(760px,calc(100% - 2*var(--pad)))}
+    .modal-head{padding:30px 32px 0}
+    .modal-body{padding:20px 32px 32px}
+
+    /* the push stack rides above the content column only */
+    /* .stack is a child of .phone, which is now a rail+content grid, so an
+       inset:0 stack covers the navigation too. Anchor it to the content column. */
+    .phone .stack{
+      position:absolute;
+      left:var(--rail);right:0;top:0;bottom:0;
+    }
+    .stack-inner{
+      max-width:var(--content);
+      margin-inline:auto;
+      padding:32px var(--pad) 40px;
+      box-sizing:border-box;
+    }
+
+    /* ---- the journey, as a reading view rather than a phone push ---- */
+    .journey-view{inset:0}
+    .journey-topbar{display:flex}
+    .journey-scroll{
+      padding:clamp(22px,3vw,40px) clamp(20px,4vw,48px) clamp(32px,4vw,56px);
+    }
+    .journey-shell{
+      border:1px solid var(--line);
+      border-radius:22px;
+      box-shadow:0 18px 50px rgba(34,26,58,.10);
+      padding:clamp(24px,2.6vw,36px);
+      max-width:var(--content);
+      margin-inline:auto;
+      background:#fff;
+      overflow:visible;            /* never clip the artwork or the copy */
+    }
+    /* The two-panel page returns — but only where both panels can be read.
+       With the rail taking 216px, a 820px window leaves a 604px shell; split
+       in two it would hand the copy 259px, which is a colum of three words per
+       line. So the split is gated on the room it needs, not on the rail
+       breakpoint: below it the page stays one column with the art ABOVE the
+       copy, capped, exactly as it reads on a phone but with desktop gutters. */
+    .page-grid{
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr);
+      gap:clamp(20px,2.4vw,32px);
+      align-items:start;
+    }
+    .page-art{
+      order:-1;margin:0 auto;width:100%;
+      min-height:0;max-width:520px;max-height:340px;
+      aspect-ratio:auto;
+    }
+    .art-loop{
+      aspect-ratio:auto!important;
+      height:100%!important;
+      min-height:220px;
+      border-radius:14px!important;
+    }
+    @media (min-width:940px){
+      .page-grid{
+        grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+        gap:clamp(24px,3vw,44px);
+        align-items:stretch;
+      }
+      .page-art{
+        order:0;margin:0;max-width:none;
+        min-height:260px;max-height:560px;
+      }
+      .art-loop{min-height:260px}
+    }
+    .journey-x{display:none}      /* the top bar's ✕ is back */
+    .journey-rail{margin:0 0 24px}
+    .rail-steps li{font-size:var(--fs-sm);letter-spacing:.08em}
+    .journey-skip{width:auto;display:inline-block}
   }
 
   /* Wide but SHORT stays on the phone layout on purpose: a 900x400 landscape
