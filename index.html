@@ -2431,6 +2431,8 @@
        they become two boxes, and only here is the hero asked to fill its
        column rather than cap itself. */
     .pitch-media,.pitch-copy{display:contents}
+
+    .home-col--pitch > .pitch-media{display:block}
     /* One column until the copy can hold a sentence. At 820px the shell is
        604px and a split gives the copy 289px — "Homeschoolers, Grades 4-10 ·
        Creatives, Hobbyists" wraps to four lines and the primary button clips.
@@ -2439,18 +2441,25 @@
       display:grid;
       grid-template-columns:minmax(0,1fr);
       gap:24px;
-      align-items:start;
+      align-items:stretch;
     }
     @media (min-width:1100px){
-      .home-col--pitch{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,3vw,40px)}
+      .home-col--pitch{
+        grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);
+        gap:clamp(24px,3vw,40px);
+        /* the copy column decides the row height; the picture fills it */
+        align-items:stretch;
+      }
     }
     .home-col--pitch > .pitch-media{
       display:block;
       /* A grid/flex child's automatic minimum size is its content size, so a
          wide picture can push its own track wider than the column and spill
-         into the neighbour. min-width:0 removes that floor; the overflow clip
-         is the second line of defence if anything inside still overflows. */
+         into the neighbour. min-width:0 removes that floor.
+         height:100% is what makes it stretch: the row is already as tall as
+         the copy column, and this hands that height to the hero frame. */
       min-width:0;max-width:100%;overflow:hidden;
+      height:100%;
       box-sizing:border-box;
     }
     .home-col--pitch > .pitch-copy{
@@ -2490,26 +2499,32 @@
        carries an aspect ratio resolves its WIDTH from the cap, so the picture
        was sized by the viewport height rather than by its column.
 
-       Everything that could size the frame is now stated explicitly, at a
-       specificity that wins, and none of it is a viewport unit, a negative
-       margin, or a max-height. The track sets the width; the ratio sets the
-       height; object-fit trims the picture inside. There is no `position` and
-       no `transform` anywhere in this subtree, so it cannot leave its box. */
+       The frame now takes NO height of its own in the split. The row is
+       stretched, so the copy column decides how tall the row is and the
+       wrapper is told to fill it; the picture covers that box. No viewport
+       unit, no negative margin, no max-height, no aspect ratio at this width. */
     .phone .hero,
     .pitch-media .hero,
     .hero{
       margin:0;
       width:100%;
       max-width:100%;
-      height:auto;
+      height:100%;                  /* of the stretched media column */
       min-height:0;
       max-height:none;
-      aspect-ratio:16/9;            /* close to the source's own 1.84:1 */
+      aspect-ratio:unset;           /* released; the copy sets the height */
       overflow:hidden;
       border-radius:var(--r);
-      position:static;              /* no containing block for absolutes */
+      position:relative;            /* see the picture rule below */
     }
+    /* The picture is absolutely placed *inside the wrapper*, which is the one
+       place `position:absolute` earns its keep: an image's intrinsic height
+       would otherwise contribute to the row's height and the two columns could
+       never agree. Taken out of flow, the wrapper's height is purely the
+       copy's height, and object-fit crops rather than distorts. */
     .hero-photo{
+      position:absolute;
+      inset:0;
       display:block;
       width:100%;
       height:100%;
@@ -2681,13 +2696,40 @@
       .page-grid{
         grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
         gap:clamp(24px,3vw,44px);
+        /* Equal-height tracks: the copy column runs from the eyebrow down to
+           the "Program details: fees & dates" button, and the artwork column
+           matches it exactly. */
         align-items:stretch;
       }
+      /* No min/max height and no ratio: the frame is whatever the copy column
+         makes the row. */
       .page-art{
         order:0;margin:0;max-width:none;
-        min-height:260px;max-height:560px;
+        height:100%;
+        min-height:0;max-height:none;
+        aspect-ratio:auto;
+        overflow:hidden;
       }
-      .art-loop{min-height:260px}
+      /* The frame stretches; the artwork inside must not.
+
+         Each marquee tile is `.track span{height:100%;aspect-ratio:1410/337}`
+         (1410:337 for `.art-poster`, 1225:382 for `.art-details`) and paints
+         its picture with `background-size:100% 100%`. Because the tile has its
+         OWN ratio and takes its height from the track, changing the track
+         height changes the tile's width in locking step — so the art scales
+         proportionally and is never squashed. That is why `100% 100%` is
+         correct here and is deliberately left alone.
+
+         An earlier revision overrode this to `auto 100%` + `repeat-x` to
+         "protect the ratio". That was backwards: it sized the picture by
+         height only, ignoring the tile's aspect-ratio, so whenever the
+         declared ratio did not exactly match the artwork the row repeated and
+         showed a tile seam. Removed. Only the track height is touched. */
+      .page-art .art-loop{
+        height:100%;
+        min-height:0;
+        aspect-ratio:auto;
+      }
     }
     /* The toast is `left:50%` of the window, and `.phone .toast` (0,2,0) also
        pins it to the TOP of the frame just under the bar, which is right on a
@@ -2702,6 +2744,7 @@
       max-width:min(560px, calc(100% - var(--rail) - 2 * var(--pad)));
       text-align:center;
     }
+
 
     .journey-x{display:none}      /* the top bar's ✕ is back */
     .journey-rail{margin:0 0 24px}
@@ -2749,7 +2792,50 @@
   <style>
     .splash,.app-shell{display:none!important}
     body{min-height:0;background:var(--paper)}
-  </style>
+  
+
+  /* ---- stacked pitch: keep a ratio, because there is no row to fill --------
+     Below the split the copy sits under the picture, so nothing defines the
+     row height and `height:100%` would resolve against an auto-height box and
+     collapse. This guard restores a ratio there.
+
+     It is a TOP-LEVEL block on purpose. It started life inside the
+     `(min-width:820px) and (min-height:560px)` block, which meant it could
+     never apply to the phone widths it exists for — every stacked viewport
+     below 820px or below 560px tall was still resolving `height:100%` with
+     `aspect-ratio:unset` against an auto-height parent, i.e. collapsing.
+
+     Selectors are (0,3,0) and this is the last block in the sheet: the
+     filling rules beat plain `.hero` (0,1,0) on specificity alone, and the
+     `.phone .hero` mock-up rule (0,2,0) too. Above the split the filling
+     rules win because this block stops matching. */
+  @media (max-width:1099px){
+    .home-col--pitch > .pitch-media > .hero{
+      height:auto;
+      aspect-ratio:16/10;
+      position:relative;
+    }
+    /* The hero has just been put back on a ratio, so the media column must not
+       keep claiming 100% of a row it no longer fills. */
+    .home-col--pitch > .pitch-media{height:auto}
+    .home-col--pitch > .pitch-media > .hero > .hero-photo{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+  }
+
+  /* ---- short landscape: a split row that is only ~500px tall ---------------
+     `@media (max-height:560px) and (orientation:landscape)` puts the hero back
+     on a ratio, but at a wide width the row is still split, so `.pitch-media`
+     would go on handing it `height:100%` of a row it no longer fills. Hand it
+     back. The `.hero` itself is left to that block's own ratio. */
+  @media (max-height:560px) and (orientation:landscape) and (min-width:820px){
+    .home-col--pitch > .pitch-media{height:auto}
+  }
+</style>
   <!-- Without JavaScript the app cannot route, so the shell is hidden and this
        static document carries the essentials instead. -->
   <div class="noscript-doc">
