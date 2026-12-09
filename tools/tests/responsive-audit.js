@@ -69,7 +69,9 @@ const PHONE_SHAPES = [
   [/\.journey-scroll$/, 'journey scroll padding',    /padding/],
   [/\.page-grid$/,      'page grid layout',          /grid-template-columns|display:\s*grid/],
   [/\.art-loop$/,       'artwork aspect',            /aspect-ratio:\s*auto/],
-  [/\.journey-view$/,   'journey positioning',       /inset/],
+  // `inset` OR the four longhands — the rail offset is written as longhands so
+  // it can override only `left` without restating the rest.
+  [/\.journey-view$/,   'journey positioning',       /inset|left/],
   [/\.journey-shell$/,  'journey shell padding',     /padding|overflow/],
   [/\.journey-topbar$/, 'desktop top bar visibility',/display:\s*flex/],
   [/^\.stack$/,         'push overlay geometry',      /left|inset/],

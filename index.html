@@ -2407,16 +2407,49 @@
     .legal-pad{max-width:74ch}
 
     /* ---- reflow: two columns where the content is genuinely side by side ---- */
-    /* Home: the pitch (hero, title, countdown, CTA) reads down the left, the
-       term rail down the right. They are a pair a visitor compares, which is
-       exactly the case for a split. */
+    /* Home is two rows, not two columns. Row one is the pitch split in two:
+       the artwork on the left, the copy and the countdown beside it — the
+       arrangement a visitor scans once, left to right. Row two is the four
+       terms across the whole width, so all four read as one set rather than
+       as a carousel squeezed into half the page.
+       (The earlier version split the page into two columns and put the terms
+       in the right-hand one; at 1080 that gave each card ~340px and hid three
+       of the four behind a sideways scroll.) */
     #home-grid{
       display:grid;
-      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      gap:32px;
+      grid-template-columns:minmax(0,1fr);
+      gap:clamp(30px,3.4vw,46px);
       align-items:start;
     }
     .home-col{display:block;min-width:0}
+
+    /* Row one is the pitch: artwork on the left, the copy and the countdown
+       beside it. The two wrappers are `display:contents` on a phone, so the
+       single column there is untouched — the hero is still followed by the
+       heading, the date, the countdown and the CTA in that order. Only here do
+       they become two boxes, and only here is the hero asked to fill its
+       column rather than cap itself. */
+    .pitch-media,.pitch-copy{display:contents}
+    /* One column until the copy can hold a sentence. At 820px the shell is
+       604px and a split gives the copy 289px — "Homeschoolers, Grades 4-10 ·
+       Creatives, Hobbyists" wraps to four lines and the primary button clips.
+       Stacked, the artwork leads and the copy gets the full 604px. */
+    .home-col--pitch{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:24px;
+      align-items:start;
+    }
+    @media (min-width:1100px){
+      .home-col--pitch{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,3vw,40px)}
+    }
+    .home-col--pitch > .pitch-media{
+      display:block;min-width:0;
+      position:relative;
+    }
+    .home-col--pitch > .pitch-copy{
+      display:flex;flex-direction:column;min-width:0;
+    }
     /* The hero bleeds to the screen edge on a phone; in a split it sits inside.
        It also has to stop being the loudest thing on the page: a 16:9 box at
        half of 1080 came out 520px tall and pushed the countdown and the CTA
@@ -2432,17 +2465,69 @@
     .cta-primary{flex:1 1 260px}
     .cta-brochure{flex:0 1 auto}
 
-    /* The rail shows ~1.6 cards at a time, so the next term is visibly there
-       and the swipe affordance is self-evident rather than instructed. */
-    .tsw__track{gap:16px;scroll-padding:0}
-    .tsw__card{flex:0 0 min(340px,86%)}
-    .tsw__track{scroll-snap-type:x proximity}
-    .tsw__title{font-size:21px}
+    /* The four terms were still a swipe carousel on a desktop: a horizontal
+       scroller, inside a column that is only half the page, showing one card
+       and a peek of the next. Swiping sideways with a mouse to reach a list of
+       four is a phone gesture, and at ~340px per card the copy wrapped
+       awkwardly. They are a row of four now, across the full content width.
+       The dots, the arrows and the "swipe" cue go with the swipe: they have
+       nothing left to control, and leaving them in says the opposite of what
+       the row does. */
+    .home-col--terms{grid-column:1 / -1;display:block;min-width:0}
+    .tsw{margin-top:14px}
+    /* Two across by default, because four across needs the width to carry it:
+       at 820px the rail leaves a 604px shell, and four cards in it are 127px
+       each — narrower than the phone card they replaced. 2x2 reads properly
+       from the rail breakpoint up. */
+    .tsw__track{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+      overflow:visible;               /* nothing to scroll, nothing to clip */
+      padding:0;margin:0;
+      scroll-snap-type:none;
+    }
+    .tsw__card{flex:none;width:auto;min-width:0}
+    .tsw__title{font-size:17px;line-height:1.2}
+    .tsw__body{padding:11px 13px 0}
+    .tsw__more{padding:10px 13px 12px;font-size:12px}
+    .tsw__dots,.tsw__arrow{display:none}
+    .tsw__cue{display:none}
+    /* From ~1100px the shell is within reach of its 1080 ceiling and four
+       cards are 240px each: wide enough for "Digital Illustration" on one line
+       and a picture above it. This is the row the reference layout shows. */
+    @media (min-width:1100px){
+      .tsw__track{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .tsw__title{font-size:17px}
+    }
 
     /* Controls that were sized for a thumb are fine as they are; only the
        modal needs to stop assuming it owns the whole width. */
     .modal{max-width:760px}
     .stack-inner{max-width:var(--content);margin-inline:auto}
+
+    /* ---- the footer is a footer, not the end of the content --------------
+       It used to be the last thing in the home column, so on a tall desktop
+       the page ran out of content and the address sat halfway up the screen
+       with empty paper beneath it. The home screen is a flex column now (set
+       below), and this pushes the footer to the bottom of whatever height the
+       window actually has — short window, footer right after the content;
+       tall window, footer at the bottom edge. No fixed offset, so it stays
+       correct at every height. */
+    .screen[data-screen="home"]{
+      display:flex;flex-direction:column;
+    }
+    .screen[data-screen="home"] .screen-pad{
+      display:flex;flex-direction:column;
+      flex:1 1 auto;min-height:100%;
+    }
+    .screen[data-screen="home"] footer{
+      margin-top:auto;                 /* absorb the leftover height */
+      width:100%;max-width:none;
+      padding-top:22px;
+    }
+    /* keep a real gap when the content does reach the bottom */
+    .screen[data-screen="home"] #home-grid{flex:0 0 auto;margin-bottom:34px}
 
     /* ---- overlays must not paint over the rail -------------------------
        On a phone every overlay is inset to the shell, which IS the screen, so
@@ -2452,9 +2537,21 @@
        sitting at 50% of the *viewport*, not of the content. Both are pinned to
        the content column now, and every inner container carries a gutter so no
        text can touch an edge. */
+    /* NB the specificity. `.phone .overlay` (0,2,0) above sets left:0 with the
+       comment "scopes to the frame", which is true on a phone and wrong in the
+       rail layout: the frame is now a grid whose first column IS the rail, so
+       the dimmed layer and the sheet behind it still began at the window edge
+       and sat over the navigation. Matching that specificity, and coming
+       later in the sheet, is what actually moves it. */
+    .phone .overlay,
     .overlay{
       left:var(--rail);right:0;top:0;bottom:0;
     }
+    /* On a phone the layer stops short of the tab bar so the bar stays live.
+       In the rail layout the bar is beside the content, not under it, so the
+       layer must reach the bottom or the last line of the sheet is dimmed by
+       nothing and floats over bare paper. */
+    .phone .overlay.open{bottom:0}
     .modal{max-width:min(760px,calc(100% - 2*var(--pad)))}
     .modal-head{padding:30px 32px 0}
     .modal-body{padding:20px 32px 32px}
@@ -2473,8 +2570,16 @@
       box-sizing:border-box;
     }
 
-    /* ---- the journey, as a reading view rather than a phone push ---- */
-    .journey-view{inset:0}
+    /* ---- the journey, as a reading view rather than a phone push ----
+       This element is a SIBLING of .app-shell (it has to be, so it can outrank
+       the tab bar at z90 on a phone), which means `inset:0` is the whole
+       window and the rail disappears while it is open. Nothing inside the
+       shell can paint over it — the rail's z-index is trapped in the shell's
+       stacking context — so the offset has to be applied here, on the panel
+       itself. The rail stays visible and the journey reads in the column. */
+    .journey-view{
+      left:var(--rail);right:0;top:0;bottom:0;
+    }
     .journey-topbar{display:flex}
     .journey-scroll{
       padding:clamp(22px,3vw,40px) clamp(20px,4vw,48px) clamp(32px,4vw,56px);
@@ -2524,6 +2629,20 @@
       }
       .art-loop{min-height:260px}
     }
+    /* The toast is `left:50%` of the window, and `.phone .toast` (0,2,0) also
+       pins it to the TOP of the frame just under the bar, which is right on a
+       phone and wrong here: a confirmation should arrive at the bottom edge.
+       Matching that specificity moves it into the content column and down to
+       the foot of the window, clear of the rail on both counts. */
+    .phone .toast,
+    .toast{
+      position:fixed;
+      left:calc(50% + var(--rail) / 2);
+      top:auto;bottom:28px;
+      max-width:min(560px, calc(100% - var(--rail) - 2 * var(--pad)));
+      text-align:center;
+    }
+
     .journey-x{display:none}      /* the top bar's ✕ is back */
     .journey-rail{margin:0 0 24px}
     .rail-steps li{font-size:var(--fs-sm);letter-spacing:.08em}
@@ -2613,7 +2732,8 @@
              phone these wrappers are `display:contents` and the original single
              column is untouched. -->
         <div id="home-grid">
-        <div class="home-col">
+        <div class="home-col home-col--pitch">
+        <div class="pitch-media">
 
         <div class="hero">
           <div class="hero-art t1" role="img" aria-label="Student work from the CSDA studio">
@@ -2621,6 +2741,8 @@
           </div>
         </div>
 
+        </div><!-- /pitch-media -->
+        <div class="pitch-copy">
         <p class="hero-kicker">A full-year creative skills journey</p>
         <h1 class="hero-title" id="homeTitle">Creative Digital<br>Arts Program</h1>
         <p class="hero-date" id="next-term-line">Term 1 Starts January 15, 2027</p>
@@ -2655,6 +2777,7 @@
           <button class="cta-primary" data-journey><span id="cta-label">Reserve a seat in Term 1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4 1.5 1.5L19 12l-8.1-8.3z"/></svg></button>
           <a class="cta-brochure" id="brochure-link" href="/assets/CSDA-Creative-Digital-Arts-Brochure.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.6C10.1 4.2 7.6 3.6 4.6 3.6v14.8c3 0 5.5.6 7.4 2 1.9-1.4 4.4-2 7.4-2V3.6c-3 0-5.5.6-7.4 2zm0 2.6c1.3-.7 2.8-1.1 4.6-1.2v11c-1.6.2-3 .6-4.6 1.3zM7.4 7c1.8.1 3.3.5 4.6 1.2v11.1c-1.6-.7-3-1.1-4.6-1.3z"/></svg><span class="cta-brochure__label">Open the brochure</span><span class="btn-sub">10 pages</span></a>
         </div>
+        </div><!-- /pitch-copy -->
         </div><!-- /home-col: the pitch and the action -->
 
         <div class="home-col home-col--terms">
