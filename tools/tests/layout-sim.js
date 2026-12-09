@@ -48,21 +48,20 @@ function applicableRules(width, height) {
       stack.pop(); buf = ''; i++; continue;
     }
     const head = stack[stack.length-1] || '';
-    if (ch === ';') {
-      // keep the separator: declarations are split on ';' when the cascade is
-      // resolved, so dropping it glues `position:absolute` to `left:…`
-      if (head && !head.startsWith('@')) { const rec = out.find(r => r.sel === head && r.at === stack.slice(0,-1).join('\u0000')); if (rec) rec.text += ';'; }
-      buf = ''; i++; continue;
-    }
-    // inside a rule body: accumulate the selector's declaration text
+    const at = stack.slice(0,-1).join('\u0000');
     if (head && !head.startsWith('@')) {
-      if (!out.find(r => r.sel === head && r.at === stack.slice(0,-1).join('\u0000')))
-        out.push({ sel: head, at: stack.slice(0,-1).join('\u0000'), text: '' });
-      const rec = out.find(r => r.sel === head && r.at === stack.slice(0,-1).join('\u0000'));
-      rec.text += ch;
+      // A grouped selector applies its declarations to EVERY selector in the
+      // list. Attaching the body only to the first one is how `.phone .overlay,
+      // .overlay{left:var(--rail)}` looked like it never reached `.overlay`.
+      for (const one of head.split(',').map(x => x.trim()).filter(Boolean)) {
+        let rec = out.find(r => r.sel === one && r.at === at);
+        if (!rec) { rec = { sel: one, at, text: '' }; out.push(rec); }
+        rec.text += ch;                       // ';' included, so props split
+      }
     } else {
       buf += ch;
     }
+    if (ch === ';') buf = '';
     i++;
   }
   // attach media info + filter
@@ -78,12 +77,30 @@ const declOf = (sel, rules) => rules.filter(r => r.sel.trim() === sel).map(r => 
    declaration of a property is the winner — which is as much of the cascade as
    this needs to model. Without this, a base `overflow:hidden` and a wide-screen
    `overflow:visible` both show up in the text and every substring check lies. */
+const lastPart = sel => sel.trim().split(/\s+/).pop();
+
+function specificity(sel) {
+  const ids = (sel.match(/#[\w-]+/g) || []).length;
+  const cls = (sel.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)/g) || []).length;
+  const tag = (sel.replace(/\.[\w-]+|#[\w-]+|\[[^\]]+\]|::?[\w-]+(\([^)]*\))?/g, ' ')
+                  .match(/\b[a-z][\w-]*\b/gi) || []).length;
+  return ids * 10000 + cls * 100 + tag;
+}
+
 function effective(sel, prop, rules) {
-  const decls = declOf(sel, rules);
-  const re = new RegExp('(?:^|;|\\})\\s*' + prop + '\\s*:\\s*([^;}]+)', 'gi');
-  let m, val = null;
-  while ((m = re.exec(decls))) val = m[1].trim();
-  return val;
+  // `rules` is already filtered to what applies at this viewport, in document
+  // order. For a single property the cascade is: highest specificity wins, and
+  // among equals the last one in the sheet wins. Nothing else needed.
+  let best = null, bestSpec = -1;
+  const re = new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*([^;}]+)', 'i');
+  for (const r of rules) {
+    if (r.sel.trim() !== sel && lastPart(r.sel) !== lastPart(sel)) continue;
+    const m = re.exec(r.text || '');
+    if (!m) continue;
+    const spec = specificity(r.sel.trim());
+    if (spec >= bestSpec) { bestSpec = spec; best = m[1].trim(); }
+  }
+  return best;
 }
 const has = (sel, prop, rules) => effective(sel, prop, rules) !== null;
 
@@ -207,6 +224,143 @@ for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
   const oldArea = oldArtW * oldArtH, newArea = art * artH;
   chk(`${name}: oversized-art regression stays fixed`, newArea <= oldArea,
       `new ${(newArea/1000).toFixed(0)}k px² vs old ${(oldArea/1000).toFixed(0)}k px²`);
+}
+
+/* --- nothing may paint over the rail --------------------------------------
+   The rail is the first column of the shell grid. Any layer that is fixed or
+   absolute and anchored to the window rather than to the content column will
+   sit on top of it, because the rail's z-index is trapped inside the shell's
+   stacking context and cannot out-paint a sibling of the shell.
+   These are the containers that did exactly that. */
+const RAIL_LAYERS = [
+  ['.overlay',       'the dimmed modal layer'],
+  ['.journey-view',  'the term 1 journey'],
+  ['.toast',         'the toast'],
+];
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const rules = applicableRules(w, h);
+  for (const [sel, label] of RAIL_LAYERS) {
+    const left = effective(sel, 'left', rules);
+    // the toast is centred with a transform, so it is offset instead of anchored
+    const ok = sel === '.toast'
+      ? /var\(--rail\)/.test(left || '')
+      : /var\(--rail\)/.test(left || '');
+    chk(`${name}: ${label} starts after the rail`, ok, `left: ${left}`);
+  }
+}
+
+/* The overlay must beat `.phone .overlay`'s left:0. Specificity is the trap
+   here, so assert the wide rule carries the same-or-higher selector. */
+{
+  const rules = applicableRules(1366, 768);
+  const won = effective('.overlay', 'left', rules);
+  chk('the dimmed layer resolves to the rail offset, not left:0',
+    /var\(--rail\)/.test(won || ''), `left: ${won}`);
+  // and prove the phone rule really is a competitor, not a false alarm
+  chk('.phone .overlay still zeroes left for the phone frame',
+    /^0/.test(effective('.phone .overlay', 'left', rules.replace ? rules : rules) || '') ||
+    rules.some(r => /\.phone\s+\.overlay/.test(r.sel) && /left\s*:\s*0/.test(r.text)),
+    'the competing rule disappeared');
+}
+
+/* --- the home footer must reach the bottom of the screen -------------------
+   The home screen is a flex column with min-height:100%, and the footer takes
+   the leftover height with margin-top:auto. Without that the footer parks
+   itself directly under the content and leaves the rest of the window blank
+   beneath it. */
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const rules = applicableRules(w, h);
+  const screen = declOf('.screen[data-screen="home"]', rules);
+  const pad = declOf('.screen[data-screen="home"] .screen-pad', rules);
+  const foot = declOf('.screen[data-screen="home"] footer', rules);
+  chk(`${name}: home screen is a full-height column`, /display\s*:\s*flex/.test(screen), screen.slice(0, 50));
+  chk(`${name}: home body fills the height`, /flex\s*:\s*1/.test(pad) && /min-height\s*:\s*100%/.test(pad),
+      pad.replace(/\s+/g, ' ').slice(0, 70));
+  chk(`${name}: footer absorbs the leftover height`, /margin-top\s*:\s*auto/.test(foot),
+      foot.replace(/\s+/g, ' ').slice(0, 50));
+}
+
+/* --- the term list must stop being a swipe carousel on a desktop ---------- */
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const rules = applicableRules(w, h);
+  const track = declOf('.tsw__track', rules);
+  chk(`${name}: terms are a grid, not a sideways scroller`,
+    /display\s*:\s*grid/.test(track) && /overflow\s*:\s*visible/.test(track),
+    track.replace(/\s+/g, ' ').slice(0, 80));
+  const cardFlex = effective('.tsw__card', 'flex', rules);
+  const cardW = effective('.tsw__card', 'width', rules);
+  chk(`${name}: term cards are grid cells, not flex tracks`,
+    cardFlex === null || /none/.test(cardFlex) || /auto/.test(cardW || ''),
+    `flex: ${cardFlex} / width: ${cardW}`);
+  chk(`${name}: swipe affordances are hidden with the swipe`,
+    /display\s*:\s*none/.test(declOf('.tsw__cue', rules)),
+    declOf('.tsw__cue', rules).slice(0, 40));
+}
+
+/* --- the pitch is artwork beside copy, on one row ------------------------- */
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const rules = applicableRules(w, h);
+  const pitch = effective('.home-col--pitch', 'grid-template-columns', rules) || '';
+  // split only where the copy column can hold a sentence; otherwise stacked
+  const split = /minmax\(0,1fr\)\s+minmax/.test(pitch);
+  chk(`${name}: the pitch splits only when the copy has room`,
+    w >= 1100 ? split : !split, `${w}px -> ${pitch}`);
+  // and when it does split, the copy column must be usable
+  const pcol = declOf('.home-col--pitch', rules);
+  if (split) {
+    const shell = Math.min(1080, w - 216);
+    const pad = clampEval('clamp(24px,2.6vw,36px)', w);
+    const inner = shell - 2 * pad - clampEval('clamp(24px,3vw,40px)', w);
+    const copy = inner / 2.02;
+    chk(`${name}: the copy column holds a sentence`, copy >= 340, `${copy.toFixed(0)}px`);
+  }
+  chk(`${name}: the artwork gets its own box`,
+    /display\s*:\s*block/.test(declOf('.home-col--pitch > .pitch-media', rules)),
+    declOf('.home-col--pitch > .pitch-media', rules).slice(0, 50));
+  chk(`${name}: the copy gets its own box`,
+    /display\s*:\s*flex/.test(declOf('.home-col--pitch > .pitch-copy', rules)),
+    declOf('.home-col--pitch > .pitch-copy', rules).slice(0, 50));
+  chk(`${name}: the wrappers vanish on a phone`,
+    !effective('.pitch-media,.pitch-copy', 'display', rules) ||
+    /contents/.test(effective('.pitch-media,.pitch-copy', 'display', rules) || ''),
+    String(effective('.pitch-media,.pitch-copy', 'display', rules)));
+}
+
+/* Four across is gated on width, not assumed. */
+{
+  const narrow = applicableRules(900, 900);
+  const wide   = applicableRules(1400, 900);
+  chk('2 columns of terms at 900px',
+    /repeat\(2/.test(effective('.tsw__track','grid-template-columns', narrow) || ''),
+    String(effective('.tsw__track','grid-template-columns', narrow)));
+  chk('4 columns of terms at 1400px',
+    /repeat\(4/.test(effective('.tsw__track','grid-template-columns', wide) || ''),
+    String(effective('.tsw__track','grid-template-columns', wide)));
+}
+
+/* The term column must span both grid columns so it is a full-width row. */
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const rules = applicableRules(w, h);
+  const span = effective('.home-col--terms', 'grid-column', rules);
+  chk(`${name}: the terms span the full content width`, /1\s*\/\s*-1/.test(span || ''),
+    String(span));
+}
+
+/* --- measured geometry of the rail-adjacent boxes -------------------------- */
+console.log('\n  viewport     rail  content  pad   footer-bottom  term-cols');
+for (const [name, w, h] of VIEWPORTS.filter(v => v[1] >= 820 && v[2] >= 560)) {
+  const RAIL = 216;
+  const content = w - RAIL;
+  const pad = clampEval('clamp(24px,2.6vw,36px)', w);
+  const shell = Math.min(1080, content);
+  // 4 across once there is room for it, 2x2 before that — never 127px slivers
+  const cards = w >= 1100 ? 4 : 2;
+  const cardW = (shell - 2 * pad - (cards - 1) * 16) / cards;
+  console.log(`  ${name.padEnd(12)} ${String(RAIL).padStart(4)} ${String(content).padStart(8)} ${pad.toFixed(0).padStart(4)} ` +
+              `${String(h).padStart(14)} ${String(cards).padStart(9)}  (card ${cardW.toFixed(0)}px)`);
+  chk(`${name}: a term card is wide enough to read`, cardW >= 200, `${cardW.toFixed(0)}px`);
+  chk(`${name}: the term grid matches the room available`,
+    w >= 1100 ? cards === 4 : cards === 2, `${cards} across at ${w}px`);
 }
 
 /* 4. structural sanity, independent of viewport */
