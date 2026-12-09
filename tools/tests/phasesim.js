@@ -76,7 +76,7 @@ let pass=0,fail=0; const chk=(n,c,got)=>{ c?pass++:(fail++,console.log('  FAIL',
    await r.goto(U,{waitUntil:'networkidle0'}); await wait(1700);
    const v=await r.evaluate(()=>({
      badge:[...document.querySelectorAll('[data-badge]')][0].textContent.trim(),
-     t1aria:document.querySelector('[data-term="1"].term-row').getAttribute('aria-label'),
+     t1aria:document.querySelector('[data-term="1"].tsw__card').getAttribute('aria-label'),
      cta:document.getElementById('cta-label').textContent.trim(),
      poster:document.querySelector('[data-badge-big="1"]').textContent.trim(),
      posterLive:document.querySelector('[data-badge-big="1"]').classList.contains('live'),
