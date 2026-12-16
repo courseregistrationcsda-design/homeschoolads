@@ -3587,6 +3587,24 @@
       notify: '/api/notify'
     },
 
+    /* The Terminal — the school's central receiver for every lead this site
+       collects, shared with their other apps.
+
+       It authenticates on `app_id` + `source_email` alone, so there is NO API
+       key here and none should ever be added: a key in this file is readable
+       by every visitor anyway, which is exactly why the receiver does not ask
+       for one. See THE-TERMINAL.md before changing anything in this block.
+
+       `enabled: false` or `?terminal=off` on any URL turns the copy off without
+       a code change — useful for a preview deployment that must not create rows. */
+    terminal: {
+      endpoint: 'https://theterminal-lake.vercel.app/api/catch',
+      appId: 'homeschoolads',
+      sourceEmail: 'courseregistration.csda@gmail.com',
+      timeoutMs: 5000,
+      enabled: true
+    },
+
     /* A registrar is a record with their OWN number attached, not a name in a
        sentence. The page used to say "call 0925 787 4791 and look for Noelle
        Quitos or Jofel Valencia" — one number, two names, which fails the moment
@@ -4741,13 +4759,18 @@
       }
 
       btn.disabled = true; btn.textContent = 'Sending…';
-      const result = await submitForm('notify', {
+      const poolFields = {
         name: nameInput.value.trim(),
         phone: phoneInput.value.trim(),
         email: emailInput.value.trim(),
         interest: `Term ${n}: ${t.title}`,
         website: ''
-      });
+      };
+      /* The Terminal gets its own copy in parallel, before the await, and is
+         deliberately not awaited: a receiver that is slow or down cannot delay
+         the "You're in the pool!" screen. */
+      sendToTerminal('notify', poolFields);
+      const result = await submitForm('notify', poolFields);
       btn.disabled = false; btn.textContent = 'Notify Me <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-1.6 3.2A1 1 0 0 0 6.3 17h11.4a1 1 0 0 0 .9-1.8L17 12V8a5 5 0 0 0-5-5zm0 18a2.4 2.4 0 0 0 2.3-1.7H9.7A2.4 2.4 0 0 0 12 21z"/></svg>';
 
       if (!result.ok) {
@@ -5331,6 +5354,11 @@
       const btn = enrollForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = 'Sending…';
+
+      /* The Terminal gets its copy of the same payload before the await, so the
+         two requests are in flight together and the confirmation screen stays
+         owned entirely by /api/enroll. Not awaited — see sendToTerminal(). */
+      sendToTerminal('enroll', payload);
 
       const result = await submitForm('enroll', payload);
 
@@ -6240,6 +6268,216 @@
     return 'mailto:' + CONFIG.schoolEmail
       + '?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(body);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     THE TERMINAL — one JSON copy of every submission to the central receiver.
+
+     Three rules hold this together, and each exists because of a specific
+     failure it prevents:
+
+       1 · It is never awaited. The visitor's confirmation screen is the job of
+           `/api/enroll`. A receiver that takes nine seconds to answer must not
+           hold up a family who has already decided to enrol, so sendToTerminal
+           is fired and forgotten and resolves on its own clock. Its 5-second
+           AbortController is a courtesy to the receiver, not a deadline the
+           page waits on.
+
+       2 · It can never throw. Every path — bad payload, missing fetch, offline,
+           a rejected response, a timeout, a bug in this very function — returns
+           an outcome object. submitForm below has the same contract for the
+           same reason: a lead that fails to copy is a lost lead, not a lost
+           enrollment, and the two must not be confused by the person staring at
+           the screen.
+
+       3 · It never sends a bot, and never sends from a test run. The honeypot
+           that api/enroll.js already swallows is swallowed here too, so The
+           Terminal does not fill up with fake rows; and the production endpoint
+           is unreachable while an automated suite holds the pen (see
+           terminalBlocked), because tools/tests/terminalsim.js proves the
+           payload against a local sink instead.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* Which form a submission came from, in words the receiver can file by. */
+  const TERMINAL_FORM = {
+    enroll: 'enrollment',
+    notify: 'waitlist-pool'
+  };
+
+  /**
+   * Shape the payload. Pure and synchronous on purpose: the test suite asserts
+   * on exactly this object, and the network is a separate concern.
+   *
+   * Every submitted field is carried verbatim under the name the app uses, so
+   * nothing is lost. On top of that sit the conventional columns a generic
+   * intake looks for — full_name, email, phone, program, message — because this
+   * app's inputs are labelled f-name, f-email and f-notes, and a receiver that
+   * keys on the usual names would otherwise find an empty row.
+   *
+   * Returns null when nothing should be sent.
+   */
+  function buildTerminalBody(kind, fields) {
+    const cfg = CONFIG.terminal || {};
+    if (!fields || typeof fields !== 'object') return null;
+
+    // Honeypot. A human never fills in #f-website, so anything in it is a bot —
+    // and api/enroll.js answers those with a fake success instead of an email.
+    // The same submissions must not reach the receiver as real leads.
+    if (String(fields.website || '').trim()) return null;
+
+    const body = {
+      app_id: cfg.appId || 'homeschoolads',
+      source_email: cfg.sourceEmail || '',
+      form: TERMINAL_FORM[kind] || String(kind || 'unknown'),
+      submitted_at: new Date().toISOString()
+    };
+
+    // 1 · the submitted fields, verbatim (the honeypot itself is not forwarded).
+    Object.keys(fields).forEach((key) => {
+      if (key === 'website') return;
+      body[key] = fields[key];
+    });
+
+    // 2 · the conventional aliases, first non-empty source wins. The pool form
+    //     calls the student `name` and the term `interest`; the enrollment form
+    //     splits parent and student and has no free text beyond `notes`.
+    const alias = {
+      full_name: fields.studentName || fields.name || fields.parentName || '',
+      email: fields.parentEmail || fields.email || fields.studentEmail || '',
+      phone: fields.parentPhone || fields.phone || '',
+      program: fields.term || fields.interest || '',
+      message: fields.notes || ''
+    };
+    Object.keys(alias).forEach((key) => {
+      if (body[key] === undefined || body[key] === '') body[key] = alias[key];
+    });
+
+    // 3 · three flattened scalars. consent and discounts are nested objects and
+    //     carry the record the registrar actually needs; a receiver that stores
+    //     only top-level columns still gets the parts that matter.
+    body.consent_accepted = Boolean(fields.consent && fields.consent.accepted);
+    body.photo_marketing = Boolean(fields.consent && fields.consent.photoMarketing);
+    if (fields.discounts && typeof fields.discounts === 'object') {
+      body.discounts_list = Object.keys(fields.discounts)
+        .filter((key) => fields.discounts[key])
+        .join(', ');
+    }
+
+    return body;
+  }
+
+  /**
+   * Why a copy will not be sent, or '' when it may be.
+   *
+   * The production endpoint is the only thing gated on test mode. A suite that
+   * points the send at a localhost sink is asking for a deliberate, local
+   * request and must still be able to make one — otherwise the integration
+   * could not be tested at all, only asserted about.
+   */
+  function terminalBlocked(endpoint) {
+    const cfg = CONFIG.terminal || {};
+    if (cfg.enabled === false) return 'disabled';
+
+    try {
+      const search = (typeof window !== 'undefined' && window.location && window.location.search) || '';
+      if (/terminal=off\b/.test(search)) return 'query-off';
+    } catch (error) {
+      return 'location-unreadable';
+    }
+
+    try {
+      const testing = typeof window !== 'undefined' && window.CSDA_TEST_MODE;
+      if (testing && endpoint === cfg.endpoint) return 'test-mode';
+    } catch (error) {
+      return 'window-unreadable';
+    }
+
+    return '';
+  }
+
+  /**
+   * POST one submission to The Terminal.
+   *
+   * Never throws and never rejects: it always resolves to
+   * { sent, reason, status }. Call it without awaiting.
+   *
+   * `options` exists for the test suite — { endpoint, fetch, timeoutMs } — so
+   * the payload, the timeout and the failure paths can all be proven against a
+   * local sink. Nothing in the app passes it.
+   */
+  async function sendToTerminal(kind, fields, options) {
+    const opts = options || {};
+    const cfg = CONFIG.terminal || {};
+    const done = (sent, reason, status) => ({ sent: Boolean(sent), reason, status: status || 0 });
+
+    const body = buildTerminalBody(kind, fields);
+    if (!body) return done(false, 'no-payload');
+
+    /* Where the copy goes. `opts.endpoint` is for the suite; the redirect below
+       exists so a suite can point the WHOLE app at a local sink — including the
+       call sites inside the form handlers, which pass no options at all. It is
+       honoured only while CSDA_TEST_MODE is set, and no shipped page sets it, so
+       a visitor's browser can never be aimed somewhere else. */
+    let testEndpoint = '';
+    try {
+      if (typeof window !== 'undefined' && window.CSDA_TEST_MODE) {
+        testEndpoint = window.CSDA_TERMINAL_ENDPOINT || '';
+      }
+    } catch (error) {
+      testEndpoint = '';
+    }
+
+    const endpoint = opts.endpoint || testEndpoint || cfg.endpoint;
+    if (!endpoint) return done(false, 'no-endpoint');
+
+    const blocked = terminalBlocked(endpoint);
+    if (blocked) return done(false, 'blocked:' + blocked);
+
+    const fetchImpl = opts.fetch || (typeof fetch === 'function' ? fetch : null);
+    if (!fetchImpl) return done(false, 'no-fetch');
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return done(false, 'offline');
+    }
+
+    const timeoutMs = Number(opts.timeoutMs || cfg.timeoutMs || 5000);
+    let controller = null;
+    let timer = null;
+
+    try {
+      if (typeof AbortController === 'function') controller = new AbortController();
+      // The deadline is short and it is ours to enforce: a receiver that hangs
+      // must release the request rather than sit on a socket.
+      timer = setTimeout(() => { try { controller.abort(); } catch (error) {} }, timeoutMs);
+
+      const res = await fetchImpl(endpoint, {
+        method: 'POST',
+        // No x-terminal-key. The receiver authenticates on app_id + source_email
+        // inside the body; a browser-visible secret would not be a secret.
+        headers: { 'Content-Type': 'application/json' },
+        // keepalive lets the request survive a visitor who closes the tab the
+        // instant the confirmation appears. Our body is ~1KB, far under the limit.
+        keepalive: true,
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
+      });
+
+      // Nothing is read out of the answer, but an unread body keeps the socket
+      // open, so it is drained and discarded.
+      if (res && typeof res.text === 'function') {
+        try { Promise.resolve(res.text()).catch(() => {}); } catch (error) {}
+      }
+      const status = res && typeof res.status === 'number' ? res.status : 0;
+      return done(res && res.ok, res && res.ok ? 'ok' : 'status-' + status, status);
+    } catch (error) {
+      // Timeout, DNS failure, CORS refusal, a blocked port — all land here, and
+      // all are equally invisible to the visitor. The enrollment itself has
+      // already gone to the school by the time we notice.
+      const aborted = error && (error.name === 'AbortError' || /abort/i.test(String(error.message)));
+      return done(false, aborted ? 'timeout' : 'network');
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /* Post to the Vercel functions. Never throws — always resolves to a

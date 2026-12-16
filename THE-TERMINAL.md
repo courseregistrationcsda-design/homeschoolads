@@ -1,0 +1,349 @@
+# The Terminal — how this app sends its leads
+
+**Integration record for `homeschoolads` → `https://theterminal-lake.vercel.app/api/catch`**
+
+Status: **shipped in `index.html`** · verified by `npm run check-terminal` (105 checks)
+Scope: this document describes changes to **this repository only**. `The-Terminal`
+is untouched, as required.
+
+---
+
+## 1 · What was connected
+
+The site has two capture forms, and both now copy every submission to the
+central receiver:
+
+| Form | Where it lives | `form` value in the payload |
+|---|---|---|
+| **Enrollment** (`#enroll-form`) | the Enroll tab | `enrollment` |
+| **Waitlist pool** (`#notify-form`) | the "coming soon" banner inside a term's journey | `waitlist-pool` |
+
+```
+visitor submits
+      │
+      ├──► POST /api/enroll        (same origin) ──► the school's two inboxes
+      │        ▲
+      │        └── the confirmation screen waits on THIS and nothing else
+      │
+      └──► POST /api/catch         (The Terminal) ──► central lead intake
+               fired in parallel, never awaited
+```
+
+Both copies leave at the same moment, from the same validated payload. The
+server-side path is unchanged: nothing in `api/` forwards to the receiver. That
+is deliberate — a second sender would write **two rows per submission**, which
+is worse than none.
+
+---
+
+## 2 · The contract
+
+| | |
+|---|---|
+| Method | `POST` |
+| URL | `https://theterminal-lake.vercel.app/api/catch` |
+| `Content-Type` | `application/json` |
+| `app_id` | `"homeschoolads"` |
+| `source_email` | `"courseregistration.csda@gmail.com"` |
+| Auth header | **none — `x-terminal-key` must never be added** |
+| Timeout | 5 000 ms, enforced by `AbortController` |
+| Blocking | never. The call is not awaited |
+| Body | every submitted field, plus conventional aliases |
+
+### Why there is no key, and why that is not an oversight
+
+The receiver authenticates on `app_id` + `source_email`. Both are therefore in
+`index.html`, in a file every visitor can read — which is precisely why a
+secret cannot live here either: **anything the browser holds is public.** The
+design is coherent: the identity of the sending app is not sensitive, and no
+credential is exposed.
+
+Do not "fix" this by adding a header. If The Terminal ever requires a real
+secret, the send must move server-side (into `api/enroll.js`, which can hold an
+env var) — not be bolted onto the browser. `check-terminal` fails if a key
+header reappears anywhere in the app.
+
+---
+
+## 3 · The payload
+
+Every submitted field is carried **verbatim** under the name this app uses, so
+nothing is lost. On top of that sit the conventional columns a generic intake
+looks for, because this app labels its inputs `#f-name`, `#f-email`, `#f-notes`
+and a receiver keying on `full_name`/`email`/`program` would otherwise file an
+empty row.
+
+### Enrollment — exactly what the receiver gets
+
+```json
+{
+  "app_id": "homeschoolads",
+  "source_email": "courseregistration.csda@gmail.com",
+  "form": "enrollment",
+  "submitted_at": "2026-12-16T01:40:37.069Z",
+
+  "studentName": "Ana Lim Cruz",
+  "grade": "Grade 6",
+  "mode": "Online",
+  "parentName": "Rosa Cruz",
+  "parentPhone": "0917 123 4567",
+  "parentEmail": "rosa@example.com",
+  "studentEmail": "rosa@example.com",
+  "notes": "Beginner, needs a laptop to borrow",
+  "consent": {
+    "accepted": true,
+    "termsVersion": "1.0",
+    "termsEffective": "2026-12-01",
+    "photoMarketing": true
+  },
+  "term": "Term 1: Graphic Design",
+  "discounts": { "earlyBird": true, "trial": false, "sibling": true, "friend": false },
+  "siblingName": "Maria Cruz",
+  "siblingGrade": "Grade 4",
+  "plan": "two",
+  "planInstalments": 2,
+  "total": 4140,
+
+  "full_name": "Ana Lim Cruz",
+  "email": "rosa@example.com",
+  "phone": "0917 123 4567",
+  "program": "Term 1: Graphic Design",
+  "message": "Beginner, needs a laptop to borrow",
+  "consent_accepted": true,
+  "photo_marketing": true,
+  "discounts_list": "earlyBird, sibling"
+}
+```
+
+### Waitlist pool
+
+```json
+{
+  "app_id": "homeschoolads",
+  "source_email": "courseregistration.csda@gmail.com",
+  "form": "waitlist-pool",
+  "submitted_at": "2026-12-16T01:40:37.070Z",
+
+  "name": "Ben Dimaano",
+  "phone": "0928 555 0134",
+  "email": "ben@example.com",
+  "interest": "Term 3: 3D & Motion",
+
+  "full_name": "Ben Dimaano",
+  "program": "Term 3: 3D & Motion",
+  "message": "",
+  "consent_accepted": false,
+  "photo_marketing": false
+}
+```
+
+Both samples were produced by running `buildTerminalBody()` against the shipped
+page — they are not hand-written.
+
+### The alias map
+
+| Column | Enrollment source | Pool source |
+|---|---|---|
+| `full_name` | `studentName` → `parentName` | `name` |
+| `email` | `parentEmail` → `studentEmail` | `email` |
+| `phone` | `parentPhone` | `phone` |
+| `program` | `term` | `interest` |
+| `message` | `notes` | *(none — empty string)* |
+
+First non-empty wins. `full_name` prefers **the student**, because that is who
+the form is about; the parent remains available as `parentName`.
+
+Three flattened scalars (`consent_accepted`, `photo_marketing`,
+`discounts_list`) exist so an intake that stores only top-level columns still
+captures the consent record and which discounts were claimed. The nested
+`consent` and `discounts` objects are sent as well.
+
+### Not sent, on purpose
+
+- **`website`** — the honeypot. A human never fills `#f-website`, so anything in
+  it is a bot. `api/enroll.js` already answers those with a fake success instead
+  of sending mail; the receiver must not file them as leads either.
+  `buildTerminalBody()` returns `null` and nothing is sent.
+- **The reference number** — the server mints it *after* the request resolves,
+  and by then the Terminal copy is long gone. The reference is in the email and
+  on the receipt; joining the two records is the receiver's job on `full_name` +
+  `submitted_at`.
+
+---
+
+## 4 · Where the code lives
+
+One `CONFIG` block and four functions, all in `index.html`:
+
+| Piece | Line | Job |
+|---|---|---|
+| `CONFIG.terminal` | 3600 | endpoint, `appId`, `sourceEmail`, `timeoutMs`, `enabled` |
+| `TERMINAL_FORM` | 6302 | `enroll`/`notify` → `enrollment`/`waitlist-pool` |
+| `buildTerminalBody(kind, fields)` | 6319 | the payload. Pure, synchronous, no network |
+| `terminalBlocked(endpoint)` | 6377 | why a copy will not be sent |
+| `sendToTerminal(kind, fields, options)` | 6408 | the POST |
+| hook: pool form | 4772 | `sendToTerminal('notify', poolFields)` |
+| hook: enrollment form | 5361 | `sendToTerminal('enroll', payload)` |
+
+Both hooks sit **immediately before** the `await submitForm(...)` line, so the
+two requests are in flight together rather than one behind the other.
+
+### The three rules
+
+**1 · Never awaited.**
+```js
+sendToTerminal('enroll', payload);        // fire
+const result = await submitForm('enroll', payload);   // await
+```
+A receiver that takes nine seconds must not hold up a family who has already
+decided to enrol. The confirmation screen belongs entirely to `/api/enroll`.
+`check-terminal` proves this by making the receiver never answer at all and
+watching the confirmation appear anyway.
+
+**2 · Never throws.** Every path returns `{ sent, reason, status }` — bad
+payload, no endpoint, blocked, no `fetch`, offline, network rejection, a
+synchronous throw inside `fetch`, a non-2xx status, a timeout, even a response
+body that cannot be drained. A failed copy is a lost lead, not a lost
+enrollment, and the visitor must never be able to tell the difference.
+
+**3 · Never a bot, never from a test run.** See below.
+
+---
+
+## 5 · Turning it off
+
+Three independent switches, no code change needed:
+
+```
+?terminal=off          on any URL — a preview deployment, a demo, a screenshot
+CONFIG.terminal.enabled = false   in index.html — off for everyone
+window.CSDA_TEST_MODE = true      for automated suites (blocks production only)
+```
+
+`reason` in the returned outcome says which one stopped it:
+`blocked:query-off`, `blocked:disabled`, `blocked:test-mode`.
+
+---
+
+## 6 · How a test suite cannot create fake rows
+
+Two layers, because a single `if` in front of a `fetch` is the kind of thing a
+future edit removes by accident.
+
+**Layer 1 — the gate.** `terminalBlocked()` refuses the **production endpoint**
+whenever `window.CSDA_TEST_MODE` is set. The flag is stamped in `beforeParse`,
+before any page script runs, so it is in place before the integration exists in
+memory. A suite that forgets to stub `fetch` still sends nothing — and this is
+asserted, not assumed.
+
+The gate is deliberately narrow. It blocks *the production endpoint while
+testing*, not *all sending while testing*: a suite must still be able to prove
+the payload by delivering it somewhere. Otherwise the integration could only be
+asserted about, never demonstrated.
+
+**Layer 2 — the sink.** `tools/tests/terminalsim.js` starts a real HTTP server
+on `127.0.0.1`, points the page at it through the test-mode-only override
+(`window.CSDA_TERMINAL_ENDPOINT`), and asserts on **the bytes that arrive** —
+method, headers, parsed body — exactly as `mailsim.js` asserts on the mail that
+lands in an SMTP sink. The live receiver is never contacted and never needs to
+be.
+
+`CSDA_TERMINAL_ENDPOINT` is honoured *only* while `CSDA_TEST_MODE` is set, so no
+shipped page can be aimed at another URL.
+
+---
+
+## 7 · Running the checks
+
+```bash
+npm run check-terminal     # 105 checks, no network beyond localhost
+npm run check-all          # ui + legal + mail + terminal
+```
+
+`check-terminal` covers:
+
+- **the contract in source** — the endpoint string, `app_id`, `source_email`,
+  `timeoutMs: 5000`, `POST`, `application/json`, an `AbortController`, a
+  `try/catch`, a `finally` that clears the timer, `keepalive`, both hooks,
+  neither awaited, and **no `x-terminal-key` in any file of the app**
+- **the payload** — every field survives, aliases map correctly, the honeypot
+  yields `null`, consent and discounts are flattened
+- **the wire** — what a real receiver would read, captured on a socket
+- **the gates** — honeypot, `?terminal=off`, `enabled:false`, test mode: zero
+  requests in every case; and, outside test mode, that the app really would
+  dial `https://theterminal-lake.vercel.app/api/catch`
+- **failure paths** — a hang, a rejection, a synchronous throw, a 500, no
+  `fetch`, all resolving instead of exploding
+- **non-blocking** — a full enrollment submitted through the real DOM against a
+  receiver that never answers; the confirmation still paints
+
+The suite has been validated against **18 injected regressions**, each of which
+produced named failures, with the suite returning to green on restore:
+
+| | Injected fault | Caught by |
+|---|---|---|
+| **contract** | an `x-terminal-key` header added | the repo-wide key scan + the sink's headers |
+| | `appId` typo | source + body + wire |
+| | wrong `source_email` | source + body + wire |
+| | receiver path changed | source + "dials the central receiver" |
+| | `Content-Type` changed to `text/plain` | source + the sink's headers |
+| **timing** | timeout raised to 15 000 ms | "timeout is 5 seconds" |
+| | the `abort()` deadline removed | abort wiring + the hung-receiver test |
+| | `await` in front of the enrollment copy | **the non-blocking test** |
+| | `await` in front of both copies | both confirmation screens |
+| **payload** | `notes` dropped from the copy | "every submitted field survives" |
+| | `full_name` alias emptied | payload + wire |
+| | `message` alias emptied | payload + the DOM-entry check |
+| | honeypot guard removed | payload + "a bot sends nothing" |
+| **wiring** | enrollment hook deleted | wiring + the DOM submission |
+| | waitlist hook deleted | wiring + the pool submission |
+| | a forward added to `api/notify.js` | "contacted from exactly one place" |
+| **gates** | test-mode gate removed | "blocked under test mode" |
+| | the sink redirect honoured *outside* test mode | **"ignored outside test mode"** |
+
+That last one is the one worth naming: without it, the promise that no shipped
+page can be aimed at another URL would have been a comment rather than a fact.
+
+---
+
+## 8 · One operational thing to confirm on the receiver
+
+The call is **cross-origin** (`homeschoolads.vercel.app` →
+`theterminal-lake.vercel.app`) and sends `Content-Type: application/json`, which
+makes the browser issue a **CORS preflight (`OPTIONS`)** before the `POST`.
+
+For the lead to land, `/api/catch` must answer that preflight:
+
+```
+Access-Control-Allow-Origin:  https://homeschoolads.vercel.app   (or *)
+Access-Control-Allow-Methods: POST, OPTIONS
+Access-Control-Allow-Headers: Content-Type
+```
+
+If the receiver does not, the browser blocks the *response* and the copy never
+arrives — silently, because the design is fire-and-forget. Two ways to check:
+
+- DevTools → Network → submit the form → look for a red `catch` request, or an
+  `OPTIONS` that returns without the headers above.
+- Ask the receiver's owner to confirm CORS is enabled for this origin.
+
+**Symptom to recognise:** emails arrive at the school inbox, rows do not appear
+in The Terminal. That is CORS, not the payload — the payload is proven by
+`check-terminal` regardless of the receiver's answer.
+
+The failure is contained by design: the family still gets their confirmation and
+their email, and no error is shown to anyone.
+
+---
+
+## 9 · Decisions, and what was rejected
+
+| Decision | Why | Rejected alternative |
+|---|---|---|
+| Send from the browser | the brief describes `AbortController` and the visitor's confirmation screen; the payload is already assembled there | server-side forward in `api/*.js` — would double every row, and needs the receiver's CORS to allow a Vercel function origin instead |
+| Fire before the `await` | the two requests overlap; a slow receiver costs nothing | firing after `submitForm` resolves — the copy would be delayed by up to 15 s of the *other* request |
+| Not awaited | the confirmation belongs to `/api/enroll` | `Promise.race` with a timeout — still lets the receiver's latency into the critical path |
+| Aliases *and* raw fields | generic intakes key on `full_name`; the school's own analysis wants `studentName` | renaming fields to the generic names — would lose the distinction between parent and student |
+| Honeypot suppressed | the receiver is a lead list; bots poison it | forwarding everything and filtering downstream |
+| `keepalive: true` | a visitor who closes the tab at the confirmation would otherwise cancel the request | `navigator.sendBeacon` — cannot set `application/json`, so the receiver would need a second content type |
+| 5 000 ms timeout | short enough to release a hung socket, long enough for a cold Vercel function | the app's existing 15 000 ms — far too long to sit on for a background copy |
