@@ -273,7 +273,24 @@ enrollment, and the visitor must never be able to tell the difference.
 
 ---
 
-## 5 · Turning it off
+## 5 · What production actually points at
+
+The handler reads `TERMINAL_CATCH_URL` before its own default, and the Vercel
+project **already carries that variable in production** (stored as a secret, so
+its value is deliberately not reproduced here). Two consequences worth knowing
+before debugging a missing row:
+
+- the live deployment does not necessarily dial the URL written in this file —
+  it dials whatever that variable holds
+- `EMAIL_DRY_RUN` is `false` in production, so mail really sends and the
+  dry-run gate does not suppress the forward
+
+`api/*.js` runs with `maxDuration: 30` in `vercel.json`, which is why the sync can
+be awaited after the response without any risk of the invocation being cut off:
+the response is already flushed, and the forward is capped at 5 seconds of that
+budget.
+
+## 6 · Turning it off
 
 Three independent switches, no code change needed:
 
@@ -288,7 +305,7 @@ window.CSDA_TEST_MODE = true      for automated suites (blocks production only)
 
 ---
 
-## 6 · How a test suite cannot create fake rows
+## 7 · How a test suite cannot create fake rows
 
 Two layers, because a single `if` in front of a `fetch` is the kind of thing a
 future edit removes by accident.
@@ -316,7 +333,7 @@ shipped page can be aimed at another URL.
 
 ---
 
-## 7 · Running the checks
+## 8 · Running the checks
 
 ```bash
 npm run check-terminal     # 115 checks, no network beyond localhost
@@ -375,7 +392,7 @@ page can be aimed at another URL would have been a comment rather than a fact.
 
 ---
 
-## 8 · One operational thing to confirm on the receiver
+## 9 · One operational thing to confirm on the receiver
 
 The call is **cross-origin** (`homeschoolads.vercel.app` →
 `theterminal-lake.vercel.app`) and sends `Content-Type: application/json`, which
@@ -405,7 +422,7 @@ their email, and no error is shown to anyone.
 
 ---
 
-## 9 · Decisions, and what was rejected
+## 10 · Decisions, and what was rejected
 
 | Decision | Why | Rejected alternative |
 |---|---|---|
