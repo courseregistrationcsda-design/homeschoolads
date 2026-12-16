@@ -2,9 +2,18 @@
 
 **Integration record for `homeschoolads` → `https://theterminal-lake.vercel.app/api/catch`**
 
-Status: **shipped in `index.html`** · verified by `npm run check-terminal` (105 checks)
+Status: **shipped** — enrollment sync in `api/enroll.js`, waitlist sync in
+`index.html` · verified by `npm run check-terminal` (115 checks) and
+`npm run check-receipt` (158 checks)
 Scope: this document describes changes to **this repository only**. `The-Terminal`
 is untouched, as required.
+
+> **One sender per form, and it moved.** An enrollment is forwarded by the
+> server, because only `api/enroll.js` holds the reference it minted, the real
+> `Message-ID` of the mail that went out, and the receipt text that rides with
+> the record. The page used to send it as well; two senders wrote two rows per
+> enrollment and the thinner row looked like the truth. The waitlist pool has no
+> server-side forward, so the page still owns that one.
 
 ---
 
@@ -19,20 +28,23 @@ central receiver:
 | **Waitlist pool** (`#notify-form`) | the "coming soon" banner inside a term's journey | `waitlist-pool` |
 
 ```
-visitor submits
-      │
-      ├──► POST /api/enroll        (same origin) ──► the school's two inboxes
-      │        ▲
-      │        └── the confirmation screen waits on THIS and nothing else
-      │
-      └──► POST /api/catch         (The Terminal) ──► central lead intake
-               fired in parallel, never awaited
+ENROLLMENT  ── visitor submits ──► POST /api/enroll
+                                     │
+                                     ├──► two emails (school + parent receipt)
+                                     ├──► slip PDF attached to the parent copy
+                                     ├──► res.json()  ← the confirmation screen
+                                     │                 waits on nothing else
+                                     └──► POST /api/catch   The Terminal, after
+                                          (5s abort)        the response flushed
+
+WAITLIST    ── visitor submits ──► POST /api/notify   (response, as before)
+               └──────────────────► POST /api/catch   fired from the page,
+                                    never awaited       before that await
 ```
 
-Both copies leave at the same moment, from the same validated payload. The
-server-side path is unchanged: nothing in `api/` forwards to the receiver. That
-is deliberate — a second sender would write **two rows per submission**, which
-is worse than none.
+Each form has exactly one sender. `check-terminal` asserts the split holds:
+`sendToTerminal('notify', …)` exists in the page, `sendToTerminal('enroll', …)`
+does not, and `api/enroll.js` names the receiver exactly once.
 
 ---
 
@@ -75,10 +87,54 @@ empty row.
 
 ### Enrollment — exactly what the receiver gets
 
+Sent by `api/enroll.js` after the confirmation is flushed. The money fields are
+the server's own arithmetic, never a number from the request beyond the quoted
+total it carries, and `initial_email` is the receipt the family is holding.
+
 ```json
 {
   "app_id": "homeschoolads",
+  "app_source": "Homeschool Ads",
   "source_email": "courseregistration.csda@gmail.com",
+  "submission_type": "Enrollment",
+  "reference_id": "CSDA-9X3BJ-DUYP",
+  "client_name": "Rosa Cruz",
+  "client_email": "rosa@example.com",
+  "client_phone": "0917 123 4567",
+  "student": "Ana Lim Cruz",
+  "gradeLevel": "Grade 6",
+  "parent": "Rosa Cruz",
+  "email": "rosa@example.com",
+  "phone": "0917 123 4567",
+  "program": "Term 1: Graphic Design",
+  "plan": "Two installments (50/50)",
+  "mode": "Online",
+  "schedule": "8 sessions · Fridays, 3:30–5:00 PM",
+  "paymentPlan": "Two installments (50/50) · 2 payments",
+  "grossSubtotal": 8000,
+  "discountAmount": 860,
+  "discountLabel": "Early bird — 10% off + Sibling bundle — 10% off the 2nd child",
+  "total": 7140,
+  "courses": [
+    { "course": "Term 1: Graphic Design", "rate": 4000 },
+    { "course": "Term 1: Graphic Design", "rate": 4000 }
+  ],
+  "paymentSchedule": [
+    { "stageNumber": 1, "stage": "First payment, on confirmation",
+      "dueDate": "On confirmation", "share": "50%", "amountDue": 3570 },
+    { "stageNumber": 2, "stage": "Final payment",
+      "dueDate": "Thursday, February 11, 2027", "share": "50%", "amountDue": 3570 }
+  ],
+  "initial_email": {
+    "direction": "outbound",
+    "from": "courseregistration.csda@gmail.com",
+    "reply_to": "courseregistration.csda@gmail.com",
+    "to": "rosa@example.com",
+    "subject": "Your Homeschool Ads Enrollment — Ana Lim Cruz (Ref CSDA-9X3BJ-DUYP)",
+    "message_id": "CSDA-9X3BJ-DUYP.mxq8kh02@gmail.com",
+    "body_text": "ENROLLMENT RECEIVED\n\nHi Ana,\n\nYour slot for Term 1: ..."
+  },
+
   "form": "enrollment",
   "submitted_at": "2026-12-16T01:40:37.069Z",
 
@@ -182,11 +238,18 @@ One `CONFIG` block and four functions, all in `index.html`:
 | `buildTerminalBody(kind, fields)` | 6319 | the payload. Pure, synchronous, no network |
 | `terminalBlocked(endpoint)` | 6377 | why a copy will not be sent |
 | `sendToTerminal(kind, fields, options)` | 6408 | the POST |
-| hook: pool form | 4772 | `sendToTerminal('notify', poolFields)` |
-| hook: enrollment form | 5361 | `sendToTerminal('enroll', payload)` |
+| hook: pool form | ~4772 | `sendToTerminal('notify', poolFields)` |
 
-Both hooks sit **immediately before** the `await submitForm(...)` line, so the
-two requests are in flight together rather than one behind the other.
+The enrollment form deliberately has **no hook**. Its forward lives in
+`api/enroll.js`:
+
+| Piece | Job |
+|---|---|
+| `TERMINAL_URL` / `TERMINAL_APP_ID` / `TERMINAL_SOURCE_EMAIL` | the destination and identity, overridable by `TERMINAL_CATCH_URL` for tests |
+| `terminalSyncDisabled()` | the automated-run and dry-run gate |
+| `buildTerminalSync(registration, money, sent)` | the payload, including `initial_email` |
+| `syncEnrollmentToTerminal(payload)` | the POST, 5-second abort, never throws |
+| two call sites | after each `res.status(200).json(...)` — both exit paths |
 
 ### The three rules
 
@@ -256,8 +319,10 @@ shipped page can be aimed at another URL.
 ## 7 · Running the checks
 
 ```bash
-npm run check-terminal     # 105 checks, no network beyond localhost
-npm run check-all          # ui + legal + mail + terminal
+npm run check-terminal     # 115 checks, no network beyond localhost
+npm run check-receipt      # 158 checks: the receipt and its sync, both on sockets
+npm run build              # verify-sources: parses every file, checks every export
+npm run check-all          # ui + legal + mail + terminal + receipt
 ```
 
 `check-terminal` covers:
@@ -277,7 +342,11 @@ npm run check-all          # ui + legal + mail + terminal
 - **non-blocking** — a full enrollment submitted through the real DOM against a
   receiver that never answers; the confirmation still paints
 
-The suite has been validated against **18 injected regressions**, each of which
+`check-receipt` covers what no other suite can: it drives the real handler,
+receives the mail on an SMTP sink and the report on an HTTP sink, then asserts
+the two agree — same subject, same Message-ID, same tranche dates and amounts.
+
+The suites have been validated against **44 injected regressions** across four each of which
 produced named failures, with the suite returning to green on restore:
 
 | | Injected fault | Caught by |

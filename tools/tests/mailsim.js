@@ -158,6 +158,13 @@ async function main() {
   process.env.EMAIL_PROVIDER = 'smtp';
   // The sink presents a self-signed certificate; this is the test-only escape.
   process.env.EMAIL_ALLOW_BAD_TLS = '1';
+  /* api/enroll.js also forwards each enrollment to The Terminal. EMAIL_DRY_RUN
+     is 'false' above because this suite must exercise the real SMTP path, so the
+     lead-sync gate is set explicitly: a suite that runs a hundred times a week
+     must never leave a hundred fake rows in the school's live lead list.
+     tools/tests/receipt-sync.js is the suite that proves the forwarding works,
+     and it points TERMINAL_CATCH_URL at its own sink. */
+  process.env.CSDA_DISABLE_TERMINAL = 'true';
 
   const { server, inbox } = await startSink();
 
@@ -205,8 +212,17 @@ async function main() {
       // Reply-To: opposite directions, both non-empty
       chk('school copy replies to the parent',
         sh['reply-to'] === 'parent@example.com', sh['reply-to']);
-      chk('parent copy replies to the school',
-        ph['reply-to'] === 'horizonenrollments.csda@gmail.com', ph['reply-to']);
+      /* The parent copy replies to the registrar inbox the enrollment is filed
+         under — not to the account the mail is sent from, and never back at the
+         parent. Read from lib/templates.js rather than repeating a literal, so
+         moving the inbox by env moves this assertion with it. */
+      const { REPLY_TO_EMAIL } = require(path.join(ROOT, 'lib/templates.js'));
+      chk('parent copy replies to the registrar inbox',
+        ph['reply-to'] === REPLY_TO_EMAIL, ph['reply-to']);
+      chk('the registrar inbox differs from the sending account',
+        REPLY_TO_EMAIL !== 'horizonenrollments.csda@gmail.com', REPLY_TO_EMAIL);
+      chk('the two copies still point in opposite directions',
+        sh['reply-to'] !== ph['reply-to'], [sh['reply-to'], ph['reply-to']]);
 
       // Subject: the reference, so a registrar can find it without opening
       chk('school subject carries the reference',

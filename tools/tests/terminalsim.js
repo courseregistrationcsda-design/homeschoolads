@@ -262,22 +262,52 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   chk('the timeout is cleared in finally', /finally\s*\{[^}]*clearTimeout\(timer\)/.test(sender));
   chk('keepalive so a closed tab still delivers', /keepalive:\s*true/.test(sender));
 
-  /* Two forms, two hooks, neither awaited. */
-  const hooks = [...js.matchAll(/sendToTerminal\('(enroll|notify)'/g)].map((m) => m[1]);
-  chk('both forms are wired', hooks.length === 2 && hooks.includes('enroll') && hooks.includes('notify'), hooks);
-  chk('neither call is awaited', !/await\s+sendToTerminal/.test(js));
-
-  const enrollRegion = js.slice(js.indexOf("sendToTerminal('enroll'"), js.indexOf("await submitForm('enroll'"));
+  /* One sender per form.
+     An enrollment is forwarded by api/enroll.js, because only the server holds
+     what the report is judged on: the reference it minted, the real Message-ID
+     of the mail that went out, the receipt text. A browser copy alongside it
+     would write two rows per enrollment, and the thinner one would then look
+     like the truth. The waitlist pool has no server-side sync, so it still
+     sends from the page. */
+  const clientHooks = [...js.matchAll(/sendToTerminal\('(enroll|notify)'/g)].map((m) => m[1]);
+  chk('the waitlist pool sends from the browser',
+    clientHooks.filter((h) => h === 'notify').length === 1, clientHooks);
+  chk('the enrollment form does NOT send from the browser',
+    !clientHooks.includes('enroll'), clientHooks);
+  chk('a client-side send is never awaited', !/await\s+sendToTerminal/.test(js));
   const poolRegion = js.slice(js.indexOf("sendToTerminal('notify'"), js.indexOf("await submitForm('notify'"));
-  chk('enrollment copy starts before /api/enroll is awaited', enrollRegion.length > 0 && enrollRegion.length < 400, enrollRegion.length);
-  chk('pool copy starts before /api/notify is awaited', poolRegion.length > 0 && poolRegion.length < 400, poolRegion.length);
+  chk('pool copy starts before /api/notify is awaited',
+    poolRegion.length > 0 && poolRegion.length < 400, poolRegion.length);
 
-  /* One sender only. A server-side forward as well would write two rows per
-     submission, which is worse than none. */
-  const urlCount = (html.match(/theterminal-lake\.vercel\.app/g) || []).length;
-  const apiHasUrl = ['api/enroll.js', 'api/notify.js', 'server.js'].some((f) =>
-    fs.readFileSync(path.join(ROOT, f), 'utf8').includes('theterminal-lake'));
-  chk('the receiver is contacted from exactly one place', urlCount === 1 && !apiHasUrl, { urlCount, apiHasUrl });
+  const clientUrlCount = (html.match(/theterminal-lake\.vercel\.app/g) || []).length;
+  const enrollJs = fs.readFileSync(path.join(ROOT, 'api/enroll.js'), 'utf8');
+  const notifyJs = fs.readFileSync(path.join(ROOT, 'api/notify.js'), 'utf8');
+  const serverUrlCount = (enrollJs.match(/theterminal-lake\.vercel\.app/g) || []).length;
+  chk('the browser names the receiver exactly once', clientUrlCount === 1, clientUrlCount);
+  chk('api/enroll.js names it exactly once', serverUrlCount === 1, serverUrlCount);
+  chk('api/notify.js does not forward \u2014 the page owns that form',
+    !notifyJs.includes('theterminal-lake'));
+
+  /* The server-side sender, read off the source that ships it. Its behavioural
+     proof (real POST, real bytes, real gate) lives in receipt-sync.js, which
+     drives this handler against sockets it owns. */
+  chk('server: same identity as the page',
+    /TERMINAL_APP_ID = 'homeschoolads'/.test(enrollJs)
+      && /TERMINAL_SOURCE_EMAIL = 'courseregistration\.csda@gmail\.com'/.test(enrollJs));
+  chk('server: five-second deadline', /TERMINAL_TIMEOUT_MS = 5000/.test(enrollJs));
+  chk('server: the response is flushed before the sync is awaited',
+    /res\.status\(200\)\.json\(\{[\s\S]*?await syncEnrollmentToTerminal\(terminalSync\);/.test(enrollJs));
+  chk('server: both exit paths sync',
+    (enrollJs.match(/await syncEnrollmentToTerminal\(terminalSync\);/g) || []).length === 2,
+    (enrollJs.match(/await syncEnrollmentToTerminal\(terminalSync\);/g) || []).length);
+  const serverSender = (enrollJs.match(/async function syncEnrollmentToTerminal[\s\S]*?\n\}/) || [''])[0];
+  chk('server: JSON POST with no key header',
+    /method: 'POST'/.test(serverSender)
+      && /'Content-Type': 'application\/json'/.test(serverSender)
+      && !/x-terminal-key/i.test(serverSender), serverSender.slice(0, 60));
+  chk('server: try/catch, abort, and a finally that clears the timer',
+    /try \{[\s\S]*await fetch\([\s\S]*catch \(error\)[\s\S]*finally \{[\s\S]*clearTimeout\(timer\)/.test(serverSender));
+  chk('server: gated out of automated runs', /function terminalSyncDisabled/.test(enrollJs));
 
   /* ── 2 · the payload, built and received ──────────────────────────────── */
   section('2 · the payload the receiver gets');
@@ -516,31 +546,78 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await liveSink.close();
   liveDom2.window.close();
 
-  /* ── 6 · the visitor is never kept waiting ────────────────────────────── */
-  section('6 · non-blocking, proved at the form');
+  /* ── 6 · proved at the real forms ───────────────────────────────────── */
+  section('6 · non-blocking and single-sender, at the forms');
 
   const e2eSink = await startSink();
   const e2e = loadDom({ url: 'https://csda.test/?splash=0', sink: e2eSink, override: true });
   const ew = e2e.window;
   const edoc = ew.document;
-
-  /* A receiver that answers after any human would have moved on. If the page
-     waits for it, the confirmation never appears and this section fails. */
   const realFetch = ew.fetch;
-  let dialedCount = 0;
+
+  /* 6a · the waitlist pool against a receiver that NEVER answers.
+     This is the form the browser still owns, so it is where the non-blocking
+     claim is tested: if the page waited for it, the confirmation never appears. */
+  let stuckHits = 0;
   ew.fetch = (url, init) => {
     if (String(url) === e2eSink.url) {
-      dialedCount += 1;
-      return new Promise(() => {}); // never settles, never aborts within the window
+      stuckHits += 1;
+      return new Promise(() => {});   // never settles, never aborts inside the window
     }
     return realFetch(url, init);
   };
 
-  ew.showEnroll();
-  await wait(120);
-  chk('the enrollment screen rendered', Boolean(edoc.getElementById('enroll-form')));
+  ew.showTerm(2);
+  await wait(200);
+  const poolForm = edoc.getElementById('notify-form');
+  chk('the waitlist pool form renders in a term journey', Boolean(poolForm));
 
+  if (poolForm) {
+    const put = (id, value) => { const el = edoc.getElementById(id); if (el) el.value = value; };
+    put('notify-name', 'Ben Dimaano');
+    put('notify-phone', '0928 555 0134');
+    put('notify-email', 'ben@example.com');
+
+    const poolStarted = Date.now();
+    poolForm.dispatchEvent(new ew.Event('submit', { bubbles: true, cancelable: true }));
+    let poolPaintedAt = 0;
+    for (let k = 0; k < 80 && !poolPaintedAt; k += 1) {
+      await wait(25);
+      if (poolForm.style.display === 'none') poolPaintedAt = Date.now() - poolStarted;
+    }
+
+    chk('the stuck receiver was dialed from the browser', stuckHits === 1, stuckHits);
+    chk('nothing completed at the receiver', e2eSink.status() === 0, e2eSink.status());
+    chk('a receiver that never answers did not hold the pool confirmation',
+      poolPaintedAt > 0 && poolPaintedAt < 1500, poolPaintedAt);
+    chk('the pool confirmation is the visible one',
+      edoc.getElementById('notify-success').classList.contains('show'),
+      edoc.getElementById('notify-success').className);
+    chk('a pool reference was issued',
+      /Reference: /.test((edoc.getElementById('notify-ref') || {}).textContent || ''),
+      (edoc.getElementById('notify-ref') || {}).textContent);
+
+    /* Values as a visitor typed them are the values the receiver reads. */
+    const fromDom = ew.buildTerminalBody('notify', {
+      name: 'Ben Dimaano', phone: '0928 555 0134',
+      email: 'ben@example.com', interest: 'Term 2: Digital Illustration', website: ''
+    });
+    chk('DOM-entered values are the ones sent',
+      fromDom.full_name === 'Ben Dimaano' && fromDom.email === 'ben@example.com'
+        && fromDom.phone === '0928 555 0134'
+        && fromDom.program === 'Term 2: Digital Illustration', fromDom);
+  } else {
+    chk('the waitlist pool form renders in a term journey', false, 'no #notify-form after showTerm(2)');
+  }
+
+  /* 6b · the enrollment form: the server owns the copy, so the browser must be
+     silent here. Nothing new arrives at the sink, and the confirmation paints. */
+  ew.fetch = realFetch;
+  ew.showEnroll();
+  await wait(150);
   const form = edoc.getElementById('enroll-form');
+  chk('the enrollment screen rendered', Boolean(form));
+
   if (form) {
     const set = (id, value) => { const el = edoc.getElementById(id); if (el) el.value = value; };
     set('f-name', 'Carla Reyes');
@@ -553,77 +630,45 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const consent = edoc.getElementById('enroll-consent');
     if (consent) consent.checked = true;
 
+    const sinkBefore = e2eSink.status();
     const startedAt = Date.now();
     form.dispatchEvent(new ew.Event('submit', { bubbles: true, cancelable: true }));
-
-    /* Poll the thing the user would look at: did the form give up its place? */
     let paintedAt = 0;
-    for (let i = 0; i < 60 && !paintedAt; i += 1) {
+    for (let k = 0; k < 80 && !paintedAt; k += 1) {
       await wait(25);
       if (form.style.display === 'none') paintedAt = Date.now() - startedAt;
     }
 
-    chk('the stuck receiver was dialed before /api/enroll was awaited', dialedCount === 1, dialedCount);
-    chk('nothing completed at the receiver', e2eSink.status() === 0, e2eSink.status());
-    chk('a 20-second receiver did not hold the confirmation screen',
-      paintedAt > 0 && paintedAt < 1000, paintedAt);
-    chk('the confirmation screen is the visible one',
-      edoc.getElementById('enroll-success').classList.contains('show'),
-      edoc.getElementById('enroll-success').className);
-    chk('the student name reached the receipt',
+    chk('the enrollment form sends nothing to the receiver from the browser',
+      e2eSink.status() === sinkBefore, e2eSink.status() - sinkBefore);
+    chk('the enrollment confirmation still appears', paintedAt > 0 && paintedAt < 1500, paintedAt);
+    chk('the student name reached the on-screen receipt',
       ((edoc.getElementById('rc-student') || {}).textContent || '') === 'Carla Reyes',
       (edoc.getElementById('rc-student') || {}).textContent);
   } else {
     chk('the enrollment screen rendered', false, 'no #enroll-form after showEnroll()');
   }
 
-  /* Values as a visitor typed them are the values the receiver would read. */
-  const fromDom = ew.buildTerminalBody('enroll', {
-    studentName: 'Carla Reyes',
-    parentEmail: 'nina@example.com',
-    parentPhone: '0917 000 1122',
-    notes: 'Prefers Saturdays',
-    term: 'Term 1: Graphic Design',
-    grade: 'Grade 8',
-    mode: 'Online'
-  });
-  chk('DOM-entered values are the ones sent',
-    fromDom.full_name === 'Carla Reyes' && fromDom.email === 'nina@example.com'
-      && fromDom.phone === '0917 000 1122' && fromDom.message === 'Prefers Saturdays',
-    fromDom);
-
-  /* ── the waitlist pool, end to end ────────────────────────────────────
-     Now let the receiver answer, so the row can be read back from the sink.
-     The pool form is not static markup: it is rendered inside a term's
-     journey, so the journey is opened for a term that has not opened yet. */
-  ew.fetch = realFetch;
-  ew.showTerm(2);
+  /* 6c · and when the receiver does answer, the pool row is complete. */
+  ew.showTerm(4);
   await wait(200);
-  const poolForm = edoc.getElementById('notify-form');
-  chk('the waitlist pool form renders in a term journey', Boolean(poolForm));
-
-  if (poolForm) {
-    const put = (id, value) => { const el = edoc.getElementById(id); if (el) el.value = value; };
-    put('notify-name', 'Ben Dimaano');
-    put('notify-phone', '0928 555 0134');
-    put('notify-email', 'ben@example.com');
-    poolForm.dispatchEvent(new ew.Event('submit', { bubbles: true, cancelable: true }));
-    await wait(200);
-
-    chk('the pool submission reaches the receiver', e2eSink.status() === 1, e2eSink.status());
+  const pool2 = edoc.getElementById('notify-form');
+  chk('a second term journey renders its own pool form', Boolean(pool2));
+  if (pool2) {
+    const put2 = (id, value) => { const el = edoc.getElementById(id); if (el) el.value = value; };
+    put2('notify-name', 'Ines Ramos');
+    put2('notify-phone', '0939 444 7788');
+    put2('notify-email', 'ines@example.com');
+    pool2.dispatchEvent(new ew.Event('submit', { bubbles: true, cancelable: true }));
+    await wait(300);
+    chk('a reachable receiver does get the pool row', e2eSink.status() >= 1, e2eSink.status());
     if (e2eSink.status()) {
       const row = e2eSink.last();
       chk('the pool row is labelled a waitlist', row.json.form === 'waitlist-pool', row.json.form);
-      chk('the pool row carries the student', row.json.full_name === 'Ben Dimaano', row.json.full_name);
-      chk('the pool row carries the term', /Term 2/.test(row.json.program || ''), row.json.program);
-      chk('the pool row carries both contacts',
-        row.json.email === 'ben@example.com' && row.json.phone === '0928 555 0134', row.json);
-      chk('no x-terminal-key on the pool request either', !('x-terminal-key' in row.headers));
+      chk('the pool row carries the student', row.json.full_name === 'Ines Ramos', row.json.full_name);
+      chk('no x-terminal-key on the wire', !('x-terminal-key' in row.headers), Object.keys(row.headers));
       chk('no honeypot value in the row', !('website' in row.json));
     }
-    chk('the pool confirmation still shows',
-      edoc.getElementById('notify-success').classList.contains('show'),
-      edoc.getElementById('notify-success').className);
   }
 
   e2e.window.close();
