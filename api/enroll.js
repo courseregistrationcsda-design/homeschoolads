@@ -37,6 +37,174 @@ function standardRateFor(mode) {
 const PLAN_IDS = ['full', 'two', 'three'];
 const PLAN_LABELS = { full: 'Full payment', two: 'Two installments (50/50)', three: 'Three stages (50/30/20)' };
 
+/* ── The Terminal: the enrollment, and the first email of its thread ──────
+   One POST carries the whole submission plus the receipt that was just sent, so
+   the administration side sees the enrollment and the message the family
+   received as a single record instead of two things to reconcile.
+
+   The URL is overridable by env for exactly one reason: a test suite must be
+   able to point it at a local sink and read back the bytes, the same way
+   tools/tests/mailsim.js receives mail on a socket instead of trusting the
+   template. Production never sets it, and the default is the shared receiver.
+
+   No x-terminal-key. The receiver identifies an app by app_id + source_email,
+   and a secret held only by a serverless function the browser cannot keep
+   either would be a secret in name only. */
+const TERMINAL_URL = process.env.TERMINAL_CATCH_URL
+  || 'https://theterminal-lake.vercel.app/api/catch';
+const TERMINAL_APP_ID = 'homeschoolads';
+const TERMINAL_SOURCE_EMAIL = 'courseregistration.csda@gmail.com';
+const TERMINAL_TIMEOUT_MS = 5000;
+
+/**
+ * Automated suites must never create rows in a production inbox.
+ *
+ * Checked on every call rather than once at import, because tools/tests/mailsim.js
+ * drives this module in-process and flips environment variables between
+ * scenarios — a value captured at require() time would freeze whatever the
+ * first scenario happened to set.
+ */
+function terminalSyncDisabled() {
+  /* A submission whose emails were faked is not a real enrollment. Honouring
+     EMAIL_DRY_RUN here keeps a local preview, a demo or a screenshot session
+     from leaving rows in the school's live lead list — the same reasoning that
+     stops an automated suite. */
+  const dryRun = String(process.env.EMAIL_DRY_RUN || '').toLowerCase() === 'true'
+    || String(process.env.EMAIL_DRY_RUN || '') === '1';
+
+  return dryRun
+    || process.env.NODE_ENV === 'test'
+    || Boolean(process.env.NODE_TEST_CONTEXT)
+    || Boolean(process.env.VITEST)
+    || Boolean(process.env.JEST_WORKER_ID)
+    || String(process.env.CSDA_DISABLE_TERMINAL || '').toLowerCase() === 'true';
+}
+
+/** The stage label a registrar reads, not a percentage exercise. */
+function stageLabel(index, count) {
+  if (index === 1) return 'First payment, on confirmation';
+  if (index === count) return 'Final payment';
+  return 'Installment ' + index;
+}
+
+/**
+ * Build the Terminal report for one enrollment.
+ *
+ * Field names follow what The Terminal files an Enrollment Report by; the app's
+ * own keys (studentName, grade, parentPhone, …) ride along unchanged so nothing
+ * this form collects is lost to a receiver that stores the payload whole. Every
+ * number comes from the figures computed above, never from the browser — a
+ * forged `total` in the request cannot reach the report.
+ */
+function buildTerminalSync(registration, money, sent) {
+  const planLabel = PLAN_LABELS[registration.plan] || registration.plan;
+  return {
+    app_id: TERMINAL_APP_ID,
+    app_source: 'Homeschool Ads',
+    source_email: TERMINAL_SOURCE_EMAIL,
+    submission_type: 'Enrollment',
+    reference_id: registration.reference,
+
+    client_name: registration.parentName || registration.studentName,
+    client_email: registration.parentEmail,
+    client_phone: registration.parentPhone,
+
+    student: registration.studentName,
+    gradeLevel: registration.grade,
+    parent: registration.parentName,
+    email: registration.parentEmail,
+    phone: registration.parentPhone,
+    program: PROGRAM.term,
+    plan: planLabel,
+    mode: registration.mode,
+    schedule: PROGRAM.sessions + ' \u00b7 ' + PROGRAM.schedule,
+    paymentPlan: planLabel + ' \u00b7 ' + money.schedule.length
+      + (money.schedule.length === 1 ? ' payment' : ' payments'),
+
+    grossSubtotal: money.gross,
+    discountAmount: money.discount,
+    discountLabel: money.discountLabel,
+    total: money.total,
+
+    /* One entry per seat, at the list rate. A sibling bundle therefore shows two
+       courses and one discount line, which is what actually happened, rather
+       than a single line nobody can audit. */
+    courses: Array.from({ length: money.seats }, () => ({
+      course: PROGRAM.term,
+      rate: money.standardRate
+    })),
+    paymentSchedule: money.schedule.map((stage) => ({
+      stageNumber: stage.index,
+      stage: stageLabel(stage.index, money.schedule.length),
+      dueDate: stage.due,
+      share: stage.pct + '%',
+      amountDue: stage.amount
+    })),
+
+    /* The thread seed: the first message travels with the record instead of
+       being described by it, so the receiver can show the receipt the family is
+       holding without anybody forwarding it. */
+    initial_email: {
+      direction: 'outbound',
+      from: sent.from,
+      reply_to: sent.replyTo,
+      to: sent.to,
+      subject: sent.subject,
+      // Bare, so a receiver that wraps it in angle brackets of its own cannot end
+      // up with <<id>> when it compares against a Message-ID header.
+      message_id: String(sent.messageId || '').replace(/^<|>/g, ''),
+      body_text: sent.text
+    }
+  };
+}
+
+/**
+ * POST it. Never throws, never longer than TERMINAL_TIMEOUT_MS.
+ *
+ * Returns an outcome for the log. The caller has already handed the visitor
+ * their confirmation by the time this runs, so nothing here is visible to the
+ * family — which is the point. A receiver that is down costs a lead, not an
+ * enrollment.
+ */
+async function syncEnrollmentToTerminal(payload) {
+  if (terminalSyncDisabled()) {
+    console.log('[terminal:enroll] skipped (automated run)');
+    return { sent: false, reason: 'gated' };
+  }
+  if (typeof fetch !== 'function') return { sent: false, reason: 'no-fetch' };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    try { controller.abort(); } catch (error) { /* nothing to abort */ }
+  }, TERMINAL_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(TERMINAL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    if (!res.ok) {
+      console.warn('[terminal:enroll] receiver answered ' + res.status, {
+        reference: payload.reference_id
+      });
+    }
+    return { sent: res.ok, reason: res.ok ? 'ok' : 'status-' + res.status, status: res.status };
+  } catch (error) {
+    const timedOut = error && (error.name === 'AbortError'
+      || /abort/i.test(String(error.message || '')));
+    console.warn('[terminal:enroll] '
+      + (timedOut ? 'timed out after ' + TERMINAL_TIMEOUT_MS + 'ms' : 'delivery failed'), {
+      reference: payload.reference_id,
+      error: error instanceof Error ? error.message : String(error)
+    });
+    return { sent: false, reason: timedOut ? 'timeout' : 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Cheap in-memory throttle. Per warm instance only — a speed bump, not a wall. */
 const hits = new Map();
 const WINDOW_MS = 60 * 1000;
@@ -244,8 +412,66 @@ module.exports = async function handler(req, res) {
   // moment. They are sent in parallel, and each carries the same reference, so
   // the registrar's copy and the parent's copy are the same event — not two
   // things that have to be reconciled later.
+  /* ── The money, worked out once, for all three documents ───────────────
+     The email receipt, the PDF slip and the Terminal report are all rendered
+     from these figures. Deriving them here rather than in each document is the
+     only reason they cannot disagree: a parent who compares the email with the
+     attachment must see the same gross, the same saving and the same total.
+
+     `grossSubtotal` is the list price for the seats actually being bought, so a
+     sibling bundle shows two seats at the standard rate rather than reporting
+     the discount against one child's fee. The saving is whatever the quoted
+     total falls short of that, which is exactly what the ad charged. When no
+     total came through (a curl against the endpoint, an old cached page) nothing
+     is invented: the block is simply omitted and the figures go out as zero. */
+  const seats = discounts.sibling && siblingName ? 2 : 1;
+  const standardRate = standardRateFor(mode);
+  const grossSubtotal = standardRate * seats;
+  const netTotal = quotedTotal || 0;
+  const discountAmount = netTotal ? Math.max(0, grossSubtotal - netTotal) : 0;
+
+  const discountNames = [];
+  if (discounts.trial) discountNames.push('Trial day — one session');
+  if (discounts.friend) discountNames.push('Bring-a-Friend walk-in');
+  if (discounts.earlyBird) discountNames.push('Early bird — 10% off');
+  if (discounts.sibling) discountNames.push('Sibling bundle — 10% off the 2nd child');
+
+  /* The label has to be earned by the money. A family that ticked early bird but
+     whose quoted total already sits at or above list price got no saving from it
+     — printing "Early bird — 10% off" beside PHP 0 would tell a registrar the
+     discount was applied when it was not, and invite someone to "correct" a
+     price that is actually right. So the names ride on the discount, and an
+     unexplained difference between list and quote gets named honestly. */
+  const discountLabel = discountAmount > 0
+    ? (discountNames.join(' + ') || 'Promotional discount')
+    : '';
+
+  const slipLines = buildLines({
+    rate: quotedTotal || 0,
+    standardRate: standardRateFor(registration.mode),
+    discounts: registration.discounts || {}
+  });
+  const slipSchedule = buildSchedule({
+    plan: registration.plan,
+    total: quotedTotal || 0,
+    sessionDates: TERM1_DATES
+  });
+
+  const money = {
+    gross: grossSubtotal,
+    discount: discountAmount,
+    discountLabel,
+    total: netTotal,
+    lines: slipLines,
+    schedule: slipSchedule,
+    // Kept on the same object so the Terminal report's course list is built from
+    // the very numbers the receipt prints, not from a second calculation.
+    seats,
+    standardRate
+  };
+
   const schoolMessage = schoolNotification(registration);
-  const studentMessage = studentConfirmation(registration);
+  const studentMessage = studentConfirmation(registration, money);
 
   /* One slip, attached to both copies. It is rendered from the same
      registration the emails describe, and the figures on it are computed by
@@ -277,16 +503,10 @@ module.exports = async function handler(req, res) {
      in the browser, in Preview, and on a phone without leaving the message. */
   const pdfBytes = await renderSlipPdf({
     ...slipInput,
-    lines: buildLines({
-      rate: quotedTotal || 0,
-      standardRate: standardRateFor(registration.mode),
-      discounts: registration.discounts || {}
-    }),
-    schedule: buildSchedule({
-      plan: registration.plan,
-      total: quotedTotal || 0,
-      sessionDates: TERM1_DATES
-    }),
+    // The same arrays the email receipt prints, so the attachment and the
+    // message cannot be reconciled against each other later.
+    lines: slipLines,
+    schedule: slipSchedule,
     firstSession: PROGRAM.startDate,
     lastSession: PROGRAM.endDate,
     materialsDate: PROGRAM.materialsDate
@@ -343,6 +563,25 @@ module.exports = async function handler(req, res) {
      outage, blocked egress), still accept the enrollment: the visitor gets
      a reference number and a manual email link, and the failure is logged
      loudly for the operator. A parent should never see a red error box. */
+  /* The Terminal report, assembled from the figures above and from the message
+     that was actually sent — including its real Message-ID, so the row in The
+     Terminal is the same email the family is holding rather than a description
+     of one.
+
+     It is dispatched *after* each response below is flushed. The visitor
+     already has their confirmation number by then, so a receiver that is slow,
+     rate-limiting us or simply down costs a lead and not an enrollment. Vercel
+     keeps the function alive until the handler settles, which is why awaiting
+     here is safe in a way it would not be before the res.json(). */
+  const terminalSync = buildTerminalSync(registration, money, {
+    from: config.user || PROGRAM.email,
+    replyTo: studentMessage.replyTo,
+    to: studentMessage.to,
+    subject: studentMessage.subject,
+    text: studentMessage.text,
+    messageId: studentResult.messageId
+  });
+
   if (!schoolOk) {
     console.warn('[enroll] mail service unavailable — accepted without sending', {
       reference: registration.reference,
@@ -361,6 +600,9 @@ module.exports = async function handler(req, res) {
       queued: true,
       message: 'Enrollment received.'
     });
+
+    // Response flushed; the sync is the visitor's problem no longer.
+    await syncEnrollmentToTerminal(terminalSync);
     return;
   }
 
@@ -378,4 +620,9 @@ module.exports = async function handler(req, res) {
       ? `Confirmation sent to ${parentEmail}.`
       : `Enrollment recorded. The confirmation to ${parentEmail} could not be sent — our team will follow up.`
   });
+
+  /* Same reasoning as the branch above: the page has its answer, the family has
+     their reference, and The Terminal's copy runs on its own clock behind a
+     5-second abort. Awaiting here only extends billing, never the wait. */
+  await syncEnrollmentToTerminal(terminalSync);
 };

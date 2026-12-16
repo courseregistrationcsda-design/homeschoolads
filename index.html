@@ -5355,10 +5355,13 @@
       btn.disabled = true;
       btn.textContent = 'Sending…';
 
-      /* The Terminal gets its copy of the same payload before the await, so the
-         two requests are in flight together and the confirmation screen stays
-         owned entirely by /api/enroll. Not awaited — see sendToTerminal(). */
-      sendToTerminal('enroll', payload);
+      /* No Terminal copy here on purpose. An enrollment is forwarded to The
+         Terminal by api/enroll.js instead, because only the server knows the
+         figures it will be judged on (it recomputes nothing but it does own the
+         reference, the real Message-ID and the receipt text). Two senders would
+         write two rows per enrollment, and the weaker one would then look like
+         the truth. The waitlist pool above still sends from here — it has no
+         server-side sync in scope. */
 
       const result = await submitForm('enroll', payload);
 

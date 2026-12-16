@@ -21,7 +21,10 @@
     "check-ui": "npm run check-responsive && npm run check-layout && npm run check-hero && npm run check-padding",
     "check-hero": "node tools/tests/hero-overlap.js",
     "check-terminal": "node tools/tests/terminalsim.js",
-    "check-all": "npm run check-ui && npm run check-legal && npm run check-mail && npm run check-terminal"
+    "check-all": "npm run check-ui && npm run check-legal && npm run check-mail && npm run check-terminal && npm run check-receipt",
+    "check-receipt": "node tools/tests/receipt-sync.js",
+    "verify": "node tools/verify-sources.js",
+    "build": "node tools/verify-sources.js"
   },
   "dependencies": {
     "nodemailer": "^6.9.16",

@@ -133,7 +133,9 @@ stays clean, and automated suites cannot reach the live endpoint at all.
 Prove it:
 
 ```bash
-npm run check-terminal   # 105 checks against a local sink; never dials the receiver
+npm run check-terminal   # 115 checks against a local sink; never dials the receiver
+npm run check-receipt    # 158 checks: the parent receipt and its Terminal row, both received on sockets
+npm run build            # parse every file and every export; this repo has no bundler
 ```
 
 Operational note: the call is cross-origin, so `/api/catch` must answer the CORS
