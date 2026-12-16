@@ -26,6 +26,7 @@ Open to the general public, not only homeschooled students.
 | `assets/` | Poster artwork and the four banner strips. |
 | `vercel.json` | Static + function config (clean URLs, caching, headers). |
 | `EMAIL-SETUP.md` | Gmail SMTP fallback setup (kept, still supported). |
+| `THE-TERMINAL.md` | The central lead receiver: exact payload, gates, CORS, tuning. |
 | `GITHUB-GUIDE.md` | Plain-language guide to branches, commits and deploying. |
 | `SETUP-CLICK-HERE.md` | **Start here** — one-command or dashboard setup for emails. |
 | `START-HERE-EMAIL.md` | The full click-by-click Resend + Gmail walkthrough. |
@@ -106,12 +107,48 @@ school's copy reminds staff to reply with those instructions.
 If the school email fails, the visitor sees an honest error with the direct
 address instead of a fake success — no registration is ever silently lost.
 
+## The Terminal (central lead intake)
+
+Both capture forms — **Enroll** and the **waitlist pool** on an unopened term —
+also `POST` a JSON copy of every submission to the school's shared receiver:
+
+```
+POST https://theterminal-lake.vercel.app/api/catch
+Content-Type: application/json
+
+{ "app_id": "homeschoolads",
+  "source_email": "courseregistration.csda@gmail.com",
+  ...every submitted field, plus full_name / email / phone / program / message }
+```
+
+There is **no API key**, and none should be added: the receiver authenticates on
+`app_id` + `source_email`, and anything in a browser file is public anyway.
+
+The copy is **fired and never awaited**, with a 5-second `AbortController`. A
+receiver that is slow, down, or misconfigured cannot delay the confirmation
+screen or show the family an error — the enrollment already reached the school.
+Bot submissions (the `#f-website` honeypot) are suppressed so the lead list
+stays clean, and automated suites cannot reach the live endpoint at all.
+
+Prove it:
+
+```bash
+npm run check-terminal   # 105 checks against a local sink; never dials the receiver
+```
+
+Operational note: the call is cross-origin, so `/api/catch` must answer the CORS
+preflight with `Access-Control-Allow-Origin` and
+`Access-Control-Allow-Headers: Content-Type`. If emails arrive at the school
+inbox but no rows appear in The Terminal, that is why. Full details, the exact
+payload and the tuning switches are in **`THE-TERMINAL.md`**.
+
 ## Customize
 
 - **Activate a new term**: in `index.html`, set `active: true` for that term in the `TERMS` object and swap the badge/lock classes on its panel.
 - **Change the start date**: update the `target` date in the countdown script (`2027-01-15T15:00:00+08:00`).
 - **Change who gets notified**: set the `SCHOOL_EMAIL` environment variable (defaults to `horizonenrollments.csda@gmail.com`).
 - **Email copy**: edit `lib/templates.js`. Plain-text versions live beside each HTML template.
+- **Stop the Terminal copy**: set `?terminal=off` on any URL, or `CONFIG.terminal.enabled = false` in `index.html`. No code change needed for a preview.
 
 ## Email configuration
 
